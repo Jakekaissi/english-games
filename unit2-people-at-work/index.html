@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>People at Work Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: cheerful classroom, big and readable from the back of the room
+   IDEA: the Unit 2 textbook spread turned into a game board, green star band and yellow stars
+   PICTURE: each game's board is the picture, big tiles and cards
+   COLOUR and TYPE: leaf green, sunshine yellow, tomato red accent; Baloo 2 + Nunito
+   LAYOUT: score bar on top, game tabs, one big game stage */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4fae9,#11180c);--card:light-dark(#ffffff,#1c2715);--ink:light-dark(#1d2b14,#eef6e4);--mut:light-dark(#5b6b4e,#a9b99b);
+--g:#7dbb2f;--gd:light-dark(#4f8a14,#9bd651);--y:#ffd23f;--r:#e8452c;--line:light-dark(#dbe8c8,#2f3d25);--soft:light-dark(#eaf5d8,#24331a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.bal{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+header{background:var(--g);background-image:radial-gradient(circle at 12% 30%,#ffffff33 0 8px,transparent 9px),radial-gradient(circle at 82% 70%,#ffffff2a 0 12px,transparent 13px),radial-gradient(circle at 55% 20%,#ffffff22 0 6px,transparent 7px);color:#14210b;padding:16px max(4vw,14px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.star{width:58px;height:58px;flex:none}
+h1{font-size:clamp(30px,5vw,46px);color:#fff;text-shadow:0 3px 0 #3e6e0d}
+.sub{font-weight:800;font-size:14px;color:#1d3409}
+.teams{display:flex;gap:10px;flex-wrap:wrap}
+.team{display:flex;align-items:center;gap:6px;background:#fff;color:#1d2b14;border-radius:16px;padding:6px 8px 6px 14px;border:3px solid transparent;box-shadow:0 3px 0 #3e6e0d}
+.team.on{border-color:var(--r)}
+.team b{font-family:"Baloo 2";font-size:30px;min-width:1.6ch;text-align:center}
+.team .nm{font-weight:800;font-size:15px;cursor:pointer}
+.mini{width:36px;height:36px;border-radius:10px;border:0;background:var(--soft);color:#1d2b14;font-weight:800;font-size:20px}
+:root .team .mini{background:#eaf5d8}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:14px auto 0;padding-bottom:0;scrollbar-width:thin}
+nav button{flex:none;border:0;border-radius:14px 14px 0 0;padding:10px 16px;background:#ffffff66;font-weight:800;font-size:15px;color:#1d3409;min-height:44px}
+nav button.on{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px}
+.sec{display:none}.sec.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.sec.on{animation:none}.card3d{transition:none!important}}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h2{font-size:clamp(28px,4vw,40px)}
+.inst{color:var(--mut);font-weight:700;margin:4px 0 0;max-width:68ch}
+.btn{border:0;border-radius:14px;padding:10px 18px;min-height:46px;background:var(--y);color:#2b2200;font-weight:800;box-shadow:0 3px 0 #c79c00}
+.btn.g{background:var(--g);color:#fff;box-shadow:0 3px 0 #3e6e0d}
+.btn.w{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,32px)}
+.prog{font-weight:800;color:var(--gd)}
+.fb{min-height:1.6em;font-weight:800;font-size:19px;margin-top:12px}
+.ok{color:var(--gd)}.no{color:var(--r)}
+/* mind map */
+.map{position:relative;height:clamp(380px,55vw,520px);background:var(--soft);border-radius:24px;overflow:hidden}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:var(--r);color:#fff;font-family:"Baloo 2";font-weight:800;font-size:clamp(24px,4vw,36px);border-radius:50%;width:clamp(110px,16vw,150px);aspect-ratio:1;display:grid;place-items:center;box-shadow:0 5px 0 #a82a16;z-index:2}
+.bub{position:absolute;transform:translate(-50%,-50%);background:var(--card);border:3px solid var(--g);border-radius:999px;padding:6px 14px;font-weight:800;font-size:clamp(14px,2vw,19px);white-space:nowrap;z-index:2;cursor:pointer}
+.bub.hint{border-style:dashed;border-color:var(--y)}
+.addrow{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
+.addrow input{flex:1 1 220px;font:inherit;font-size:18px;padding:10px 14px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);min-height:48px}
+/* memory */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.mem{perspective:800px;height:130px;border:0;background:none;padding:0}
+.card3d{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.mem.flip .card3d{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;font-weight:800;text-align:center;padding:8px}
+.back{background:var(--g);color:#fff;font-family:"Baloo 2";font-size:44px;box-shadow:0 4px 0 #3e6e0d}
+.front{background:var(--card);border:3px solid var(--y);transform:rotateY(180deg);font-size:19px}
+.front .em{font-size:52px;line-height:1}
+.mem.done .front{border-color:var(--g);background:var(--soft)}
+/* choice games */
+.q{font-size:clamp(22px,3.2vw,34px);font-weight:800;margin:6px 0 18px;line-height:1.25}
+.gap{display:inline-block;min-width:3.5ch;border-bottom:4px solid var(--y);text-align:center;color:var(--gd)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;min-height:56px;font-weight:800;font-size:clamp(17px,2.2vw,21px);text-align:left}
+.opt:hover{border-color:var(--g)}
+.opt.right{background:var(--g);border-color:var(--g);color:#fff}
+.opt.wrong{background:var(--r);border-color:var(--r);color:#fff}
+/* builder */
+.slot{min-height:72px;border:3px dashed var(--line);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:0;border-radius:12px;background:var(--y);color:#2b2200;font-weight:800;font-size:clamp(17px,2.2vw,21px);padding:8px 14px;min-height:46px;box-shadow:0 3px 0 #c79c00}
+.slot .tile{background:var(--g);color:#fff;box-shadow:0 3px 0 #3e6e0d}
+/* picture */
+.scene{display:grid;place-items:center;background:var(--soft);border-radius:24px;height:clamp(170px,26vw,240px);margin-bottom:16px;position:relative}
+.scene .big{font-size:clamp(80px,13vw,130px);line-height:1}
+.scene .who{position:absolute;left:18px;top:14px;font-size:clamp(44px,6vw,64px)}
+.scene .tag{position:absolute;right:16px;top:14px;background:var(--card);border-radius:999px;padding:4px 14px;font-weight:800}
+.wrongs{font-size:clamp(20px,2.8vw,28px);font-weight:800;margin-bottom:14px}
+.wrongs s{text-decoration-color:var(--r);text-decoration-thickness:3px}
+/* spinner */
+.spin{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center}
+.wheelbox{position:relative;max-width:440px;width:100%;margin:auto;aspect-ratio:1}
+.wheelbox svg{width:100%;height:100%;transition:transform 3.2s cubic-bezier(.17,.67,.15,1)}
+.ptr{position:absolute;top:-6px;left:50%;transform:translateX(-50%);width:0;height:0;border:18px solid transparent;border-top:30px solid var(--r);z-index:2}
+.say{font-size:clamp(24px,3.4vw,36px);font-weight:800;line-height:1.25}
+.say em{font-style:normal;color:var(--r)}
+.qcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:22px}
+.qc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:800}
+/* writing */
+textarea{width:100%;min-height:180px;font:inherit;font-size:19px;padding:16px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);resize:vertical}
+.meter{height:16px;border-radius:99px;background:var(--soft);overflow:hidden;margin:12px 0 6px}
+.meter i{display:block;height:100%;width:0;background:var(--y);transition:width .2s}
+.checks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{border-radius:999px;padding:5px 12px;font-weight:800;font-size:15px;background:var(--soft);color:var(--mut)}
+.chip.ok{background:var(--g);color:#fff}
+.starters{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.model{display:none;margin-top:14px;background:var(--soft);border-radius:16px;padding:14px 18px;font-weight:700}
+.done-box{text-align:center;padding:30px 10px}
+.done-box h3{font-size:clamp(30px,5vw,48px);color:var(--gd)}
+.note{font-size:14px;color:var(--mut);margin-top:22px}
+@media(max-width:700px){.spin{grid-template-columns:1fr}.team b{font-size:24px}.star{width:46px;height:46px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand">
+   <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l13 30 33 3-25 22 8 33-29-18-29 18 8-33L4 37l33-3z" fill="#ffd23f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><text x="50" y="66" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="40" fill="#e8452c">2</text></svg>
+   <div><h1>People at work</h1><div class="sub">Unit 2 · pages 18–19 · Future: be going to</div></div>
+  </div>
+  <div class="teams" id="teams"></div>
+ </div>
+ <nav id="nav"></nav>
+</header>
+<main id="main">
+
+<section class="sec" id="s-map">
+ <div class="head"><div><h2>Job words mind map</h2><p class="inst">What jobs do you know? Students call out job words; type each one to add it to the map. Stuck? Press Hint for a picture clue.</p></div>
+ <div class="row"><span class="prog" id="mapCount">0 words</span><button class="btn w" id="mapHint">Hint</button><button class="btn w" id="mapClear">Clear</button></div></div>
+ <div class="map" id="map"><svg id="mapLines"></svg><div class="hub">JOBS</div></div>
+ <form class="addrow" id="mapForm"><input id="mapIn" placeholder="Type a job, e.g. dentist" autocomplete="off" aria-label="Job word"><button class="btn g">Add word</button></form>
+</section>
+
+<section class="sec" id="s-mem">
+ <div class="head"><div><h2>Job match</h2><p class="inst">Flip two cards. Find the picture and its job word. Say the sentence: “I’m going to be a … ”.</p></div>
+ <div class="row"><span class="prog" id="memProg"></span><button class="btn" id="memNew">New game</button></div></div>
+ <div class="grid" id="memGrid"></div>
+ <div class="fb" id="memFb"></div>
+</section>
+
+<section class="sec" id="s-song">
+ <div class="head"><div><h2>Song gap-fill</h2><p class="inst">Lines from the karaoke song. Choose the word that fits. Then sing the line together!</p></div><span class="prog" id="songProg"></span></div>
+ <div class="panel" id="songBox"></div>
+</section>
+
+<section class="sec" id="s-build">
+ <div class="head"><div><h2>Sentence builder</h2><p class="inst">Read and order the words. Tap the tiles in the right order. Tap a green tile to send it back.</p></div><span class="prog" id="buildProg"></span></div>
+ <div class="panel" id="buildBox"></div>
+</section>
+
+<section class="sec" id="s-pic">
+ <div class="head"><div><h2>What are they going to do?</h2><p class="inst">Look and say. Choose the right sentence, then say it out loud.</p></div><span class="prog" id="picProg"></span></div>
+ <div class="panel" id="picBox"></div>
+</section>
+
+<section class="sec" id="s-fix">
+ <div class="head"><div><h2>Correct the sentences</h2><p class="inst">The sentence doesn’t match the picture. Choose the correct answer: “No, she isn’t going to … She’s going to …”</p></div><span class="prog" id="fixProg"></span></div>
+ <div class="panel" id="fixBox"></div>
+</section>
+
+<section class="sec" id="s-spin">
+ <div class="head"><div><h2>Future jobs spinner</h2><p class="inst">Spin the wheel. The student says the sentence and finishes it with a reason. Partners then ask the question cards below.</p></div></div>
+ <div class="spin">
+  <div class="wheelbox"><div class="ptr"></div><svg id="wheel" viewBox="-110 -110 220 220"></svg></div>
+  <div><div class="say" id="say">Press Spin to choose a job!</div><div class="row" style="margin-top:18px"><button class="btn g" id="spinBtn">Spin</button><button class="btn w" id="negBtn">Make it negative</button></div><div class="fb" id="spinFb"></div></div>
+ </div>
+ <h3 style="font-size:26px;margin-top:30px">Ask your partner</h3>
+ <div class="qcards" id="qcards"></div>
+</section>
+
+<section class="sec" id="s-write">
+ <div class="head"><div><h2>What are you going to do after school?</h2><p class="inst">Write 20–30 words. Use <b>going to</b> at least twice.</p></div></div>
+ <div class="panel">
+  <div class="starters" id="starters"></div>
+  <textarea id="txt" placeholder="After school, I’m going to …" aria-label="Your writing"></textarea>
+  <div class="meter"><i id="bar"></i></div>
+  <div class="row" style="justify-content:space-between"><span class="prog" id="wc">0 words</span><div class="row"><button class="btn w" id="modelBtn">Show a model answer</button><button class="btn w" id="copyBtn">Copy</button></div></div>
+  <div class="checks" id="checks"></div>
+  <div class="model" id="model">After school, I’m going to go home and have a snack. Then I’m going to do my homework. In the evening, my sister and I are going to play football in the park. I’m not going to watch TV.</div>
+ </div>
+</section>
+
+<p class="note">Picture prompts use simple symbols, not the textbook photos. Tap a team name to choose whose turn it is: correct answers give that team a point.</p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- teams ---------- */
+const teams=[{n:'Team A',s:0},{n:'Team B',s:0}];let turn=0;
+function drawTeams(){$('#teams').innerHTML=teams.map((t,i)=>`<div class="team ${i===turn?'on':''}"><span class="nm" data-t="${i}">${esc(t.n)}</span><b>${t.s}</b><button class="mini" data-m="${i}" aria-label="minus">−</button><button class="mini" data-p="${i}" aria-label="plus">+</button></div>`).join('')}
+$('#teams').addEventListener('click',e=>{const d=e.target.dataset;if(d.t)turn=+d.t;if(d.p)teams[+d.p].s++;if(d.m)teams[+d.m].s=Math.max(0,teams[+d.m].s-1);drawTeams()});
+const point=()=>{teams[turn].s++;drawTeams()};
+const nextTurn=()=>{turn=(turn+1)%teams.length;drawTeams()};
+drawTeams();
+
+/* ---------- nav ---------- */
+const tabs=[['map','Mind map'],['mem','Job match'],['song','Song'],['build','Sentence builder'],['pic','Look and say'],['fix','Correct it'],['spin','Spinner'],['write','Writing']];
+$('#nav').innerHTML=tabs.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+function show(k){if(!tabs.some(t=>t[0]===k))k='map';document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));if(k==='map')layoutMap()}
+$('#nav').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){location.hash=k;show(k)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- data ---------- */
+const JOBS=[['dentist','🦷'],['nurse','💉'],['vet','🐶'],['hairdresser','💇'],['doctor','🩺'],['teacher','👩‍🏫'],['firefighter','🚒'],['chef','👨‍🍳'],['pilot','✈️'],['farmer','🚜'],['police officer','👮'],['builder','🧱'],['singer','🎤'],['footballer','⚽'],['artist','🎨'],['scientist','🔬'],['astronaut','🚀'],['mechanic','🔧'],['shop assistant','🛒'],['bus driver','🚌']];
+
+/* ---------- mind map ---------- */
+let words=[];
+function layoutMap(){const m=$('#map'),W=m.clientWidth,H=m.clientHeight;if(!W)return;m.querySelectorAll('.bub').forEach(b=>b.remove());let lines='';const n=words.length;
+ words.forEach((w,i)=>{const ring=i<10?0:1,inRing=ring?n-10:Math.min(n,10),k=ring?i-10:i;const a=(k/inRing)*Math.PI*2-Math.PI/2+(ring?.3:0);const rx=W*(ring?.43:.3),ry=H*(ring?.42:.3);const x=W/2+Math.cos(a)*rx,y=H/2+Math.sin(a)*ry;
+  lines+=`<line x1="${W/2}" y1="${H/2}" x2="${x}" y2="${y}" stroke="#7dbb2f" stroke-width="3" stroke-dasharray="${w.h?'6 6':'0'}"/>`;
+  const b=document.createElement('div');b.className='bub'+(w.h?' hint':'');b.style.left=x+'px';b.style.top=y+'px';b.textContent=w.h?w.e+' ?':w.e+' '+w.t;b.title=w.h?'Tap to reveal':'Tap to remove';b.dataset.i=i;m.appendChild(b)});
+ $('#mapLines').innerHTML=lines;const real=words.filter(w=>!w.h).length;$('#mapCount').textContent=real+(real===1?' word':' words')}
+const ro=new ResizeObserver(layoutMap);ro.observe($('#map'));
+$('#mapForm').addEventListener('submit',e=>{e.preventDefault();const v=$('#mapIn').value.trim().toLowerCase();if(!v||words.length>=20)return;const ex=words.find(w=>w.t===v);if(ex){ex.h=false}else{const j=JOBS.find(x=>x[0]===v);words.push({t:v,e:j?j[1]:'⭐',h:false})}$('#mapIn').value='';layoutMap()});
+$('#map').addEventListener('click',e=>{const i=e.target.dataset.i;if(i==null)return;const w=words[+i];if(w.h){w.h=false;point()}else words.splice(+i,1);layoutMap()});
+$('#mapHint').addEventListener('click',()=>{const left=JOBS.filter(j=>!words.some(w=>w.t===j[0]));if(!left.length||words.length>=20)return;const j=left[Math.floor(Math.random()*left.length)];words.push({t:j[0],e:j[1],h:true});layoutMap()});
+$('#mapClear').addEventListener('click',()=>{words=[];layoutMap()});
+
+/* ---------- memory ---------- */
+let memOpen=[],memDone=0,memLock=false,memTries=0;
+function newMem(){const pick=shuf(JOBS).slice(0,8);const cards=shuf(pick.flatMap(([w,e])=>[{k:w,html:`<span class="em">${e}</span>`},{k:w,html:esc(w)}]));memOpen=[];memDone=0;memTries=0;
+ $('#memGrid').innerHTML=cards.map((c,i)=>`<button class="mem" data-k="${esc(c.k)}" aria-label="card ${i+1}"><div class="card3d"><div class="face back">★</div><div class="face front">${c.html}</div></div></button>`).join('');$('#memFb').textContent='';memProgress()}
+const memProgress=()=>$('#memProg').textContent=`${memDone}/8 pairs · ${memTries} tries`;
+$('#memGrid').addEventListener('click',e=>{const b=e.target.closest('.mem');if(!b||memLock||b.classList.contains('flip'))return;b.classList.add('flip');memOpen.push(b);
+ if(memOpen.length===2){memTries++;const[a,c]=memOpen;if(a.dataset.k===c.dataset.k){a.classList.add('done');c.classList.add('done');memDone++;memOpen=[];point();$('#memFb').innerHTML=`<span class="ok">Great! “I’m going to be a${/^[aeiou]/.test(a.dataset.k)?'n':''} ${esc(a.dataset.k)}.”</span>`;if(memDone===8)$('#memFb').innerHTML='<span class="ok">All pairs found! Well done!</span>'}else{memLock=true;$('#memFb').innerHTML='<span class="no">Not a pair. Next team!</span>';setTimeout(()=>{a.classList.remove('flip');c.classList.remove('flip');memOpen=[];memLock=false;nextTurn()},1000)}memProgress()}});
+$('#memNew').addEventListener('click',newMem);newMem();
+
+/* ---------- generic quiz runner ---------- */
+function quiz(box,prog,items,render,again){let i=0,score=0,locked=false;
+ function step(){if(i>=items.length){$(box).innerHTML=`<div class="done-box"><h3>${score} / ${items.length}</h3><p class="inst" style="margin:8px auto 18px">Great work! Play again with a new order?</p><button class="btn g" data-again>Play again</button></div>`;$(prog).textContent='Finished';return}
+  const it=items[i];const opts=shuf(it.o);$(prog).textContent=`Question ${i+1} of ${items.length} · ${score} correct`;
+  $(box).innerHTML=render(it)+`<div class="opts">${opts.map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb"></div><div class="row" style="margin-top:10px"><button class="btn g" data-next hidden>Next</button></div>`;locked=false}
+ $(box).addEventListener('click',e=>{if(e.target.dataset.again!==undefined){items=again?again():shuf(items);i=0;score=0;step();return}
+  if(e.target.dataset.next!==undefined){i++;step();return}
+  const o=e.target.dataset.o;if(o==null||locked)return;const it=items[i];const fb=$(box).querySelector('.fb');
+  if(o===it.a){locked=true;e.target.classList.add('right');score++;point();fb.innerHTML=`<span class="ok">Yes! ${esc(it.say||'')}</span>`;$(box).querySelector('[data-next]').hidden=false;const g=$(box).querySelector('.gap');if(g)g.textContent=it.a}
+  else{e.target.classList.add('wrong');e.target.disabled=true;fb.innerHTML='<span class="no">Try again!</span>'}});
+ items=shuf(items);step()}
+
+/* ---------- song ---------- */
+const SONG=[
+ {l:'She ___ going to help them all, and work in schools …',a:"'s",o:["'s","'re","'m"],say:"She's going to help them all."},
+ {l:'They ___ going to do their best, then sleep and play.',a:"'re",o:["'s","'re","'m"],say:"They're going to do their best."},
+ {l:'She’s going to ___ the kids, she’s going to teach good rules.',a:'show',o:['show','shows','showing'],say:'After going to, use the base verb: show.'},
+ {l:'He’s going to do ___ best, then sleep and play …',a:'his',o:['his','her','their'],say:"He's going to do his best."},
+ {l:'They’re going to do the job, they’re going to ___ all day.',a:'work',o:['work','works','working'],say:"They're going to work all day."},
+ {l:'He ___ going to do the job, he’s going to work all day.',a:"'s",o:["'s","'re","am"],say:"He's going to do the job."},
+ {l:'They’re going to do ___ job, then work all day.',a:'the',o:['the','a','an'],say:"They're going to do the job."},
+ {l:'She’s going ___ teach good rules.',a:'to',o:['to','for','at'],say:'going to + verb: going to teach.'}];
+quiz('#songBox','#songProg',SONG,it=>`<div class="q">♪ ${esc(it.l).replace('___','<span class="gap">?</span>')}</div>`);
+
+/* ---------- builder ---------- */
+const BUILD=['What are we going to write about for our blog post?',"I'm going to be a nurse when I'm older.","Meera isn't going to be a doctor.","The school isn't going to burn down.","We're going to win that prize!",'What are you going to do tomorrow?',"He's going to be a vet.","They aren't going to watch TV tonight."];
+let bList=[],bi=0,bScore=0,bPicked=[],bPool=[];
+function bStart(){bList=shuf(BUILD);bi=0;bScore=0;bStep()}
+function bStep(){if(bi>=bList.length){$('#buildBox').innerHTML=`<div class="done-box"><h3>${bScore} / ${bList.length}</h3><p class="inst" style="margin:8px auto 18px">Sentence superstar! Play again?</p><button class="btn g" id="bAgain">Play again</button></div>`;$('#buildProg').textContent='Finished';return}
+ const s=bList[bi];let p;do{p=shuf(s.split(' ').map((w,k)=>({w,k})))}while(p.length>2&&p.every((x,k)=>x.k===k));bPool=p;bPicked=[];bDraw()}
+function bDraw(){$('#buildProg').textContent=`Sentence ${bi+1} of ${bList.length} · ${bScore} correct`;
+ $('#buildBox').innerHTML=`<div class="slot" id="bSlot">${bPicked.map((t,k)=>`<button class="tile" data-back="${k}">${esc(t.w)}</button>`).join('')||'<span class="inst">Tap the words below…</span>'}</div><div class="tiles">${bPool.map((t,k)=>`<button class="tile" data-take="${k}">${esc(t.w)}</button>`).join('')}</div><div class="fb" id="bFb"></div><div class="row" style="margin-top:10px"><button class="btn g" id="bCheck">Check</button><button class="btn w" id="bReset">Reset</button><button class="btn w" id="bSkip">Show answer</button></div>`}
+$('#buildBox').addEventListener('click',e=>{const d=e.target.dataset,id=e.target.id;
+ if(d.take!=null){bPicked.push(bPool.splice(+d.take,1)[0]);bDraw()}
+ else if(d.back!=null){bPool.push(bPicked.splice(+d.back,1)[0]);bDraw()}
+ else if(id==='bReset'){bPool=shuf([...bPool,...bPicked]);bPicked=[];bDraw()}
+ else if(id==='bAgain')bStart();
+ else if(id==='bNext'){bi++;bStep()}
+ else if(id==='bSkip'){$('#bFb').innerHTML=`<span class="ok">${esc(bList[bi])}</span>`;e.target.outerHTML='<button class="btn g" id="bNext">Next</button>'}
+ else if(id==='bCheck'){if(bPool.length){$('#bFb').innerHTML='<span class="no">Use all the words first.</span>';return}const ans=bPicked.map(t=>t.w).join(' ');
+  if(ans===bList[bi]){bScore++;point();$('#bFb').innerHTML=`<span class="ok">Correct! ${esc(ans)}</span>`;e.target.outerHTML='<button class="btn g" id="bNext">Next</button>'}else $('#bFb').innerHTML='<span class="no">Not quite. Tap a green word to move it back.</span>'}});
+bStart();
+
+/* ---------- pictures ---------- */
+const ACTS=[['🪥','brush teeth','brush her teeth','brush his teeth','brush their teeth'],['🛼','go roller skating'],['⚽','play football'],['🍳','cook dinner'],['🛏️','go to bed'],['📺','watch TV'],['🎾','play tennis'],['💻','turn on the computer'],['🎸','play the guitar'],['🚲','ride a bike'],['🧼','wash face','wash her face','wash his face','wash their faces'],['🎪','go to a music festival'],['📚','do homework','do her homework','do his homework','do their homework'],['🏊','go swimming']];
+const WHO=[{e:'👧',s:"She's",n:"isn't",p:1},{e:'👦',s:"He's",n:"isn't",p:2},{e:'👧👦',s:"They're",n:"aren't",p:3}];
+const phr=(a,w)=>a[1+w.p]||a[1];
+function picItems(){return shuf(ACTS).slice(0,8).map(a=>{const w=WHO[Math.floor(Math.random()*3)];const others=shuf(ACTS.filter(x=>x!==a)).slice(0,2);const ans=`${w.s} going to ${phr(a,w)}.`;return{a,w,a2:ans,o:[ans,...others.map(x=>`${w.s} going to ${phr(x,w)}.`)]}}).map(x=>({...x,a:x.a2,act:x.a,say:x.a2}))}
+quiz('#picBox','#picProg',picItems(),it=>`<div class="scene"><span class="who">${it.w.e}</span><span class="big">${it.act[0]}</span><span class="tag">Later</span></div><div class="q" style="font-size:clamp(20px,2.6vw,28px)">What ${it.w.p===3?'are they':it.w.p===1?'is she':'is he'} going to do?</div>`,picItems);
+
+/* ---------- correct it ---------- */
+function fixItems(){return shuf(ACTS).slice(0,8).map(a=>{const w=WHO[Math.floor(Math.random()*3)];const pool=shuf(ACTS.filter(x=>x!==a));const wrong=pool[0],other=pool[1];
+ const right=`No, ${w.s.replace(/'.*/,'').toLowerCase()} ${w.n} going to ${phr(wrong,w)}. ${w.s} going to ${phr(a,w)}.`;
+ const b1=`No, ${w.s.replace(/'.*/,'').toLowerCase()} ${w.n} going to ${phr(a,w)}. ${w.s} going to ${phr(wrong,w)}.`;
+ const b2=`No, ${w.s.replace(/'.*/,'').toLowerCase()} ${w.n} going to ${phr(wrong,w)}. ${w.s} going to ${phr(other,w)}.`;
+ return{act:a,w,wrong:`${w.s} going to ${phr(wrong,w)}.`,a:right,o:[right,b1,b2],say:right}})}
+quiz('#fixBox','#fixProg',fixItems(),it=>`<div class="scene"><span class="who">${it.w.e}</span><span class="big">${it.act[0]}</span></div><div class="wrongs">✗ <s>${esc(it.wrong)}</s></div>`,fixItems);
+
+/* ---------- spinner ---------- */
+const WJ=['dentist','nurse','vet','hairdresser','doctor','teacher','chef','pilot','farmer','firefighter'];
+const COLS=['#7dbb2f','#ffd23f','#e8452c','#4fb3e8','#9b6be0','#ff9a3c'];
+const wheel=$('#wheel');const seg=360/WJ.length;
+wheel.innerHTML=WJ.map((j,i)=>{const a0=(i*seg-90)*Math.PI/180,a1=((i+1)*seg-90)*Math.PI/180,am=((i+.5)*seg-90);const x0=100*Math.cos(a0),y0=100*Math.sin(a0),x1=100*Math.cos(a1),y1=100*Math.sin(a1);const c=COLS[i%COLS.length];
+ return `<path d="M0 0L${x0.toFixed(2)} ${y0.toFixed(2)}A100 100 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)}Z" fill="${c}" stroke="#fff" stroke-width="2"/><text transform="rotate(${am}) translate(58 0)" text-anchor="middle" dominant-baseline="middle" font-family="Baloo 2" font-weight="800" font-size="11" fill="${c==='#ffd23f'?'#2b2200':'#fff'}">${j}</text>`}).join('')+'<circle r="16" fill="#fff" stroke="#e8452c" stroke-width="4"/>';
+let rot=0,cur=null,spinning=false;
+const art=j=>/^[aeiou]/.test(j)?'an':'a';
+$('#spinBtn').addEventListener('click',()=>{if(spinning)return;spinning=true;const k=Math.floor(Math.random()*WJ.length);const target=360-(k+.5)*seg;rot+=360*5+((target-rot%360)+360)%360;wheel.style.transform=`rotate(${rot}deg)`;$('#say').textContent='…';$('#spinFb').textContent='';
+ setTimeout(()=>{cur=WJ[k];spinning=false;$('#say').innerHTML=`I’m going to be ${art(cur)} <em>${cur}</em> because …`;$('#spinFb').innerHTML='<span class="ok">Finish the sentence! Partner asks: “Why?”</span>'},matchMedia('(prefers-reduced-motion: reduce)').matches?50:3300)});
+$('#negBtn').addEventListener('click',()=>{if(!cur)return;const o=shuf(WJ.filter(j=>j!==cur))[0];$('#say').innerHTML=`I’m <em>not</em> going to be ${art(cur)} ${cur}. I’m going to be ${art(o)} <em>${o}</em>.`});
+const QS=['Where are you going to go after school?','Who are you going to see this evening?','When are you going to do your homework?','What time are you going to go to bed tonight?','What are you going to be when you’re older? Why?','What are you going to do this weekend?','What are you going to eat for dinner tonight?','Are you going to watch TV tonight?'];
+$('#qcards').innerHTML=QS.map(q=>`<div class="qc">${q}</div>`).join('');
+
+/* ---------- writing ---------- */
+const ST=['After school, I’m going to','Then I’m going to','In the evening, I’m going to','My friend and I are going to','I’m not going to'];
+$('#starters').innerHTML=ST.map(s=>`<button class="btn w" data-s="${esc(s)}">${esc(s)} …</button>`).join('');
+$('#starters').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)return;const t=$('#txt');t.value=(t.value.trim()?t.value.trim()+' ':'')+s+' ';t.focus();upd()});
+function upd(){const v=$('#txt').value;const n=(v.trim().match(/\S+/g)||[]).length;const g=(v.match(/going to/gi)||[]).length;
+ $('#wc').textContent=`${n} words`;$('#bar').style.width=Math.min(100,n/30*100)+'%';$('#bar').style.background=n>30?'#e8452c':n>=20?'#7dbb2f':'#ffd23f';
+ const c=[[n>=20&&n<=30,'20–30 words'],[g>=2,'going to × 2'],[/\b(am|is|are|'m|'s|'re)\s+(not\s+)?going to\b/i.test(v),'be + going to'],[/[.!?]\s*$/.test(v.trim()),'Ends with a full stop']];
+ $('#checks').innerHTML=c.map(([ok,l])=>`<span class="chip ${ok?'ok':''}">${ok?'✓':'○'} ${l}</span>`).join('')}
+$('#txt').addEventListener('input',upd);upd();
+$('#modelBtn').addEventListener('click',()=>{const m=$('#model');m.style.display=m.style.display==='block'?'none':'block'});
+$('#copyBtn').addEventListener('click',async e=>{try{await navigator.clipboard.writeText($('#txt').value);e.target.textContent='Copied!'}catch(_){e.target.textContent='Copy failed'}setTimeout(()=>e.target.textContent='Copy',1500)});
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

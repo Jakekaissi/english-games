@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sun 3 Speaking Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: friendly exam practice for young learners, big and clear
+   IDEA: the speaking test card: two picture frames side by side, rows of picture cards
+   PICTURE: the drawn picture pairs and the odd-one-out rows are the boards
+   COLOUR and TYPE: orange band, sunshine yellow, leaf green for correct, tomato red; Baloo 2 + Nunito
+   LAYOUT: score bar, tabs (Part 1 / Part 3 / Teacher notes), one stage */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6ea,#1a130b);--card:light-dark(#ffffff,#271d12);--ink:light-dark(#2d1d0b,#f7eee2);--mut:light-dark(#6b5641,#c2ad95);
+--o:#f39c32;--od:light-dark(#b86410,#f7b866);--g:#5bb02a;--y:#ffd23f;--r:#e8452c;--line:light-dark(#f0dcc2,#3e2f1e);--soft:light-dark(#fdebd3,#33261a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+header{background:var(--o);background-image:radial-gradient(circle at 12% 30%,#ffffff33 0 8px,transparent 9px),radial-gradient(circle at 82% 70%,#ffffff2a 0 12px,transparent 13px);padding:16px max(4vw,14px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+h1{font-size:clamp(30px,5vw,46px);color:#fff;text-shadow:0 3px 0 #a85b0c}
+.sub{font-weight:800;font-size:14px;color:#3d2105}
+.teams{display:flex;gap:10px;flex-wrap:wrap}
+.team{display:flex;align-items:center;gap:6px;background:#fff;color:#2d1d0b;border-radius:16px;padding:6px 8px 6px 14px;border:3px solid transparent;box-shadow:0 3px 0 #a85b0c}
+.team.on{border-color:var(--r)}
+.team b{font-family:"Baloo 2";font-size:30px;min-width:1.6ch;text-align:center}
+.team .nm{font-weight:800;font-size:15px;cursor:pointer}
+.mini{width:36px;height:36px;border-radius:10px;border:0;background:#fdebd3;color:#2d1d0b;font-weight:800;font-size:20px}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:14px auto 0}
+nav button{flex:none;border:0;border-radius:14px 14px 0 0;padding:10px 16px;background:#ffffff66;font-weight:800;font-size:15px;color:#3d2105;min-height:44px}
+nav button.on{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px}
+.sec{display:none}.sec.on{display:block}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h2{font-size:clamp(28px,4vw,40px)}
+.inst{color:var(--mut);font-weight:700;margin:4px 0 0;max-width:72ch}
+.btn{border:0;border-radius:14px;padding:10px 18px;min-height:46px;background:var(--y);color:#2b2200;font-weight:800;box-shadow:0 3px 0 #c79c00}
+.btn.w{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.btn.sel{background:var(--o);color:#fff;box-shadow:0 3px 0 #a85b0c}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.prog{font-weight:800;color:var(--od)}
+.lang{background:var(--card);border:2px dashed var(--o);border-radius:20px;padding:14px 18px;margin-bottom:18px;font-weight:800}
+.lang span{display:inline-block;background:var(--soft);border-radius:10px;padding:2px 10px;margin:3px 4px 3px 0}
+/* part 1 */
+.pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.pic{position:relative;background:var(--card);border:3px solid var(--ink);border-radius:6px;overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.pic .lab{position:absolute;left:8px;top:6px;background:var(--ink);color:var(--bg);font-weight:800;border-radius:8px;padding:0 10px;font-size:15px}
+.hot{fill:transparent;stroke:transparent;stroke-width:5;cursor:pointer}
+.hot.found{stroke:var(--r)}
+.sents{list-style:none;padding:0;margin:16px 0 0;display:grid;gap:8px}
+.sents li{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 14px;font-weight:800;font-size:clamp(16px,2vw,20px)}
+.sents li.ex{border-style:dashed;color:var(--mut)}
+.sents li b{color:var(--r);font-family:"Baloo 2"}
+.fb{min-height:1.6em;font-weight:800;font-size:19px;margin-top:10px}
+.ok{color:var(--g)}.no{color:var(--r)}
+/* part 3 */
+.ooo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.5vw,16px);margin-bottom:14px}
+.cell{background:var(--card);border:3px solid var(--ink);border-radius:8px;min-height:clamp(110px,18vw,180px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px;font-weight:800;font-size:clamp(14px,1.8vw,18px)}
+.cell .em{font-size:clamp(46px,8vw,86px);line-height:1}
+.cell .nm{visibility:hidden}
+.cell.show .nm,.names .cell .nm{visibility:visible}
+.cell.right{background:var(--g);border-color:var(--g);color:#fff}
+.cell.right .nm{visibility:visible}
+.cell.wrong{background:var(--r);border-color:var(--r);color:#fff}
+.model{background:var(--soft);border-radius:16px;padding:12px 16px;font-weight:800;font-size:clamp(17px,2.2vw,22px);display:none}
+.model.on{display:block}
+.notes{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:clamp(16px,3vw,28px)}
+.notes h3{font-size:24px;margin:18px 0 6px}.notes h3:first-child{margin-top:0}
+.notes table{border-collapse:collapse;width:100%;margin-top:6px}
+.notes td,.notes th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.notes th{font-size:14px;color:var(--mut)}
+@media(max-width:640px){.pair{grid-template-columns:1fr}.team b{font-size:24px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div><h1>Speaking test practice</h1><div class="sub">Sun 3 mid-term · Part 1 Find the differences · Part 3 Find the odd one out</div></div>
+  <div class="teams" id="teams"></div>
+ </div>
+ <nav id="nav"></nav>
+</header>
+<main>
+
+<section class="sec" id="s-p1">
+ <div class="head"><div><h2>Part 1: Find the differences</h2><p class="inst">Look at picture 1 and picture 2. Find 5 differences. Tap the difference in either picture, then say the full sentence.</p></div>
+ <div class="row" id="p1pick"></div></div>
+ <div class="lang">Say it like this:
+  <span>This is a robot, but this is a doll.</span>
+  <span>In picture 1 there’s a …, but in picture 2 there’s a …</span>
+  <span>In picture 1 there are three …, but in picture 2 there are two …</span>
+  <span>In picture 1 the cat is under the bed, but in picture 2 it’s on the bed.</span>
+ </div>
+ <div class="pair" id="pair"></div>
+ <div class="row" style="justify-content:space-between;margin-top:12px"><span class="prog" id="p1prog"></span><div class="row"><button class="btn w" id="p1reset">Start again</button><button class="btn w" id="p1all">Show all answers</button></div></div>
+ <div class="fb" id="p1fb"></div>
+ <ul class="sents" id="sents"></ul>
+</section>
+
+<section class="sec" id="s-p3">
+ <div class="head"><div><h2>Part 3: Find the odd one out</h2><p class="inst">Look at the four pictures. Which one is different? Tap it, then say why: “The kite is different. The others are people.”</p></div>
+ <div class="row"><span class="prog" id="p3prog"></span><button class="btn w" id="p3names">Show names</button></div></div>
+ <div class="lang">Say it like this:
+  <span>The … is different.</span>
+  <span>Because the others are … / it’s a …</span>
+  <span>The cat is different. It’s an animal. The others are transport.</span>
+ </div>
+ <div id="p3board"></div>
+ <div class="model" id="p3model"></div>
+ <div class="fb" id="p3fb"></div>
+ <div class="row"><button class="btn" id="p3next">Next row</button><button class="btn w" id="p3restart">Restart</button></div>
+</section>
+
+<section class="sec" id="s-notes">
+ <div class="head"><div><h2>Teacher notes</h2><p class="inst">How this practice matches the real test, and how to score it.</p></div></div>
+ <div class="notes">
+  <h3>Test format (from the marking sheet)</h3>
+  <table><tr><th>Part</th><th>Task</th><th>Points</th></tr>
+  <tr><td>Part 1</td><td>Find the differences: 1 example + 4 differences</td><td>2 each = 8</td></tr>
+  <tr><td>Part 3</td><td>Find the odd one out: 1 example row + 3 rows</td><td>2 each = 6</td></tr></table>
+  <h3>Suggested scoring for practice</h3>
+  <table><tr><th>Points</th><th>What the student says</th></tr>
+  <tr><td>2</td><td>Full sentence, correct words: “In picture 1 there’s a computer, but in picture 2 there’s a ball.”</td></tr>
+  <tr><td>1</td><td>Correct idea but only words or a short phrase: “computer … ball”.</td></tr>
+  <tr><td>0</td><td>No answer or wrong difference.</td></tr></table>
+  <h3>What the real test checks</h3>
+  <p>Part 1 uses a bedroom: objects swapped (doll / robot, computer / ball), clothes and toys, a person in a different place, and the number of books. The practice pictures here use the same kinds of differences: swapped objects, position words (on, under, next to) and counting.</p>
+  <p>Part 3 rows use the topics people / family, rooms in a house, money, and transport. The practice rows here cover these topics and others from Sun 3, with new items so students don’t simply memorise the test.</p>
+  <h3>Classroom ideas</h3>
+  <p>Play as two teams: tap a team name to set the turn. Give the point only for a full sentence. For pair work, Student A covers picture 2 and asks “What’s in picture 1?”, then they swap.</p>
+ </div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* teams */
+const teams=[{n:'Team A',s:0},{n:'Team B',s:0}];let turn=0;
+function drawTeams(){$('#teams').innerHTML=teams.map((t,i)=>`<div class="team ${i===turn?'on':''}"><span class="nm" data-t="${i}">${t.n}</span><b>${t.s}</b><button class="mini" data-m="${i}" aria-label="minus">−</button><button class="mini" data-p="${i}" aria-label="plus">+</button></div>`).join('')}
+$('#teams').addEventListener('click',e=>{const d=e.target.dataset;if(d.t)turn=+d.t;if(d.p)teams[+d.p].s++;if(d.m)teams[+d.m].s=Math.max(0,teams[+d.m].s-1);drawTeams()});
+const point=()=>{teams[turn].s++;drawTeams()};
+drawTeams();
+
+/* nav */
+const tabs=[['p1','Part 1 · Differences'],['p3','Part 3 · Odd one out'],['notes','Teacher notes']];
+$('#nav').innerHTML=tabs.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+function show(k){if(!tabs.some(t=>t[0]===k))k='p1';document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+$('#nav').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){location.hash=k;show(k)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- PART 1 scenes (viewBox 0 0 400 280) ---------- */
+const S='stroke="#222" stroke-width="2.5" stroke-linejoin="round"';
+const em=(x,y,e,s=34)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" dominant-baseline="central">${e}</text>`;
+const BED=`<rect x="0" y="0" width="400" height="190" fill="#fff"/><rect x="0" y="190" width="400" height="90" fill="#f3e6d3"/><line x1="0" y1="190" x2="400" y2="190" ${S}/>
+<rect x="28" y="30" width="70" height="90" fill="#dff1fb" ${S}/><line x1="63" y1="30" x2="63" y2="120" ${S}/><line x1="28" y1="75" x2="98" y2="75" ${S}/>
+<rect x="250" y="150" width="140" height="60" fill="#cfe6ff" ${S}/><rect x="250" y="120" width="14" height="110" fill="#c98b4a" ${S}/><rect x="378" y="135" width="14" height="95" fill="#c98b4a" ${S}/><rect x="262" y="142" width="40" height="18" rx="6" fill="#fff" ${S}/>
+<rect x="120" y="160" width="110" height="10" fill="#c98b4a" ${S}/><rect x="126" y="170" width="8" height="70" fill="#c98b4a" ${S}/><rect x="216" y="170" width="8" height="70" fill="#c98b4a" ${S}/>`;
+const LIV=`<rect x="0" y="0" width="400" height="190" fill="#fff"/><rect x="0" y="190" width="400" height="90" fill="#e8efd8"/><line x1="0" y1="190" x2="400" y2="190" ${S}/>
+<rect x="160" y="28" width="80" height="60" fill="#dff1fb" ${S}/><line x1="200" y1="28" x2="200" y2="88" ${S}/>
+<path d="M20 160h150v60H20z" fill="#f6a5a5" ${S}/><path d="M20 130h150v34H20z" fill="#f08c8c" ${S}/><rect x="10" y="150" width="20" height="70" fill="#f08c8c" ${S}/><rect x="160" y="150" width="20" height="70" fill="#f08c8c" ${S}/>
+<rect x="230" y="170" width="140" height="10" fill="#c98b4a" ${S}/><rect x="238" y="180" width="8" height="60" fill="#c98b4a" ${S}/><rect x="354" y="180" width="8" height="60" fill="#c98b4a" ${S}/>`;
+const PARK=`<rect x="0" y="0" width="400" height="170" fill="#e3f4ff"/><rect x="0" y="170" width="400" height="110" fill="#bfe3a5"/><line x1="0" y1="170" x2="400" y2="170" ${S}/>
+<rect x="70" y="110" width="20" height="80" fill="#9a6a3a" ${S}/><circle cx="80" cy="90" r="48" fill="#7cc35a" ${S}/>
+<rect x="200" y="190" width="120" height="12" fill="#c98b4a" ${S}/><rect x="208" y="202" width="8" height="34" fill="#c98b4a" ${S}/><rect x="304" y="202" width="8" height="34" fill="#c98b4a" ${S}/><rect x="200" y="166" width="120" height="10" fill="#c98b4a" ${S}/>`;
+
+const PAIRS=[
+ {name:'Bedroom',bg:BED,
+  ex:{a:[[295,128,'🧸',38]],b:[[295,128,'🤖',38]],x:295,y:128,s:'This is a robot, but this is a doll. (In picture 1 there’s a teddy bear, but in picture 2 there’s a robot.)'},
+  d:[
+   {a:[[150,138,'💻',40]],b:[[150,138,'⚽',36]],x:150,y:138,r:28,s:'In picture 1 there’s a computer on the desk, but in picture 2 there’s a ball.'},
+   {a:[[192,152,'📕',18],[206,152,'📕',18],[220,152,'📕',18]],b:[[206,152,'📕',18]],x:206,y:152,r:20,s:'In picture 1 there are three books, but in picture 2 there’s one book.'},
+   {a:[[320,236,'🐱',34]],b:[[362,132,'🐱',30]],x:[320,236,362,132],r:24,s:'In picture 1 the cat is under the bed, but in picture 2 the cat is on the bed.'},
+   {a:[[130,240,'👧',56]],b:[[170,250,'👦',50]],x:[130,240,170,250],s:'In picture 1 there’s a girl, but in picture 2 there’s a boy. The boy is next to the desk.'},
+   {a:[[63,160,'👕',34]],b:[[63,250,'🚂',36]],x:[63,160,63,250],s:'In picture 1 there’s a T-shirt, but in picture 2 there’s a train on the floor.'}]},
+ {name:'Living room',bg:LIV,
+  ex:{a:[[95,118,'🐶',38]],b:[[95,118,'🐱',38]],x:95,y:118,s:'This is a dog, but this is a cat. (In picture 1 there’s a dog on the sofa, but in picture 2 there’s a cat.)'},
+  d:[
+   {a:[[300,135,'📺',56]],b:[[300,145,'📻',46]],x:300,y:140,r:28,s:'In picture 1 there’s a TV, but in picture 2 there’s a radio.'},
+   {a:[[245,160,'🍎',20],[262,160,'🍎',20],[350,160,'🍎',20],[365,160,'🍎',20]],b:[[350,160,'🍎',20],[365,160,'🍎',20]],x:[255,160,357,160],r:20,s:'In picture 1 there are four apples, but in picture 2 there are two apples.'},
+   {a:[[200,240,'⚽',30]],b:[[300,215,'⚽',30]],x:[200,240,300,215],s:'In picture 1 the ball is on the floor, but in picture 2 the ball is under the table.'},
+   {a:[[60,55,'🕰️',36]],b:[[60,55,'🖼️',38]],x:60,y:55,s:'In picture 1 there’s a clock, but in picture 2 there’s a picture.'},
+   {a:[[380,230,'🪴',44]],b:[[380,230,'🎸',44]],x:380,y:230,s:'In picture 1 there’s a plant, but in picture 2 there’s a guitar.'}]},
+ {name:'Park',bg:PARK,
+  ex:{a:[[340,40,'☀️',40]],b:[[340,40,'☁️',40]],x:340,y:40,s:'This is the sun, but this is a cloud. (In picture 1 it’s sunny, but in picture 2 it’s cloudy.)'},
+  d:[
+   {a:[[150,230,'🚲',44]],b:[[150,230,'🛴',44]],x:150,y:230,s:'In picture 1 there’s a bike, but in picture 2 there’s a scooter.'},
+   {a:[[60,70,'🐦',22],[98,62,'🐦',22],[80,100,'🐦',22]],b:[[98,62,'🐦',22]],x:80,y:80,s:'In picture 1 there are three birds in the tree, but in picture 2 there’s one bird.'},
+   {a:[[260,150,'👧',46]],b:[[360,230,'👧',46]],x:[260,150,360,230],s:'In picture 1 the girl is on the bench, but in picture 2 she’s next to the bench.'},
+   {a:[[230,60,'🪁',40]],b:[[230,60,'🎈',40]],x:230,y:60,s:'In picture 1 there’s a kite, but in picture 2 there’s a balloon.'},
+   {a:[[40,240,'🐶',36]],b:[[110,180,'🐶',36]],x:[40,240,110,180],s:'In picture 1 the dog is on the grass, but in picture 2 the dog is under the tree.'}]}];
+
+let pi=0,found=new Set();
+$('#p1pick').innerHTML=PAIRS.map((p,i)=>`<button class="btn w" data-pi="${i}">${p.name}</button>`).join('');
+function spots(d,side){const x=d.x;if(Array.isArray(x))return side==='a'?[[x[0],x[1]]]:[[x[2],x[3]]];return[[x,d.y]]}
+function drawPic(side){const p=PAIRS[pi];const items=[...p.ex[side],...p.d.flatMap(d=>d[side])];
+ const hots=p.d.map((d,k)=>spots(d,side).map(([x,y])=>`<circle class="hot ${found.has(k)?'found':''}" data-k="${k}" cx="${x}" cy="${y}" r="${d.r||32}"/>`).join('')).join('')+`<circle class="hot found" cx="${p.ex.x}" cy="${p.ex.y}" r="30" stroke-dasharray="6 5" style="pointer-events:none"/>`;
+ return`<div class="pic"><span class="lab">Picture ${side==='a'?1:2}</span><svg viewBox="0 0 400 280" role="img" aria-label="Picture ${side==='a'?1:2}">${p.bg}${items.map(i=>em(...i)).join('')}${hots}</svg></div>`}
+function drawP1(){const p=PAIRS[pi];document.querySelectorAll('[data-pi]').forEach(b=>b.classList.toggle('sel',+b.dataset.pi===pi));
+ $('#pair').innerHTML=drawPic('a')+drawPic('b');
+ $('#p1prog').textContent=`${found.size} of ${p.d.length} differences found`;
+ $('#sents').innerHTML=`<li class="ex"><b>Example</b> ${p.ex.s}</li>`+p.d.map((d,k)=>found.has(k)?`<li><b>${[...found].indexOf(k)+1}</b> ${d.s}</li>`:'').join('')}
+$('#p1pick').addEventListener('click',e=>{const i=e.target.dataset.pi;if(i==null)return;pi=+i;found=new Set();$('#p1fb').textContent='';drawP1()});
+$('#pair').addEventListener('click',e=>{const k=e.target.dataset.k;if(k==null){$('#p1fb').innerHTML='<span class="no">Look again! Compare the two pictures.</span>';return}
+ if(!found.has(+k)){found.add(+k);point();$('#p1fb').innerHTML=`<span class="ok">Well done! Now say: “${PAIRS[pi].d[+k].s}”</span>`}drawP1()});
+$('#p1reset').addEventListener('click',()=>{found=new Set();$('#p1fb').textContent='';drawP1()});
+$('#p1all').addEventListener('click',()=>{PAIRS[pi].d.forEach((_,k)=>found.add(k));drawP1()});
+drawP1();
+
+/* ---------- PART 3 ---------- */
+const ROWS=[
+ {c:[['👦','boy'],['👵','grandma'],['👶','baby'],['🪁','kite']],odd:3,s:'The kite is different. It’s a toy. The others are people.'},
+ {c:[['🛁','bathroom'],['🍳','kitchen'],['🌳','park'],['🛏️','bedroom']],odd:2,s:'The park is different. The others are rooms in a house.'},
+ {c:[['🪙','coin'],['💵','money'],['💰','money bag'],['✏️','pencil']],odd:3,s:'The pencil is different. The others are money.'},
+ {c:[['🚌','bus'],['🐕','dog'],['🚗','car'],['🚲','bike']],odd:1,s:'The dog is different. It’s an animal. The others are transport.'},
+ {c:[['🧸','teddy bear'],['🤖','robot'],['🍌','banana'],['⚽','ball']],odd:2,s:'The banana is different. It’s food. The others are toys.'},
+ {c:[['👨','dad'],['👩','mum'],['👧','sister'],['🏠','house']],odd:3,s:'The house is different. The others are people in a family.'},
+ {c:[['🍎','apple'],['🧀','cheese'],['👟','shoe'],['🍞','bread']],odd:2,s:'The shoe is different. It’s clothes. The others are food.'},
+ {c:[['🐱','cat'],['🐟','fish'],['🐦','bird'],['🚂','train']],odd:3,s:'The train is different. It’s transport. The others are animals.'},
+ {c:[['👕','T-shirt'],['👗','dress'],['🧢','cap'],['🐸','frog']],odd:3,s:'The frog is different. It’s an animal. The others are clothes.'},
+ {c:[['📕','book'],['✏️','pencil'],['🎒','school bag'],['🛋️','sofa']],odd:3,s:'The sofa is different. The others are school things.'},
+ {c:[['✈️','plane'],['⛵','boat'],['🐴','horse'],['🚕','taxi']],odd:2,s:'The horse is different. It’s an animal. The others are transport.'},
+ {c:[['👂','ear'],['👃','nose'],['👁️','eye'],['🍰','cake']],odd:3,s:'The cake is different. It’s food. The others are parts of the face.'}];
+let order=[],ri=0,done=false,score=0,names=false;
+function p3start(){order=shuf(ROWS.map((r,i)=>i));ri=0;score=0;p3draw()}
+function p3draw(){if(ri>=order.length){$('#p3board').innerHTML=`<div class="lang" style="text-align:center;font-size:26px">Finished! ${score} / ${order.length} first-try answers.</div>`;$('#p3model').classList.remove('on');$('#p3fb').textContent='';$('#p3prog').textContent='Finished';return}
+ const r=ROWS[order[ri]];done=false;let wrong=0;
+ const cells=r.c.map((c,k)=>({c,k}));const sh=shuf(cells);r._map=sh;
+ $('#p3board').innerHTML=`<div class="ooo ${names?'names':''}">${sh.map(({c,k})=>`<button class="cell" data-k="${k}"><span class="em">${c[0]}</span><span class="nm">${c[1]}</span></button>`).join('')}</div>`;
+ $('#p3model').classList.remove('on');$('#p3model').textContent=r.s;$('#p3fb').textContent='';r._wrong=0;
+ $('#p3prog').textContent=`Row ${ri+1} of ${order.length} · ${score} first try`}
+$('#p3board').addEventListener('click',e=>{const b=e.target.closest('.cell');if(!b||done)return;const r=ROWS[order[ri]];const k=+b.dataset.k;
+ if(k===r.odd){done=true;b.classList.add('right');if(!r._wrong){score++;point()}$('#p3model').classList.add('on');$('#p3fb').innerHTML='<span class="ok">Yes! Now say the full answer and why.</span>';$('#p3prog').textContent=`Row ${ri+1} of ${order.length} · ${score} first try`}
+ else{r._wrong++;b.classList.add('wrong');b.querySelector('.nm').style.visibility='visible';$('#p3fb').innerHTML='<span class="no">No, that one is in the group. Try again!</span>'}});
+$('#p3next').addEventListener('click',()=>{ri++;p3draw()});
+$('#p3restart').addEventListener('click',p3start);
+$('#p3names').addEventListener('click',e=>{names=!names;e.target.textContent=names?'Hide names':'Show names';const o=document.querySelector('.ooo');if(o)o.classList.toggle('names',names)});
+p3start();
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

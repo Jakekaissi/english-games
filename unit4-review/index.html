@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 4 Review Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* VOICE: cheerful classroom review, big and readable on a projector
+   IDEA: a toy town street map: buildings on both sides of a road
+   PICTURE: the town map and the hand-drawn preposition scenes are the boards
+   COLOUR and TYPE: sky blue band, sunshine yellow, tomato red, road grey; Baloo 2 + Nunito
+   LAYOUT: score bar, game tabs, one big game stage */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef7fd,#0d1620);--card:light-dark(#ffffff,#172331);--ink:light-dark(#13283a,#e8f2fa);--mut:light-dark(#4f6475,#9fb3c4);
+--b:#3aa6dd;--bd:light-dark(#1f7fb3,#7cc6ee);--g:#6cb72c;--y:#ffd23f;--r:#e8452c;--line:light-dark(#d3e5f1,#2a3a4b);--soft:light-dark(#e2f1fb,#1d2e3e);--road:light-dark(#5d6670,#3b434c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--r);outline-offset:2px}
+header{background:var(--b);background-image:radial-gradient(circle at 12% 30%,#ffffff33 0 8px,transparent 9px),radial-gradient(circle at 82% 70%,#ffffff2a 0 12px,transparent 13px),radial-gradient(circle at 55% 20%,#ffffff22 0 6px,transparent 7px);padding:16px max(4vw,14px) 0}
+.top{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;max-width:1240px;margin:auto}
+.brand{display:flex;align-items:center;gap:12px}
+.star{width:58px;height:58px;flex:none}
+h1{font-size:clamp(30px,5vw,46px);color:#fff;text-shadow:0 3px 0 #17648f}
+.sub{font-weight:800;font-size:14px;color:#0b2c40}
+.teams{display:flex;gap:10px;flex-wrap:wrap}
+.team{display:flex;align-items:center;gap:6px;background:#fff;color:#13283a;border-radius:16px;padding:6px 8px 6px 14px;border:3px solid transparent;box-shadow:0 3px 0 #17648f}
+.team.on{border-color:var(--r)}
+.team b{font-family:"Baloo 2";font-size:30px;min-width:1.6ch;text-align:center}
+.team .nm{font-weight:800;font-size:15px;cursor:pointer}
+.mini{width:36px;height:36px;border-radius:10px;border:0;background:#e2f1fb;color:#13283a;font-weight:800;font-size:20px}
+nav{display:flex;gap:6px;overflow-x:auto;max-width:1240px;margin:14px auto 0;scrollbar-width:thin}
+nav button{flex:none;border:0;border-radius:14px 14px 0 0;padding:10px 16px;background:#ffffff66;font-weight:800;font-size:15px;color:#0b2c40;min-height:44px}
+nav button.on{background:var(--bg);color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 60px}
+.sec{display:none}.sec.on{display:block;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+@media(prefers-reduced-motion:reduce){.sec.on{animation:none}.card3d{transition:none!important}}
+.head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h2{font-size:clamp(28px,4vw,40px)}
+.inst{color:var(--mut);font-weight:700;margin:4px 0 0;max-width:70ch}
+.btn{border:0;border-radius:14px;padding:10px 18px;min-height:46px;background:var(--y);color:#2b2200;font-weight:800;box-shadow:0 3px 0 #c79c00}
+.btn.g{background:var(--b);color:#fff;box-shadow:0 3px 0 #17648f}
+.btn.w{background:var(--card);color:var(--ink);box-shadow:0 3px 0 var(--line);border:2px solid var(--line)}
+.btn:active{transform:translateY(2px);box-shadow:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:24px;padding:clamp(16px,3vw,32px)}
+.prog{font-weight:800;color:var(--bd)}
+.fb{min-height:1.6em;font-weight:800;font-size:19px;margin-top:12px}
+.ok{color:var(--g)}.no{color:var(--r)}
+.q{font-size:clamp(22px,3.2vw,34px);font-weight:800;margin:6px 0 18px;line-height:1.25}
+.clue{display:inline-block;background:var(--soft);border-radius:16px;padding:8px 16px;margin-bottom:6px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:12px}
+.opt{border:3px solid var(--line);background:var(--card);border-radius:16px;padding:12px 16px;min-height:56px;font-weight:800;font-size:clamp(17px,2.2vw,21px);text-align:left}
+.opt:hover{border-color:var(--b)}
+.opt.right{background:var(--g);border-color:var(--g);color:#fff}
+.opt.wrong{background:var(--r);border-color:var(--r);color:#fff}
+.done-box{text-align:center;padding:30px 10px}
+.done-box h3{font-size:clamp(30px,5vw,48px);color:var(--g)}
+/* town map */
+.town{background:light-dark(#bfe3a5,#1f3a1b);border-radius:24px;padding:clamp(8px,1.6vw,16px);margin-bottom:18px}
+.street{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(5px,1vw,12px)}
+.bld{border:0;background:var(--card);border-radius:14px;padding:clamp(6px,1vw,12px) 4px;text-align:center;box-shadow:0 4px 0 light-dark(#8dbb6c,#0f220d);font-weight:800;font-size:clamp(11px,1.6vw,17px);line-height:1.15;min-height:clamp(78px,11vw,120px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:3px solid transparent}
+.bld .em{font-size:clamp(28px,4.4vw,48px);line-height:1}
+.bld.hl{border-color:var(--r);background:light-dark(#fff3cf,#3a3216)}
+.bld.right{border-color:var(--g);background:var(--g);color:#fff}
+.bld.wrong{border-color:var(--r);background:var(--r);color:#fff}
+.bld.hide .nm{visibility:hidden}
+.road{height:clamp(34px,5vw,54px);background:var(--road);border-radius:10px;margin:clamp(6px,1.2vw,12px) 0;position:relative}
+.road::after{content:"";position:absolute;left:3%;right:3%;top:50%;border-top:4px dashed #ffe680;transform:translateY(-50%)}
+/* memory */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.mem{perspective:800px;height:130px;border:0;background:none;padding:0}
+.card3d{position:relative;width:100%;height:100%;transition:transform .4s;transform-style:preserve-3d}
+.mem.flip .card3d{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;border-radius:18px;display:grid;place-items:center;backface-visibility:hidden;font-weight:800;text-align:center;padding:8px}
+.back{background:var(--b);color:#fff;font-family:"Baloo 2";font-size:44px;box-shadow:0 4px 0 #17648f}
+.front{background:var(--card);border:3px solid var(--y);transform:rotateY(180deg);font-size:19px}
+.front .em{font-size:52px;line-height:1}
+.mem.done .front{border-color:var(--g);background:var(--soft)}
+/* scenes */
+.scene{background:var(--soft);border-radius:24px;margin-bottom:16px;display:grid;place-items:center;padding:8px}
+.scene svg{width:min(100%,460px);height:auto;display:block}
+/* builder */
+.slot{min-height:72px;border:3px dashed var(--line);border-radius:18px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:0;border-radius:12px;background:var(--y);color:#2b2200;font-weight:800;font-size:clamp(17px,2.2vw,21px);padding:8px 14px;min-height:46px;box-shadow:0 3px 0 #c79c00}
+.slot .tile{background:var(--b);color:#fff;box-shadow:0 3px 0 #17648f}
+/* speaking */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px;margin-top:18px}
+.sc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px;font-weight:800}
+.sc small{display:block;color:var(--mut);font-weight:700}
+.note{font-size:14px;color:var(--mut);margin-top:22px}
+@media(max-width:700px){.team b{font-size:24px}.star{width:46px;height:46px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="top">
+  <div class="brand">
+   <svg class="star" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 4l13 30 33 3-25 22 8 33-29-18-29 18 8-33L4 37l33-3z" fill="#ffd23f" stroke="#fff" stroke-width="5" stroke-linejoin="round"/><text x="50" y="66" text-anchor="middle" font-family="Baloo 2" font-weight="800" font-size="40" fill="#e8452c">4</text></svg>
+   <div><h1>Review Unit 4</h1><div class="sub">Pages 36–43 · Places in town · Prepositions of place</div></div>
+  </div>
+  <div class="teams" id="teams"></div>
+ </div>
+ <nav id="nav"></nav>
+</header>
+<main>
+
+<section class="sec" id="s-where">
+ <div class="head"><div><h2>Where is it? It’s a …</h2><p class="inst">Read the clue. Where is it? Choose the place and say the answer: “It’s a bakery.”</p></div><span class="prog" id="whereProg"></span></div>
+ <div class="panel" id="whereBox"></div>
+</section>
+
+<section class="sec" id="s-mem">
+ <div class="head"><div><h2>Places match</h2><p class="inst">Flip two cards. Match the picture to the place word.</p></div>
+ <div class="row"><span class="prog" id="memProg"></span><button class="btn" id="memNew">New game</button></div></div>
+ <div class="grid" id="memGrid"></div>
+ <div class="fb" id="memFb"></div>
+</section>
+
+<section class="sec" id="s-prep">
+ <div class="head"><div><h2>Where’s the cat?</h2><p class="inst">Look at the picture. Choose the right preposition: in, on, under, next to, behind, in front of, between.</p></div><span class="prog" id="prepProg"></span></div>
+ <div class="panel" id="prepBox"></div>
+</section>
+
+<section class="sec" id="s-map">
+ <div class="head"><div><h2>Town map quiz</h2><p class="inst">Look at the map. Answer: “What’s opposite the cinema? It’s the …” and “Where is the …? It’s next to / opposite / between …”</p></div><span class="prog" id="mapProg"></span></div>
+ <div class="panel" id="mapBox"></div>
+</section>
+
+<section class="sec" id="s-myst">
+ <div class="head"><div><h2>Mystery place</h2><p class="inst">Read the clues and tap the mystery place on the map. Then make your own clues for a partner!</p></div>
+ <div class="row"><span class="prog" id="mystProg"></span><button class="btn w" id="mystLabels">Hide names</button><button class="btn" id="mystNew">New town</button></div></div>
+ <div class="panel"><div class="q" id="mystQ"></div><div id="mystMap"></div><div class="fb" id="mystFb"></div><div class="row"><button class="btn g" id="mystNext">Next clue</button></div></div>
+</section>
+
+<section class="sec" id="s-build">
+ <div class="head"><div><h2>Sentence builder</h2><p class="inst">Tap the words in the right order. Tap a blue tile to send it back.</p></div><span class="prog" id="buildProg"></span></div>
+ <div class="panel" id="buildBox"></div>
+</section>
+
+<section class="sec" id="s-speak">
+ <div class="head"><div><h2>Ask and answer</h2><p class="inst">Pairs work with the map. Student A asks, Student B answers. Press New town for a new map.</p></div><button class="btn" id="speakNew">New town</button></div>
+ <div id="speakMap"></div>
+ <div class="cards" id="speakCards"></div>
+</section>
+
+<section class="sec" id="s-test">
+ <div class="head"><div><h2>Mid-term practice test</h2><p class="inst">12 mixed questions: places, prepositions and the town map. Try it alone or as teams.</p></div><span class="prog" id="testProg"></span></div>
+ <div class="panel" id="testBox"></div>
+</section>
+
+<p class="note">Pictures use simple symbols, not the textbook artwork. Tap a team name to choose whose turn it is: correct answers give that team a point.</p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+const art=w=>/^[aeiou]/.test(w)?'an':'a';
+
+/* teams */
+const teams=[{n:'Team A',s:0},{n:'Team B',s:0}];let turn=0;
+function drawTeams(){$('#teams').innerHTML=teams.map((t,i)=>`<div class="team ${i===turn?'on':''}"><span class="nm" data-t="${i}">${t.n}</span><b>${t.s}</b><button class="mini" data-m="${i}" aria-label="minus">−</button><button class="mini" data-p="${i}" aria-label="plus">+</button></div>`).join('')}
+$('#teams').addEventListener('click',e=>{const d=e.target.dataset;if(d.t)turn=+d.t;if(d.p)teams[+d.p].s++;if(d.m)teams[+d.m].s=Math.max(0,teams[+d.m].s-1);drawTeams()});
+const point=()=>{teams[turn].s++;drawTeams()};
+const nextTurn=()=>{turn=(turn+1)%teams.length;drawTeams()};
+drawTeams();
+
+/* nav */
+const tabs=[['where','Where is it?'],['mem','Places match'],['prep','Where’s the cat?'],['map','Town map'],['myst','Mystery place'],['build','Sentence builder'],['speak','Ask & answer'],['test','Practice test']];
+$('#nav').innerHTML=tabs.map(([k,l])=>`<button data-k="${k}">${l}</button>`).join('');
+function show(k){if(!tabs.some(t=>t[0]===k))k='where';document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+$('#nav').addEventListener('click',e=>{const k=e.target.dataset.k;if(k){location.hash=k;show(k)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* places */
+const P=[['cinema','🎬','You watch films here.'],['bank','🏦','You get money here.'],['hospital','🏥','Doctors and nurses help sick people here.'],['supermarket','🛒','You buy food and drinks here.'],['park','🌳','You walk, play and ride bikes here.'],['library','📚','You borrow books here.'],['post office','📮','You send letters and parcels here.'],['school','🏫','Children learn here.'],['café','☕','You drink coffee and eat cake here.'],['restaurant','🍽️','You eat dinner here.'],['bakery','🥖','You buy bread here.'],['museum','🏛️','You look at old things and art here.'],['police station','🚓','Police officers work here.'],['swimming pool','🏊','You swim here.'],['bus station','🚌','You catch a bus here.'],['train station','🚉','You catch a train here.'],['sports centre','🏀','You play basketball and do sport here.'],['pharmacy','💊','You buy medicine here.'],['bookshop','📖','You buy books here.'],['toy shop','🧸','You buy toys here.']];
+
+/* generic quiz runner */
+function quiz(box,prog,make,n){let items=make(),i=0,score=0,locked=false;
+ function step(){if(i>=items.length){$(box).innerHTML=`<div class="done-box"><h3>${score} / ${items.length}</h3><p class="inst" style="margin:8px auto 18px">Well done! Play again with new questions?</p><button class="btn g" data-again>Play again</button></div>`;$(prog).textContent='Finished';return}
+  const it=items[i];$(prog).textContent=`Question ${i+1} of ${items.length} · ${score} correct`;
+  $(box).innerHTML=it.html+`<div class="opts">${shuf(it.o).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div><div class="fb"></div><div class="row" style="margin-top:10px"><button class="btn g" data-next hidden>Next</button></div>`;locked=false}
+ $(box).addEventListener('click',e=>{const t=e.target;if(t.dataset.again!==undefined){items=make();i=0;score=0;step();return}
+  if(t.dataset.next!==undefined){i++;step();return}
+  const o=t.dataset.o;if(o==null||locked)return;const it=items[i],fb=$(box).querySelector('.fb');
+  if(o===it.a){locked=true;t.classList.add('right');score++;point();fb.innerHTML=`<span class="ok">Yes! ${esc(it.say||it.a)}</span>`;$(box).querySelector('[data-next]').hidden=false}
+  else{t.classList.add('wrong');t.disabled=true;fb.innerHTML='<span class="no">Try again!</span>'}});
+ step()}
+
+/* 1. where is it */
+function whereQ(p){const others=shuf(P.filter(x=>x!==p)).slice(0,3);const ans=`It’s ${art(p[0])} ${p[0]}.`;
+ return{html:`<div class="q"><span class="clue">${p[2]}</span><br>Where is it?</div>`,a:ans,o:[ans,...others.map(x=>`It’s ${art(x[0])} ${x[0]}.`)]}}
+const whereItems=()=>shuf(P).slice(0,10).map(whereQ);
+quiz('#whereBox','#whereProg',whereItems);
+
+/* 2. memory */
+let memOpen=[],memDone=0,memLock=false,memTries=0;
+function newMem(){const pick=shuf(P).slice(0,8);const cards=shuf(pick.flatMap(([w,e])=>[{k:w,h:`<span class="em">${e}</span>`},{k:w,h:esc(w)}]));memOpen=[];memDone=0;memTries=0;
+ $('#memGrid').innerHTML=cards.map((c,i)=>`<button class="mem" data-k="${esc(c.k)}" aria-label="card ${i+1}"><div class="card3d"><div class="face back">★</div><div class="face front">${c.h}</div></div></button>`).join('');$('#memFb').textContent='';memProg()}
+const memProg=()=>$('#memProg').textContent=`${memDone}/8 pairs · ${memTries} tries`;
+$('#memGrid').addEventListener('click',e=>{const b=e.target.closest('.mem');if(!b||memLock||b.classList.contains('flip'))return;b.classList.add('flip');memOpen.push(b);
+ if(memOpen.length===2){memTries++;const[a,c]=memOpen;if(a.dataset.k===c.dataset.k){a.classList.add('done');c.classList.add('done');memDone++;memOpen=[];point();$('#memFb').innerHTML=memDone===8?'<span class="ok">All pairs found! Great job!</span>':`<span class="ok">Yes! It’s ${art(a.dataset.k)} ${esc(a.dataset.k)}.</span>`}
+ else{memLock=true;$('#memFb').innerHTML='<span class="no">Not a pair. Next team!</span>';setTimeout(()=>{a.classList.remove('flip');c.classList.remove('flip');memOpen=[];memLock=false;nextTurn()},1000)}memProg()}});
+$('#memNew').addEventListener('click',newMem);newMem();
+
+/* 3. prepositions scenes (viewBox 0 0 400 240) */
+const ground='<rect x="0" y="205" width="400" height="35" fill="#9fd07a"/>';
+const table=(x=200)=>`<rect x="${x-90}" y="120" width="180" height="16" rx="4" fill="#b5713a"/><rect x="${x-80}" y="136" width="12" height="72" fill="#8a5426"/><rect x="${x+68}" y="136" width="12" height="72" fill="#8a5426"/>`;
+const boxBack='<path d="M140 110h120l-10 95h-100z" fill="#c98b4a"/>';
+const boxFront='<path d="M130 140h140l-12 66h-116z" fill="#e0a35e" stroke="#a86a2c" stroke-width="3"/><path d="M130 140l-20-30M270 140l20-30" stroke="#a86a2c" stroke-width="6"/>';
+const chair=x=>`<rect x="${x}" y="80" width="14" height="128" fill="#3aa6dd"/><rect x="${x}" y="140" width="70" height="12" fill="#3aa6dd"/><rect x="${x+58}" y="152" width="12" height="56" fill="#2c86b6"/>`;
+const pet=(x,y,s=64,e='🐱',o=1)=>`<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" opacity="${o}">${e}</text>`;
+const SC={
+ 'in':{obj:'box',d:e=>ground+boxBack+pet(200,165,70,e)+boxFront},
+ 'on':{obj:'table',d:e=>ground+table()+pet(200,116,70,e)},
+ 'under':{obj:'table',d:e=>ground+table()+pet(200,202,60,e)},
+ 'next to':{obj:'table',d:e=>ground+table(170)+pet(330,202,64,e)},
+ 'behind':{obj:'table',d:e=>ground+pet(200,118,52,e,.9)+table()},
+ 'in front of':{obj:'table',d:e=>ground+table()+pet(200,232,88,e)},
+ 'between':{obj:'chairs',d:e=>ground+chair(40)+chair(290)+pet(200,202,64,e)}};
+const PETS=[['🐱','cat'],['🐶','dog'],['🐭','mouse'],['🐰','rabbit']];
+function prepQ(k){const[e,n]=rnd(PETS);const o=SC[k].obj;const ans=`It’s ${k} the ${o}.`;const others=shuf(Object.keys(SC).filter(x=>x!==k&&x!=='between')).slice(0,3);
+ return{html:`<div class="scene"><svg viewBox="0 0 400 240" role="img" aria-label="picture">${SC[k].d(e)}</svg></div><div class="q">Where’s the ${n}?</div>`,a:ans,o:k==='between'?[ans,`It’s next to the chairs.`,`It’s on the chairs.`,`It’s behind the chairs.`]:[ans,...others.map(x=>`It’s ${x} the ${o}.`)]}}
+const prepItems=()=>shuf([...Object.keys(SC),...shuf(Object.keys(SC)).slice(0,3)]).map(prepQ);
+quiz('#prepBox','#prepProg',prepItems);
+
+/* town logic: idx 0-4 top row, 5-9 bottom row */
+const newTown=()=>shuf(P).slice(0,10);
+const opp=i=>i<5?i+5:i-5;
+const nbrs=i=>{const c=i%5,r=i-c;return[c>0?r+c-1:null,c<4?r+c+1:null].filter(x=>x!==null)};
+const nm=(t,i)=>t[i][0];
+function truth(t,i,s){if(s.k==='opp')return s.a===opp(i);if(s.k==='next')return nbrs(i).includes(s.a);if(s.k==='betw'){const n=nbrs(i);return n.length===2&&n.includes(s.a)&&n.includes(s.b)}}
+const say=(t,s)=>s.k==='opp'?`It’s opposite the ${nm(t,s.a)}.`:s.k==='next'?`It’s next to the ${nm(t,s.a)}.`:`It’s between the ${nm(t,s.a)} and the ${nm(t,s.b)}.`;
+function trueStmt(t,i,kind){const n=nbrs(i);kind=kind||rnd(n.length===2?['opp','next','betw']:['opp','next']);if(kind==='betw'&&n.length<2)kind='next';
+ if(kind==='opp')return{k:'opp',a:opp(i)};if(kind==='next')return{k:'next',a:rnd(n)};return{k:'betw',a:n[0],b:n[1]}}
+function falseStmt(t,i){for(let g=0;g<50;g++){const k=rnd(['opp','next','betw']);const others=shuf([...Array(10).keys()].filter(x=>x!==i));const s={k,a:others[0],b:others[1]};if(!truth(t,i,s))return s}}
+function mapHTML(t,{hl=-1,click=false,hide=false}={}){const b=i=>`<${click?'button':'div'} class="bld ${i===hl?'hl':''} ${hide?'hide':''}" ${click?`data-i="${i}"`:''}><span class="em">${t[i][1]}</span><span class="nm">${esc(t[i][0])}</span></${click?'button':'div'}>`;
+ return`<div class="town"><div class="street">${[0,1,2,3,4].map(b).join('')}</div><div class="road"></div><div class="street">${[5,6,7,8,9].map(b).join('')}</div></div>`}
+
+/* 4. map quiz */
+function mapQ(t){const type=rnd(['opp','where','where','betw','nextq']);const i=Math.floor(Math.random()*10);
+ if(type==='opp'){const ans=`It’s the ${nm(t,opp(i))}.`;const o=shuf([...Array(10).keys()].filter(x=>x!==i&&x!==opp(i))).slice(0,3).map(x=>`It’s the ${nm(t,x)}.`);return{html:mapHTML(t,{hl:i})+`<div class="q">What’s opposite the ${esc(nm(t,i))}?</div>`,a:ans,o:[ans,...o]}}
+ if(type==='betw'){const c=1+Math.floor(Math.random()*3),j=(Math.random()<.5?0:5)+c,n=nbrs(j);const ans=`It’s the ${nm(t,j)}.`;const o=shuf([...Array(10).keys()].filter(x=>x!==j)).slice(0,3).map(x=>`It’s the ${nm(t,x)}.`);return{html:mapHTML(t)+`<div class="q">What’s between the ${esc(nm(t,n[0]))} and the ${esc(nm(t,n[1]))}?</div>`,a:ans,o:[ans,...o]}}
+ if(type==='nextq'){const j=rnd(nbrs(i));const bad=shuf([...Array(10).keys()].filter(x=>x!==i&&!nbrs(i).includes(x))).slice(0,3);const ans=`The ${nm(t,j)} is next to the ${nm(t,i)}.`;return{html:mapHTML(t,{hl:i})+`<div class="q">What’s next to the ${esc(nm(t,i))}?</div>`,a:ans,o:[ans,...bad.map(x=>`The ${nm(t,x)} is next to the ${nm(t,i)}.`)]}}
+ const ans=say(t,trueStmt(t,i));const o=new Set([ans]);while(o.size<4)o.add(say(t,falseStmt(t,i)));
+ return{html:mapHTML(t)+`<div class="q">Where is the ${esc(nm(t,i))}?</div>`,a:ans,o:[...o]}}
+const mapItems=()=>{const t=newTown();return Array.from({length:10},()=>mapQ(t))};
+quiz('#mapBox','#mapProg',mapItems);
+
+/* 5. mystery place */
+let mt=newTown(),mi=0,mHide=false,mDone=false,mScore=0,mRound=0;
+function mystNew(){mi=Math.floor(Math.random()*10);mDone=false;mRound++;const c1=say(mt,{k:'opp',a:opp(mi)}).replace('It’s','It’s');const c2=say(mt,trueStmt(mt,mi,nbrs(mi).length===2?rnd(['next','betw']):'next'));
+ $('#mystQ').innerHTML=`<span class="clue">${esc(c2)}</span> <span class="clue">${esc(c1)}</span><br>What is it?`;$('#mystMap').innerHTML=mapHTML(mt,{click:true,hide:mHide});$('#mystFb').textContent='';$('#mystProg').textContent=`${mScore} found`}
+$('#mystMap').addEventListener('click',e=>{const b=e.target.closest('.bld');if(!b||mDone)return;const i=+b.dataset.i;
+ if(i===mi){mDone=true;b.classList.add('right');b.classList.remove('hide');mScore++;point();$('#mystFb').innerHTML=`<span class="ok">Yes! It’s the ${esc(nm(mt,mi))}.</span>`;$('#mystProg').textContent=`${mScore} found`}
+ else{b.classList.add('wrong');$('#mystFb').innerHTML=`<span class="no">No, that’s the ${esc(nm(mt,i))}. Try again!</span>`}});
+$('#mystNext').addEventListener('click',mystNew);
+$('#mystNew').addEventListener('click',()=>{mt=newTown();mystNew()});
+$('#mystLabels').addEventListener('click',e=>{mHide=!mHide;e.target.textContent=mHide?'Show names':'Hide names';$('#mystMap').querySelectorAll('.bld:not(.right)').forEach(b=>b.classList.toggle('hide',mHide))});
+mystNew();
+
+/* 6. builder */
+const BUILD=['Where is the bank? It’s next to the cinema.','What’s opposite the cinema? It’s the park.','The library is between the café and the school.','The supermarket is opposite the hospital.','Where is it? It’s a bakery.','The cat is under the table.','The post office is behind the bank.','The dog is in front of the house.','Is the museum next to the bus station?','The toy shop isn’t opposite the pharmacy.'];
+let bl=[],bi=0,bs=0,bPick=[],bPool=[];
+function bStart(){bl=shuf(BUILD);bi=0;bs=0;bStep()}
+function bStep(){if(bi>=bl.length){$('#buildBox').innerHTML=`<div class="done-box"><h3>${bs} / ${bl.length}</h3><p class="inst" style="margin:8px auto 18px">Super sentences! Play again?</p><button class="btn g" id="bAgain">Play again</button></div>`;$('#buildProg').textContent='Finished';return}
+ let p;do{p=shuf(bl[bi].split(' ').map((w,k)=>({w,k})))}while(p.every((x,k)=>x.k===k));bPool=p;bPick=[];bDraw()}
+function bDraw(){$('#buildProg').textContent=`Sentence ${bi+1} of ${bl.length} · ${bs} correct`;
+ $('#buildBox').innerHTML=`<div class="slot">${bPick.map((t,k)=>`<button class="tile" data-back="${k}">${esc(t.w)}</button>`).join('')||'<span class="inst">Tap the words below…</span>'}</div><div class="tiles">${bPool.map((t,k)=>`<button class="tile" data-take="${k}">${esc(t.w)}</button>`).join('')}</div><div class="fb" id="bFb"></div><div class="row" style="margin-top:10px"><button class="btn g" id="bCheck">Check</button><button class="btn w" id="bReset">Reset</button><button class="btn w" id="bSkip">Show answer</button></div>`}
+$('#buildBox').addEventListener('click',e=>{const d=e.target.dataset,id=e.target.id;
+ if(d.take!=null){bPick.push(bPool.splice(+d.take,1)[0]);bDraw()}
+ else if(d.back!=null){bPool.push(bPick.splice(+d.back,1)[0]);bDraw()}
+ else if(id==='bReset'){bPool=shuf([...bPool,...bPick]);bPick=[];bDraw()}
+ else if(id==='bAgain')bStart();
+ else if(id==='bNext'){bi++;bStep()}
+ else if(id==='bSkip'){$('#bFb').innerHTML=`<span class="ok">${esc(bl[bi])}</span>`;e.target.outerHTML='<button class="btn g" id="bNext">Next</button>'}
+ else if(id==='bCheck'){if(bPool.length){$('#bFb').innerHTML='<span class="no">Use all the words first.</span>';return}const ans=bPick.map(t=>t.w).join(' ');
+  if(ans===bl[bi]){bs++;point();$('#bFb').innerHTML=`<span class="ok">Correct! ${esc(ans)}</span>`;e.target.outerHTML='<button class="btn g" id="bNext">Next</button>'}else $('#bFb').innerHTML='<span class="no">Not quite. Tap a blue word to move it back.</span>'}});
+bStart();
+
+/* 7. speaking */
+function speakNew(){const t=newTown();$('#speakMap').innerHTML=mapHTML(t);const pick=shuf([...Array(10).keys()]);const c=1+Math.floor(Math.random()*3);
+ const cards=[[`What’s opposite the ${nm(t,pick[0])}?`,`It’s the …`],[`Where is the ${nm(t,pick[1])}?`,`It’s next to / opposite …`],[`What’s between the ${nm(t,c-1)} and the ${nm(t,c+1)}?`,`It’s the …`],[`Where is the ${nm(t,pick[2])}?`,`It’s opposite the …`],[`Is the ${nm(t,pick[3])} next to the ${nm(t,pick[4])}?`,`Yes, it is. / No, it isn’t.`],[`Choose a place. Give two clues.`,`Your partner guesses: “Is it the …?”`]];
+ $('#speakCards').innerHTML=cards.map(([q,a])=>`<div class="sc">${esc(q)}<small>${esc(a)}</small></div>`).join('')}
+$('#speakNew').addEventListener('click',speakNew);speakNew();
+
+/* 8. practice test */
+const testItems=()=>{const t=newTown();return shuf([...shuf(P).slice(0,4).map(whereQ),...shuf(Object.keys(SC)).slice(0,4).map(prepQ),...Array.from({length:4},()=>mapQ(t))])};
+quiz('#testBox','#testProg',testItems);
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

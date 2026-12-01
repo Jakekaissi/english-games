@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Present Tenses Drills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
+<style>
+/* VOICE: playful but focused grammar drills for teens and adults
+   IDEA: a risograph-printed workbook zine: three spot inks, halftone dots, overprint, slight misregistration
+   PICTURE: the halftone header band and each drill card as a printed sheet with an offset ink shadow
+   COLOUR and TYPE: fluorescent pink, riso blue, yellow on warm paper; Anton display + DM Sans
+   LAYOUT: printed header band, lettered tabs, one drill sheet with score and streak */
+:root{color-scheme:light dark;
+--paper:light-dark(#f7f1e3,#1b1822);--sheet:light-dark(#fffaf0,#24202d);--ink:light-dark(#1d2a6b,#efe9ff);--mut:light-dark(#4f5a8f,#b8b2d6);
+--pink:#ff48b0;--blue:#0078bf;--yel:#ffe800;--ok:#00a95c;--bad:#ff665e;--line:light-dark(#e6dcc5,#3a3446);--soft:light-dark(#fff3b0,#3a3420);
+--blend:light-dark(multiply,screen)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip;
+ background-image:radial-gradient(light-dark(#1d2a6b14,#ffffff0d) 1px,transparent 1.2px);background-size:7px 7px}
+h1,h2,h3{font-family:Anton,"Arial Narrow",Impact,sans-serif;font-weight:400;line-height:1;margin:0;letter-spacing:.01em}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+header{position:relative;overflow:hidden;background:var(--yel);color:#1d2a6b;padding:26px max(4vw,14px) 0;border-bottom:4px solid #1d2a6b}
+header::before{content:"";position:absolute;right:-90px;top:-150px;width:min(38vw,380px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(var(--pink) 34%,transparent 36%) 0 0/12px 12px;mix-blend-mode:multiply;opacity:.9}
+header::after{content:"";position:absolute;right:min(16vw,170px);top:-70px;width:min(22vw,220px);aspect-ratio:1;border-radius:50%;
+ background:radial-gradient(var(--blue) 30%,transparent 32%) 3px 3px/9px 9px;mix-blend-mode:multiply;opacity:.75}
+.wrap{max-width:1000px;margin:auto;position:relative;z-index:1}
+.kick{display:inline-block;font-weight:800;font-size:14px;background:var(--pink);color:#fff;padding:3px 10px;transform:rotate(-1.5deg)}
+h1{font-size:clamp(34px,5.2vw,58px);margin-top:12px;max-width:24ch;color:#1d2a6b;text-shadow:3px 2px 0 var(--pink)}
+.sub{margin:10px 0 0;font-weight:500;max-width:56ch}
+nav{display:flex;gap:6px;overflow-x:auto;margin-top:22px}
+nav button{flex:none;display:flex;align-items:center;gap:8px;border:0;background:none;padding:10px 12px 12px;font-weight:700;font-size:15px;min-height:44px;color:#1d2a6b;border-radius:10px 10px 0 0}
+nav button i{font-style:normal;font-family:Anton,sans-serif;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#fff;border:2px solid #1d2a6b;font-size:15px}
+nav button.on{background:var(--paper);color:var(--ink)}
+nav button.on i{background:var(--pink);color:#fff;border-color:var(--pink)}
+main{padding:clamp(22px,3vw,42px) max(4vw,14px) 70px}
+.sec{display:none}.sec.on{display:block;animation:in .3s ease}
+@keyframes in{from{opacity:0;transform:translate(3px,4px)}}
+@media(prefers-reduced-motion:reduce){.sec.on{animation:none}}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:end;justify-content:space-between;margin-bottom:18px}
+h2{font-size:clamp(30px,4.4vw,46px);color:var(--ink);text-shadow:2px 2px 0 light-dark(#ff48b066,#ff48b099)}
+.inst{color:var(--mut);margin:6px 0 0;max-width:64ch;font-weight:500}
+.stats{display:flex;gap:10px;font-weight:700;font-size:14px;flex-wrap:wrap}
+.stats span{background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
+.stats b{font-family:Anton,sans-serif;font-weight:400;font-size:20px;color:var(--pink);margin-left:4px}
+.card{position:relative;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:clamp(18px,3.4vw,40px);box-shadow:8px 8px 0 var(--blue)}
+.bar{height:10px;border-radius:99px;background:light-dark(#ffe80055,#ffe80022);margin:0 0 22px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;transition:width .3s;background:radial-gradient(#fff6 30%,transparent 32%) 0 0/6px 6px,var(--pink)}
+.sent{font-size:clamp(22px,3vw,31px);line-height:1.4;margin:0 0 22px;font-weight:500}
+.gap{display:inline-block;min-width:6ch;padding:0 8px;background:var(--yel);color:#1d2a6b;text-align:center;font-weight:800;border-radius:6px;transform:rotate(-1deg)}
+.cue{font-weight:800;color:light-dark(#0078bf,#6cc4ff);font-size:.8em}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.opt{border:2px solid var(--ink);background:var(--sheet);border-radius:14px;padding:12px 16px;min-height:56px;font-weight:700;font-size:18px;text-align:left;box-shadow:4px 4px 0 var(--yel);transition:transform .1s,box-shadow .1s}
+.opt:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--pink)}
+.opt.right{background:var(--ok);border-color:var(--ok);color:#fff;box-shadow:4px 4px 0 var(--blue)}
+.opt.wrong{background:var(--bad);border-color:var(--bad);color:#fff;box-shadow:4px 4px 0 var(--ink)}
+.type{display:flex;gap:10px;flex-wrap:wrap}
+.type input{flex:1 1 260px;font-size:19px;padding:12px 16px;border:2px solid var(--ink);border-radius:14px;background:var(--sheet);min-height:54px}
+.type input.right{border-color:var(--ok);background:light-dark(#dff6ea,#163626)}.type input.wrong{border-color:var(--bad);background:light-dark(#ffe6e4,#3c1f22)}
+.btn{border:2px solid var(--ink);background:var(--pink);color:#fff;border-radius:999px;padding:10px 24px;min-height:52px;font-weight:800;box-shadow:4px 4px 0 var(--blue);transition:transform .1s,box-shadow .1s}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--blue)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--blue)}
+.btn.o{background:var(--sheet);color:var(--ink);box-shadow:4px 4px 0 var(--yel)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:18px}
+.why{margin-top:20px;padding:12px 16px;border-radius:14px;background:var(--soft);border:2px dashed var(--ink);display:none}
+.why.on{display:block}
+.why .v{font-weight:800}.why .v.ok{color:var(--ok)}.why .v.no{color:var(--bad)}
+.done{text-align:center;padding:24px 0}
+.done h3{font-size:clamp(48px,9vw,96px);color:var(--pink);text-shadow:4px 3px 0 var(--blue)}
+.slot{min-height:70px;border:2px dashed var(--ink);border-radius:14px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:18px;background:light-dark(#ffe80022,#ffe8000d)}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{border:2px solid var(--ink);background:var(--sheet);border-radius:10px;padding:8px 14px;min-height:46px;font-weight:700;font-size:18px;box-shadow:3px 3px 0 var(--yel)}
+.slot .tile{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:3px 3px 0 var(--pink)}
+.text{font-size:clamp(19px,2.3vw,23px);line-height:2;border:2px solid var(--ink);border-radius:18px;padding:clamp(16px,3vw,30px);background:var(--sheet);box-shadow:8px 8px 0 var(--pink)}
+.vb{border:0;background:none;padding:0 3px;font:inherit;border-bottom:3px dotted var(--blue);cursor:pointer;border-radius:4px}
+.vb.hit{background:var(--yel);color:#1d2a6b;text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:3px}
+.vb.miss{background:light-dark(#ffd1e9,#4b2140);color:var(--ink)}
+.vb.oops{color:var(--mut);text-decoration:line-through wavy var(--mut);background:none}
+.fixs{color:var(--ok);font-weight:800;font-size:.82em;margin-left:4px}
+.timer{font-family:Anton,sans-serif;font-size:72px;line-height:1;color:var(--blue);text-shadow:3px 3px 0 var(--pink)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:22px}
+.rule{background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:20px 22px}
+.rule:nth-child(1){box-shadow:7px 7px 0 var(--pink)}.rule:nth-child(2){box-shadow:7px 7px 0 var(--blue)}.rule:nth-child(3){box-shadow:7px 7px 0 var(--yel)}.rule:nth-child(4){box-shadow:7px 7px 0 var(--ok)}
+.rule h3{font-size:28px;margin-bottom:8px}
+.rule ul{margin:0;padding-left:18px}.rule li{margin:5px 0}
+.rule em{font-style:normal;font-weight:800;background:linear-gradient(transparent 58%,light-dark(#ffe800aa,#ffe80055) 58%)}
+.note{color:var(--mut);font-size:14px;margin-top:28px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+ <div class="kick">Destination C1 &amp; C2 · Unit 1 Grammar · pages 7–8</div>
+ <h1>Present simple, present continuous, stative verbs</h1>
+ <p class="sub">Drill practice. Missed questions come back at the end of the round until you get them right.</p>
+ <nav id="nav"></nav>
+</div></header>
+<main><div class="wrap">
+
+<section class="sec" id="s-rules">
+ <div class="head"><div><h2>Quick rules</h2><p class="inst">Read these first, then start with drill A.</p></div></div>
+ <div class="rules">
+  <div class="rule"><h3>Present simple</h3><ul>
+   <li>Habits and routines: <em>She gets up at seven.</em></li>
+   <li>Facts and general truths: <em>Water boils at 100°C.</em></li>
+   <li>Permanent situations: <em>He lives in Hanoi.</em></li>
+   <li>Timetables: <em>The train leaves at 6.15.</em></li>
+   <li>Rules, instructions, games: <em>In chess, you move one piece.</em></li></ul></div>
+  <div class="rule"><h3>Present continuous</h3><ul>
+   <li>Happening now: <em>Shh, the baby’s sleeping.</em></li>
+   <li>Temporary situations: <em>I’m staying with my aunt this week.</em></li>
+   <li>Changing trends: <em>Prices are rising.</em></li>
+   <li>Annoying habits with <em>always</em>: <em>You’re always losing your keys!</em></li>
+   <li>Temporary behaviour: <em>You’re being very quiet today.</em></li></ul></div>
+  <div class="rule"><h3>Stative verbs</h3><ul>
+   <li>Usually not continuous: <em>know, believe, understand, like, love, hate, prefer, want, need, belong, own, contain, cost, seem, mean</em>.</li>
+   <li>Some change meaning: <em>I think it’s good</em> (opinion) / <em>I’m thinking about it</em> (considering).</li>
+   <li><em>She has a car</em> (own) / <em>She’s having lunch</em> (action).</li>
+   <li><em>The soup tastes good</em> (state) / <em>The chef is tasting it</em> (action).</li></ul></div>
+  <div class="rule"><h3>Word order with frequency adverbs</h3><ul>
+   <li>Before the main verb: <em>I usually walk.</em></li>
+   <li>After <em>be</em>: <em>She is always late.</em></li>
+   <li>After the auxiliary: <em>They’re always arguing. Do you often eat out?</em></li></ul></div>
+ </div>
+</section>
+
+<section class="sec" id="s-a"><div class="head"><div><h2>A · Simple or continuous?</h2><p class="inst">Choose the correct form. Read why after each answer.</p></div><div class="stats" id="aS"></div></div><div class="card" id="aB"></div></section>
+<section class="sec" id="s-b"><div class="head"><div><h2>B · Type the verb</h2><p class="inst">Write the correct present simple or present continuous form. Include the subject when it is in brackets. Contractions are fine.</p></div><div class="stats" id="bS"></div></div><div class="card" id="bB"></div></section>
+<section class="sec" id="s-c"><div class="head"><div><h2>C · Right or wrong?</h2><p class="inst">Is the verb in bold correct? Decide, then check the correction.</p></div><div class="stats" id="cS"></div></div><div class="card" id="cB"></div></section>
+<section class="sec" id="s-d"><div class="head"><div><h2>D · Adverb word order</h2><p class="inst">Tap the words in the right order. Tap a black word to send it back.</p></div><div class="stats" id="dS"></div></div><div class="card" id="dB"></div></section>
+<section class="sec" id="s-e"><div class="head"><div><h2>E · Find the mistakes</h2><p class="inst">Eight verbs in this text are in the wrong tense. Tap them. Then press Check.</p></div><div class="stats" id="eS"></div></div>
+ <div class="text" id="eT"></div><div class="row"><button class="btn" id="eCheck">Check</button><button class="btn o" id="eReset">Start again</button></div><div class="why" id="eW"></div></section>
+<section class="sec" id="s-f"><div class="head"><div><h2>F · 60-second sprint</h2><p class="inst">Answer as many as you can in one minute. Beat your best score.</p></div><div class="stats" id="fS"></div></div><div class="card" id="fB"></div></section>
+
+<p class="note">All sentences are new practice items in the style of the book’s exercises A–F; they are not the book’s answers.</p>
+</div></main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const tabs=[['rules','R','Rules'],['a','A','Simple or continuous'],['b','B','Type the verb'],['c','C','Right or wrong'],['d','D','Word order'],['e','E','Find the mistakes'],['f','F','Sprint']];
+$('#nav').innerHTML=tabs.map(([k,l,t])=>`<button data-k="${k}"><i>${l}</i>${t}</button>`).join('');
+function show(k){if(!tabs.some(t=>t[0]===k))k='rules';document.querySelectorAll('.sec').forEach(s=>s.classList.toggle('on',s.id==='s-'+k));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.k===k))}
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(b){location.hash=b.dataset.k;show(b.dataset.k)}});
+addEventListener('hashchange',()=>show(location.hash.slice(1)));
+
+/* ---------- banks ---------- */
+const A=[
+['Water ___ at 100 degrees Celsius.','boils','is boiling','A scientific fact: present simple.'],
+['Look out of the window! It ___ again.','is snowing','snows','Happening now: present continuous.'],
+['My brother ___ in a hotel this month while his flat is being repaired.','is living','lives','A temporary situation: present continuous.'],
+['She ___ her teeth twice a day.','brushes','is brushing','A routine: present simple.'],
+['You ___ your keys! It happens every single morning.','are always losing','always lose','An annoying habit with always: present continuous.'],
+['I ___ what you mean now. Thanks for explaining.','see','am seeing','See = understand is stative.'],
+['This soup ___ delicious.','tastes','is tasting','Taste as a state (how something is): present simple.'],
+['The chef ___ the sauce to check the salt.','is tasting','tastes','Taste as an action happening now: continuous is fine.'],
+['He ___ a car, so he takes the bus to work.','doesn’t have','isn’t having','Have = possess is stative.'],
+['Sorry, she can’t come to the phone. She ___ a bath.','is having','has','Have a bath is an action: continuous.'],
+['Prices ___ steadily at the moment.','are rising','rise','A changing situation: present continuous.'],
+['In this game, each player ___ five cards at the start.','gets','is getting','Rules of a game: present simple.'],
+['How often ___ to the gym?','do you go','are you going','Frequency question: present simple.'],
+['I ___ about changing jobs. What do you think?','am thinking','think','Think = consider is an action: continuous.'],
+['I ___ it’s a brilliant idea.','think','am thinking','Think = believe (opinion) is stative.'],
+['This old box ___ all my childhood photos.','contains','is containing','Contain is stative.'],
+['Why ___ so rude today? It’s not like you.','are you being','are you','Temporary behaviour: be in the continuous.'],
+['The library ___ at nine every morning.','opens','is opening','A timetable or fixed routine: present simple.'],
+['___ to you?','Does this umbrella belong','Is this umbrella belonging','Belong is stative.'],
+['More and more people ___ their groceries online these days.','are buying','buy','A current trend: present continuous.'],
+['My sister ___ coffee. She says it’s too bitter.','doesn’t like','isn’t liking','Like is stative.'],
+['The baby ___ four kilos now.','weighs','is weighing','Weigh = have a weight is stative.'],
+['The nurse ___ the baby, so please wait outside.','is weighing','weighs','Weigh = put on scales is an action.'],
+['Listen! Someone ___ at the door.','is knocking','knocks','Happening now: present continuous.'],
+['We ___ for a new flat, but we haven’t found one yet.','are looking','look','A current, temporary activity: present continuous.'],
+['The Earth ___ around the Sun.','goes','is going','A general truth: present simple.'],
+['Tom ___ three languages fluently.','speaks','is speaking','An ability or permanent fact: present simple.'],
+['Can you call back? Tom ___ to his manager right now.','is speaking','speaks','Happening now: present continuous.'],
+['She ___ her mother: they both have red hair and green eyes.','resembles','is resembling','Resemble is stative.'],
+['“What ___?” “I’m a nurse.”','do you do','are you doing','Asking about a job: present simple.'],
+['“What ___?” “I’m making a cake.”','are you doing','do you do','Asking about now: present continuous.'],
+['This jacket ___ more than my phone!','costs','is costing','Cost is stative.'],
+['I ___ to music when I study.','usually listen','am usually listening','A habit with usually: present simple.'],
+['Nobody ___ how the fire started.','knows','is knowing','Know is stative.'],
+['Our team ___ 2–0 right now. Come and watch!','is losing','loses','Happening now: present continuous.'],
+['You ___ tired. Did you sleep badly?','seem','are seeming','Seem is stative.']];
+const B=[
+['My dad ___ from home this week because the office is closed.','work',['is working']],
+['___ where the station is?','you / know',['do you know']],
+['Water ___ at 50 degrees.','not / boil',['does not boil']],
+['Shh! The baby ___.','sleep',['is sleeping']],
+['She ___ meat. She’s a vegetarian.','not / eat',['does not eat']],
+['We ___ this programme, so you can turn it off.','not / watch',['are not watching']],
+['How often ___ his grandparents?','Paul / visit',['does paul visit']],
+['I ___ my password! It drives me mad.','always / forget',['am always forgetting']],
+['This milk ___ strange. Is it off?','smell',['smells']],
+['The train ___ at 6.15 every morning.','leave',['leaves']],
+['Look, the sun ___ out!','come',['is coming']],
+['___ to you?','this bag / belong',['does this bag belong']],
+['I ___ this question. Can you help?','not / understand',['do not understand']],
+['My grandmother ___ a beautiful garden.','have',['has']],
+['They ___ dinner, so call back later.','have',['are having']],
+['___ the course so far?','you / enjoy',['are you enjoying']],
+['He rarely ___ out on weekdays.','go',['goes']],
+['The climate ___ warmer every year.','get',['is getting']],
+['I ___ a word he says.','not / believe',['do not believe']],
+['What ___?','this word / mean',['does this word mean']],
+['Kate ___ hard for her exams these days.','study',['is studying']],
+['In tennis, the server ___ behind the baseline.','stand',['stands']],
+['You ___ very quiet today. Is anything wrong?','be',['are being']],
+['Why ___ at me like that?','you / look',['are you looking']],
+['Jack ___ his job, so he’s looking for a new one.','not / like',['does not like']],
+['This box ___ to my brother.','belong',['belongs']]];
+const C=[
+['I <b>am knowing</b> the answer.',0,'I <b>know</b> the answer.','Know is stative.'],
+['She <b>is having</b> two older brothers.',0,'She <b>has</b> two older brothers.','Have = possess is stative.'],
+['Look! The bus <b>is coming</b>.',1,'','Happening now.'],
+['He <b>is always complaining</b> about the food.',1,'','Annoying habit with always.'],
+['<b>Do you listen</b> to me? I’m talking to you!',0,'<b>Are you listening</b> to me?','Happening now.'],
+['This cake <b>is tasting</b> wonderful.',0,'This cake <b>tastes</b> wonderful.','Taste as a state.'],
+['We <b>usually are going</b> swimming on Sundays.',0,'We <b>usually go</b> swimming on Sundays.','A routine: present simple.'],
+['I<b>’m thinking</b> of moving abroad.',1,'','Think = consider: an action.'],
+['The museum <b>is closing</b> at 5 p.m. every day.',0,'The museum <b>closes</b> at 5 p.m. every day.','A fixed timetable.'],
+['<b>Are you understanding</b> the instructions?',0,'<b>Do you understand</b> the instructions?','Understand is stative.'],
+['My cousin <b>stays</b> with us this month.',0,'My cousin <b>is staying</b> with us this month.','A temporary situation.'],
+['Our team <b>is losing</b> 2–0 right now.',1,'','Happening now.'],
+['Everybody <b>is needing</b> a holiday sometimes.',0,'Everybody <b>needs</b> a holiday sometimes.','Need is stative.'],
+['The children <b>are being</b> very noisy today.',1,'','Temporary behaviour.'],
+['She <b>is owning</b> three restaurants.',0,'She <b>owns</b> three restaurants.','Own is stative.'],
+['More students <b>are choosing</b> to study online.',1,'','A changing trend.'],
+['In football, you <b>are not touching</b> the ball with your hands.',0,'In football, you <b>don’t touch</b> the ball with your hands.','Rules of a game.'],
+['How <b>do you spell</b> your surname?',1,'','A general question, not an action in progress.']];
+const D=['She is always late for class.','I usually have breakfast at seven.','We rarely go to the cinema.','Do you often eat fast food?','He never drinks coffee in the evening.','They are always arguing about money.','How often do you go to the gym?','I hardly ever watch TV.','My parents are usually at home on Sundays.','Does she always walk to school?'];
+
+/* ---------- helpers ---------- */
+const norm=s=>' '+s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[.?!,]/g,' ').replace(/(^|\s)'s\b/g,'$1is').replace(/(^|\s)'re\b/g,'$1are').replace(/(^|\s)'m\b/g,'$1am')
+ .replace(/\bisn't\b/g,'is not').replace(/\baren't\b/g,'are not').replace(/\bdoesn't\b/g,'does not').replace(/\bdon't\b/g,'do not').replace(/\bi'm\b/g,'i am')
+ .replace(/(\w)'re\b/g,'$1 are').replace(/\b(he|she|it|who|what|there|that)'s\b/g,'$1 is').replace(/(\w)'s\b/g,'$1 is').replace(/\s+/g,' ').trim()+' ';
+const stats=(el,o)=>{$(el).innerHTML=Object.entries(o).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('')};
+
+/* generic drill engine with re-queue */
+function drill(box,st,items,render,check){let q,i,ok,wrong,streak,best=0,total;
+ function start(){q=shuf(items.map((_,k)=>k));i=0;ok=0;wrong=0;streak=0;total=q.length;step()}
+ function upd(){stats(st,{Correct:ok+'/'+total,Streak:streak,Best:best})}
+ function step(){upd();if(i>=q.length){$(box).innerHTML=`<div class="done"><h3>${ok}/${total}</h3><p class="inst" style="margin:8px auto 18px">First-try score: ${total-wrongFirst.size} of ${total}. ${wrongFirst.size?'Missed items came back until you got them right.':'Perfect round!'}</p><button class="btn" data-again>New round</button></div>`;return}
+  const k=q[i];$(box).innerHTML=`<div class="bar"><i style="width:${i/q.length*100}%"></i></div>`+render(items[k],k)+`<div class="why"></div><div class="row"><button class="btn" data-next hidden>Next</button></div>`;const inp=$(box).querySelector('input');if(inp)inp.focus()}
+ let wrongFirst=new Set();
+ function result(good,msg){const k=q[i];if(good){if(!wrongFirst.has(k)){ok++}streak++;best=Math.max(best,streak)}else{streak=0;if(!wrongFirst.has(k)){wrongFirst.add(k)}q.push(k)}
+  const w=$(box).querySelector('.why');w.innerHTML=`<span class="v ${good?'ok':'no'}">${good?'Correct.':'Not quite.'}</span> ${msg}`;w.classList.add('on');const n=$(box).querySelector('[data-next]');n.hidden=false;n.focus();upd()}
+ $(box).addEventListener('click',e=>{const t=e.target;if(t.dataset.again!==undefined){wrongFirst=new Set();start();return}if(t.dataset.next!==undefined){i++;step();return}check(e,items[q[i]],result,$(box))});
+ $(box).addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT'){e.preventDefault();const c=$(box).querySelector('[data-check]');if(c&&!c.disabled)c.click();else{const n=$(box).querySelector('[data-next]');if(n&&!n.hidden)n.click()}}});
+ start();return{start}}
+
+/* A */
+drill('#aB','#aS',A,it=>`<p class="sent">${esc(it[0]).replace('___','<span class="gap">?</span>')}</p><div class="opts">${shuf([it[1],it[2]]).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
+ (e,it,res,box)=>{const o=e.target.dataset.o;if(o==null||box.querySelector('.opt:disabled'))return;box.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.o===it[1])b.classList.add('right')});if(o!==it[1])e.target.classList.add('wrong');
+  box.querySelector('.gap').textContent=it[1];res(o===it[1],`<b>${esc(it[1])}</b>. ${esc(it[3])}`)});
+
+/* B */
+drill('#bB','#bS',B,it=>`<p class="sent">${esc(it[0]).replace('___',`<span class="gap">…</span> <span class="cue">(${esc(it[1])})</span>`)}</p><div class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn" data-check>Check</button></div>`,
+ (e,it,res,box)=>{if(e.target.dataset.check===undefined)return;const inp=box.querySelector('input');if(!inp.value.trim())return;const good=it[2].some(a=>norm(a)===norm(inp.value));inp.classList.add(good?'right':'wrong');box.querySelector('.gap').textContent=it[2][0].replace(/does not/,'doesn’t').replace(/do not/,'don’t').replace(/are not/,'aren’t');inp.disabled=true;e.target.disabled=true;
+  const shown=it[2][0].replace(/^(does|do|is|are|am) /,m=>m).replace(/does not/,'doesn’t').replace(/do not/,'don’t').replace(/are not/,'aren’t').replace(/is not/,'isn’t');res(good,`Answer: <b>${esc(shown.charAt(0).toUpperCase()===shown.charAt(0)?shown:shown)}</b>`)});
+
+/* C */
+drill('#cB','#cS',C,it=>`<p class="sent">${it[0]}</p><div class="opts"><button class="opt" data-v="1">Correct</button><button class="opt" data-v="0">Wrong</button></div>`,
+ (e,it,res,box)=>{const v=e.target.dataset.v;if(v==null||box.querySelector('.opt:disabled'))return;box.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.v===it[1])b.classList.add('right')});const good=+v===it[1];if(!good)e.target.classList.add('wrong');
+  res(good,it[1]?`The sentence is correct. ${it[3]}`:`Correction: ${it[2]} ${it[3]}`)});
+
+/* D builder */
+let dq,di,dok,dPick,dPool,dMiss;
+function dStart(){dq=shuf(D.map((_,k)=>k));di=0;dok=0;dMiss=new Set();dStep()}
+function dStep(){stats('#dS',{Correct:dok+'/'+D.length});if(di>=dq.length){$('#dB').innerHTML=`<div class="done"><h3>${dok}/${D.length}</h3><p class="inst" style="margin:8px auto 18px">First-try score. Missed sentences came back until you got them right.</p><button class="btn" id="dAgain">New round</button></div>`;return}
+ let p;const s=D[dq[di]];do{p=shuf(s.split(' ').map((w,k)=>({w,k})))}while(p.every((x,k)=>x.k===k));dPool=p;dPick=[];dDraw()}
+function dDraw(){$('#dB').innerHTML=`<div class="bar"><i style="width:${di/dq.length*100}%"></i></div><div class="slot">${dPick.map((t,k)=>`<button class="tile" data-back="${k}">${esc(t.w)}</button>`).join('')||'<span class="inst">Tap the words below…</span>'}</div><div class="tiles">${dPool.map((t,k)=>`<button class="tile" data-take="${k}">${esc(t.w)}</button>`).join('')}</div><div class="why" id="dW"></div><div class="row"><button class="btn" id="dCheck">Check</button><button class="btn o" id="dReset">Reset</button></div>`}
+$('#dB').addEventListener('click',e=>{const d=e.target.dataset,id=e.target.id;const s=dq&&D[dq[di]];
+ if(d.take!=null){dPick.push(dPool.splice(+d.take,1)[0]);dDraw()}
+ else if(d.back!=null){dPool.push(dPick.splice(+d.back,1)[0]);dDraw()}
+ else if(id==='dReset'){dPool=shuf([...dPool,...dPick]);dPick=[];dDraw()}
+ else if(id==='dAgain')dStart();
+ else if(id==='dNext'){di++;dStep()}
+ else if(id==='dCheck'){const w=$('#dW');if(dPool.length){w.innerHTML='<span class="v no">Use all the words first.</span>';w.classList.add('on');return}
+  const good=dPick.map(t=>t.w).join(' ')===s;if(good){if(!dMiss.has(dq[di]))dok++}else{dMiss.add(dq[di]);dq.push(dq[di])}
+  w.innerHTML=good?`<span class="v ok">Correct.</span> ${esc(s)}`:`<span class="v no">Not quite.</span> The answer is: <b>${esc(s)}</b> It will come back later.`;w.classList.add('on');e.target.outerHTML='<button class="btn" id="dNext">Next</button>';stats('#dS',{Correct:dok+'/'+D.length})}});
+dStart();
+
+/* E proofread: [text, wrong?, fix] ; plain strings are text */
+const E=['My cousin Mai ',['lives',0],' in Da Nang, but this month she ',['stays',1,'is staying'],' with us in Hanoi because she ',['does',1,'is doing'],' a short course at the university. She ',['is loving',1,'loves'],' the city, although she ',['is thinking',1,'thinks'],' the traffic is terrible. Every morning she ',['gets',0],' up at six and ',['is going',1,'goes'],' for a run around the lake. Right now she ',['sits',1,'is sitting'],' in the kitchen and ',['is having',0],' breakfast. She ',['is always talking',0],' about food, which I ',['find',0],' a bit annoying! I ',['am not understanding',1,'don’t understand'],' how she ',['stays',0],' so slim. She ',['is wanting',1,'wants'],' to try every street-food stall in the city before she ',['leaves',0],'.'];
+let eChecked=false;
+function eDraw(){eChecked=false;let n=0;$('#eT').innerHTML=E.map(x=>typeof x==='string'?esc(x):`<button class="vb" data-i="${n++}" data-w="${x[1]}" data-fix="${esc(x[2]||'')}">${esc(x[0])}</button>`).join('');$('#eW').classList.remove('on');stats('#eS',{Marked:'0/8'})}
+$('#eT').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b||eChecked)return;b.classList.toggle('hit');stats('#eS',{Marked:document.querySelectorAll('.vb.hit').length+'/8'})});
+$('#eCheck').addEventListener('click',()=>{if(eChecked)return;eChecked=true;let right=0,extra=0;document.querySelectorAll('.vb').forEach(b=>{const w=b.dataset.w==='1',h=b.classList.contains('hit');
+ const fx=()=>b.insertAdjacentHTML('afterend',`<span class="fixs">→ ${b.dataset.fix}</span>`);if(w&&h){right++;fx()}else if(w){b.classList.add('miss','hit');fx()}else if(h){extra++;b.classList.remove('hit');b.classList.add('oops')}});
+ $('#eW').innerHTML=`<span class="v ${right===8&&!extra?'ok':'no'}">You found ${right} of 8.</span> ${extra?`${extra} correct verb${extra>1?'s were':' was'} marked by mistake (shown with a wavy line). `:''}Missed mistakes are highlighted. Corrections are shown in green.`;$('#eW').classList.add('on');stats('#eS',{Found:right+'/8'})});
+$('#eReset').addEventListener('click',eDraw);eDraw();
+
+/* F sprint */
+let fBest=0,fT=null,fLeft=0,fScore=0,fCur=null,fPool=[];
+function fIdle(){$('#fB').innerHTML=`<div class="done"><div class="timer">60</div><p class="inst" style="margin:12px auto 18px">Mixed questions from drill A. One point for each correct answer.</p><button class="btn" id="fGo">Start</button></div>`;stats('#fS',{Score:fScore,Best:fBest})}
+function fNext(){if(!fPool.length)fPool=shuf(A);fCur=fPool.pop();$('#fQ').innerHTML=`<p class="sent">${esc(fCur[0]).replace('___','<span class="gap">?</span>')}</p><div class="opts">${shuf([fCur[1],fCur[2]]).map(o=>`<button class="opt" data-f="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
+$('#fB').addEventListener('click',e=>{if(e.target.id==='fGo'){fScore=0;fLeft=60;$('#fB').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 16px"><div class="timer" id="fTm">60</div><div class="stats"><span>Score <b id="fSc">0</b></span></div></div><div id="fQ"></div><div class="why on" id="fFb" style="min-height:3em">Go!</div>`;fNext();
+  fT=setInterval(()=>{fLeft--;const t=$('#fTm');if(t)t.textContent=fLeft;if(fLeft<=0){clearInterval(fT);fBest=Math.max(fBest,fScore);$('#fB').innerHTML=`<div class="done"><h3>${fScore} points</h3><p class="inst" style="margin:8px auto 18px">Best this session: ${fBest}</p><button class="btn" id="fGo">Try again</button></div>`;stats('#fS',{Score:fScore,Best:fBest})}},1000);return}
+ const o=e.target.dataset.f;if(o==null)return;const good=o===fCur[1];if(good){fScore++;$('#fSc').textContent=fScore}
+ $('#fFb').innerHTML=good?`<span class="v ok">Correct.</span> ${esc(fCur[3])}`:`<span class="v no">No: ${esc(fCur[1])}.</span> ${esc(fCur[3])}`;fNext()});
+fIdle();
+
+show(location.hash.slice(1));
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Teacher results</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700;9..40,800&display=swap">
+<style>
+:root{color-scheme:light dark;
+--paper:light-dark(#f7f1e3,#1b1822);--sheet:light-dark(#fffaf0,#24202d);--ink:light-dark(#1d2a6b,#efe9ff);--mut:light-dark(#4f5a8f,#b8b2d6);
+--pink:#ff48b0;--blue:#0078bf;--yel:#ffe800;--ok:#00a95c;--bad:#ff665e;--line:light-dark(#e6dcc5,#3a3446)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2{font-family:Anton,Impact,sans-serif;font-weight:400;line-height:1;margin:0}
+button,input,select{font:inherit;color:inherit}
+header{background:var(--yel);color:#1d2a6b;border-bottom:4px solid #1d2a6b;padding:22px max(4vw,14px)}
+header h1{font-size:clamp(32px,5vw,50px);text-shadow:3px 2px 0 var(--pink)}
+header p{margin:6px 0 0;font-weight:500}
+.wrap{max-width:1200px;margin:auto}
+main{padding:24px max(4vw,14px) 60px}
+.btn{border:2px solid var(--ink);background:var(--pink);color:#fff;border-radius:999px;padding:8px 20px;min-height:44px;font-weight:800;cursor:pointer;box-shadow:3px 3px 0 var(--blue)}
+.btn.o{background:var(--sheet);color:var(--ink);box-shadow:3px 3px 0 var(--yel)}
+.gate{max-width:420px;margin:40px auto;background:var(--sheet);border:2px solid var(--ink);border-radius:18px;padding:26px;box-shadow:8px 8px 0 var(--blue)}
+.gate h2{font-size:34px;margin-bottom:12px}
+input,select{border:2px solid var(--ink);border-radius:12px;background:var(--sheet);padding:8px 12px;min-height:44px}
+.gate input{width:100%;margin:8px 0 12px}
+.err{color:var(--bad);font-weight:700;min-height:1.4em}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:18px}
+.bar label{font-weight:700;font-size:14px;display:flex;gap:6px;align-items:center}
+.bar .sp{flex:1}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:22px}
+.tile{background:var(--sheet);border:2px solid var(--ink);border-radius:16px;padding:14px 18px}
+.tile:nth-child(1){box-shadow:5px 5px 0 var(--pink)}.tile:nth-child(2){box-shadow:5px 5px 0 var(--blue)}.tile:nth-child(3){box-shadow:5px 5px 0 var(--yel)}.tile:nth-child(4){box-shadow:5px 5px 0 var(--ok)}
+.tile b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:38px;line-height:1.1;font-variant-numeric:tabular-nums}
+.tile span{font-weight:700;font-size:14px;color:var(--mut)}
+.tbl{overflow-x:auto;background:var(--sheet);border:2px solid var(--ink);border-radius:16px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--mut);background:var(--sheet);position:sticky;top:0;cursor:pointer}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+tr.st{cursor:pointer}tr.st:hover{background:light-dark(#fff3b0,#3a3420)}
+tr.st td:first-child{font-weight:800}
+.pc{display:inline-block;min-width:3.4em;text-align:center;font-weight:800;border-radius:8px;padding:1px 6px}
+.hi{background:light-dark(#d6f3e3,#163626);color:light-dark(#006b3a,#7fe0ad)}
+.md{background:light-dark(#fff1a8,#3a3420);color:light-dark(#6b5a00,#ffe46b)}
+.lo{background:light-dark(#ffe0de,#3c1f22);color:light-dark(#a3241c,#ff9a93)}
+.x{color:var(--mut);font-size:12px;margin-left:4px}
+tr.hist td{white-space:normal;background:light-dark(#fbf6ea,#201c28);font-size:14px}
+.hist table{font-size:14px}.hist th{position:static;cursor:default}
+.det{color:var(--mut);max-width:60ch}
+.empty{padding:30px;text-align:center;color:var(--mut);font-weight:600}
+.note{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>Student results</h1><p>Every finished round from the english-games drills, grouped by student. Click a student to see their history and the items they missed.</p></div></header>
+<main><div class="wrap" id="app"></div></main>
+<script src="../shared/tracker.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s), app=$('#app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const URL_=window.Tracker&&Tracker.url;
+const PK='eg-teacher-key';
+let data=null,f={cls:'',game:'',days:'7',q:''},open=new Set(),sort={k:'name',d:1};
+
+function gate(msg=''){
+ if(!URL_){app.innerHTML=`<div class="gate"><h2>Not set up yet</h2><p>Paste your Apps Script web app URL into <b>shared/tracker.js</b> (see <b>teacher/SETUP.md</b>), then reload this page.</p></div>`;return}
+ app.innerHTML=`<form class="gate"><h2>Teacher sign in</h2><label>Teacher password<input type="password" name="k" autocomplete="current-password" required></label><p class="err">${esc(msg)}</p><button class="btn">Show results</button></form>`;
+ const fm=app.querySelector('form');fm.k.focus();fm.onsubmit=e=>{e.preventDefault();load(fm.k.value)};
+}
+async function load(key){
+ app.innerHTML='<p class="empty">Loading results…</p>';
+ try{const r=await (await fetch(URL_,{method:'POST',body:JSON.stringify({type:'teacher',key})})).json();
+  if(!r.ok){try{localStorage.removeItem(PK)}catch{};return gate(r.error||'Wrong password')}
+  try{localStorage.setItem(PK,key)}catch{}
+  data={rows:r.rows.map(x=>({t:new Date(x[0]),name:String(x[1]),cls:String(x[2]),game:String(x[3]),drill:String(x[4]),score:+x[5],total:x[6]===''?null:+x[6],pct:x[7]===''?null:+x[7],det:String(x[8]||'')})),
+   logins:(r.logins||[]).map(x=>({t:new Date(x[0]),name:String(x[1]),cls:String(x[2]),game:String(x[3])})),classes:r.classes||[]};
+  if(!f.game){const last=[...data.rows].sort((a,b)=>b.t-a.t)[0];f.game=last?last.game:''}
+  render();
+ }catch(e){gate('Could not reach the results sheet. Check the URL and your internet.')}
+}
+const sid=r=>r.name.toLowerCase()+'|'+r.cls;
+const pcCls=p=>p==null?'':p>=80?'hi':p>=60?'md':'lo';
+const ago=d=>{const s=(Date.now()-d)/1000;if(s<3600)return Math.max(1,Math.round(s/60))+' min ago';if(s<86400)return Math.round(s/3600)+' h ago';if(s<86400*7)return Math.round(s/86400)+' d ago';return d.toLocaleDateString()};
+const fmt=d=>d.toLocaleString([], {day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+function filtered(list){const since=f.days==='all'?0:Date.now()-f.days*86400000,q=f.q.trim().toLowerCase();
+ return list.filter(r=>r.t>=since&&(!f.cls||r.cls===f.cls)&&(!f.game||r.game===f.game)&&(!q||r.name.toLowerCase().includes(q)))}
+
+function render(){
+ const rows=filtered(data.rows),logins=filtered(data.logins);
+ const games=[...new Set(data.rows.map(r=>r.game).concat(data.logins.map(r=>r.game)))].filter(Boolean).sort();
+ const classes=[...new Set(data.classes.concat(data.rows.map(r=>r.cls)))].sort();
+ const drills=[...new Set(rows.map(r=>r.drill))].sort();
+ const perDrill=!!f.game;
+ // group students
+ const S=new Map();
+ const get=r=>{const k=sid(r);if(!S.has(k))S.set(k,{k,name:r.name,cls:r.cls,last:r.t,rows:[],d:{}});const s=S.get(k);if(r.t>s.last)s.last=r.t;return s};
+ logins.forEach(get);
+ rows.forEach(r=>{const s=get(r);s.rows.push(r);const d=s.d[r.drill]||(s.d[r.drill]={best:null,last:null,n:0,lt:0});d.n++;
+  const v=r.total?r.pct:r.score;if(d.best==null||v>d.best)d.best=v;if(r.t>=d.lt){d.lt=r.t;d.last=v}});
+ let list=[...S.values()];
+ list.forEach(s=>{const p=s.rows.filter(r=>r.pct!=null);s.avg=p.length?Math.round(p.reduce((a,r)=>a+r.pct,0)/p.length):null;s.n=s.rows.length});
+ const key={name:s=>s.name.toLowerCase(),cls:s=>s.cls,last:s=>+s.last,n:s=>s.n,avg:s=>s.avg??-1};
+ const kf=key[sort.k]||(s=>{const d=s.d[sort.k];return d?d.best:-1});
+ list.sort((a,b)=>{const x=kf(a),y=kf(b);return (x>y?1:x<y?-1:0)*sort.d});
+ const pr=rows.filter(r=>r.pct!=null),avg=pr.length?Math.round(pr.reduce((a,r)=>a+r.pct,0)/pr.length)+'%':'–';
+ const today=new Set(data.rows.concat(data.logins).filter(r=>r.t>=new Date().setHours(0,0,0,0)&&(!f.cls||r.cls===f.cls)).map(sid)).size;
+ drills.forEach(dr=>list.forEach(s=>{if(s.d[dr])s.d[dr].pts=rows.some(r=>r.drill===dr&&r.total==null)}));
+ const th=(k,l,n)=>`<th class="${n?'n':''}" data-s="${esc(k)}">${esc(l)}${sort.k===k?(sort.d>0?' ▲':' ▼'):''}</th>`;
+ const cols=perDrill?drills.map(d=>th(d,d.split(' · ')[0]+(d.includes(' · ')?' · '+d.split(' · ')[1]:''),1)).join(''):th('avg','Average',1);
+ const span=4+(perDrill?drills.length:1);
+ app.innerHTML=`
+ <div class="bar">
+  <label>Class <select id="fc"><option value="">All classes</option>${classes.map(c=>`<option ${c===f.cls?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  <label>Game <select id="fg"><option value="">All games</option>${games.map(g=>`<option ${g===f.game?'selected':''}>${esc(g)}</option>`).join('')}</select></label>
+  <label>Period <select id="fd">${[['1','Today and yesterday'],['7','Last 7 days'],['30','Last 30 days'],['all','All time']].map(([v,l])=>`<option value="${v}" ${v===f.days?'selected':''}>${l}</option>`).join('')}</select></label>
+  <label>Find <input id="fq" type="search" placeholder="Student name" value="${esc(f.q)}"></label>
+  <span class="sp"></span>
+  <button class="btn o" id="csv">Download CSV</button><button class="btn" id="re">Refresh</button>
+ </div>
+ <div class="tiles">
+  <div class="tile"><b>${list.length}</b><span>students in this view</span></div>
+  <div class="tile"><b>${rows.length}</b><span>rounds finished</span></div>
+  <div class="tile"><b>${avg}</b><span>average first-try score</span></div>
+  <div class="tile"><b>${today}</b><span>students active today</span></div>
+ </div>
+ <div class="tbl">${list.length?`<table><thead><tr>${th('name','Student')}${th('cls','Class')}${th('last','Last active')}${th('n','Rounds',1)}${cols}</tr></thead><tbody>
+ ${list.map(s=>`<tr class="st" data-k="${esc(s.k)}" tabindex="0" aria-expanded="${open.has(s.k)}"><td>${open.has(s.k)?'▾':'▸'} ${esc(s.name)}</td><td>${esc(s.cls)}</td><td>${ago(s.last)}</td><td class="n">${s.n||'<span class="x">signed in only</span>'}</td>
+   ${perDrill?drills.map(d=>{const x=s.d[d];return x?`<td class="n">${x.pts?`<b>${x.best}</b> pts`:`<span class="pc ${pcCls(x.best)}">${x.best}%</span>`}<span class="x">×${x.n}</span></td>`:'<td class="n">–</td>'}).join(''):`<td class="n">${s.avg==null?'–':`<span class="pc ${pcCls(s.avg)}">${s.avg}%</span>`}</td>`}</tr>
+   ${open.has(s.k)?`<tr class="hist"><td colspan="${span}">${s.rows.length?`<table><thead><tr><th>When</th><th>Game</th><th>Drill</th><th class="n">Score</th><th>Missed</th></tr></thead><tbody>${[...s.rows].sort((a,b)=>b.t-a.t).map(r=>`<tr><td>${fmt(r.t)}</td><td>${esc(r.game)}</td><td>${esc(r.drill)}</td><td class="n">${r.total?`${r.score}/${r.total} <span class="pc ${pcCls(r.pct)}">${r.pct}%</span>`:`${r.score} pts`}</td><td class="det">${esc(r.det.replace(/^Missed: /,''))||'–'}</td></tr>`).join('')}</tbody></table>`:'<p class="empty">Signed in, but no finished rounds in this period.</p>'}</td></tr>`:''}`).join('')}
+ </tbody></table>`:'<p class="empty">No results for these filters yet.</p>'}</div>
+ <p class="note">Percent = first-try score (questions answered right the first time). Cells show the best score and ×number of rounds. Sprint shows points. Names are typed by students, so check for spelling duplicates. <a href="#" id="out">Sign out</a></p>`;
+ $('#fc').onchange=e=>{f.cls=e.target.value;render()};$('#fg').onchange=e=>{f.game=e.target.value;render()};$('#fd').onchange=e=>{f.days=e.target.value;render()};
+ $('#fq').oninput=e=>{f.q=e.target.value;const p=e.target.selectionStart;render();const i=$('#fq');i.focus();i.setSelectionRange(p,p)};
+ $('#re').onclick=()=>load(localStorage.getItem(PK));
+ $('#out').onclick=e=>{e.preventDefault();try{localStorage.removeItem(PK)}catch{};data=null;gate()};
+ $('#csv').onclick=()=>{const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[['Time','Student','Class','Game','Drill','Score','Out of','Percent','Details'].map(q).join(',')].concat(rows.map(r=>[r.t.toISOString(),r.name,r.cls,r.game,r.drill,r.score,r.total??'',r.pct??'',r.det].map(q).join(',')));
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+out.join('\n')],{type:'text/csv'}));a.download='results.csv';a.click()};
+ app.querySelector('thead')?.addEventListener('click',e=>{const t=e.target.closest('th[data-s]');if(!t)return;const k=t.dataset.s;sort=sort.k===k?{k,d:-sort.d}:{k,d:k==='name'||k==='cls'?1:-1};render()});
+ app.querySelectorAll('tr.st').forEach(tr=>{const tg=()=>{const k=tr.dataset.k;open.has(k)?open.delete(k):open.add(k);render()};tr.onclick=tg;tr.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tg()}}});
+}
+let saved=null;try{saved=localStorage.getItem(PK)}catch{}
+if(URL_&&saved)load(saved);else gate();
+}
+</script>
+</body>
+</html>

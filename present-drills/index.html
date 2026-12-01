@@ -94,7 +94,7 @@ h2{font-size:clamp(30px,4.4vw,46px);color:var(--ink);text-shadow:2px 2px 0 light
 </head>
 <body>
 <header><div class="wrap">
- <div class="kick">Destination C1 &amp; C2 · Unit 1 Grammar · pages 7–8</div>
+ <div class="kick">Destination C1 &amp; C2 · Unit 1 Grammar · pages 7–8</div><span id="who"></span>
  <h1>Present simple, present continuous, stative verbs</h1>
  <p class="sub">Drill practice. Missed questions come back at the end of the round until you get them right.</p>
  <nav id="nav"></nav>
@@ -139,8 +139,12 @@ h2{font-size:clamp(30px,4.4vw,46px);color:var(--ink);text-shadow:2px 2px 0 light
 <p class="note">All sentences are new practice items in the style of the book’s exercises A–F; they are not the book’s answers.</p>
 </div></main>
 
+<script src="../shared/tracker.js"></script>
 <script>
 {
+Tracker.init({game:'Present tenses drills'});
+const strip=s=>String(s).replace(/<[^>]+>/g,'');
+const missed=(set,items,label)=>set.size?'Missed: '+[...set].map(k=>label(items[k])).join(' | '):'';
 const $=s=>document.querySelector(s);
 const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -244,10 +248,10 @@ const norm=s=>' '+s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[.?!,]/g,' 
 const stats=(el,o)=>{$(el).innerHTML=Object.entries(o).map(([k,v])=>`<span>${k} <b>${v}</b></span>`).join('')};
 
 /* generic drill engine with re-queue */
-function drill(box,st,items,render,check){let q,i,ok,wrong,streak,best=0,total;
+function drill(box,st,items,render,check,name,label){let q,i,ok,wrong,streak,best=0,total;
  function start(){q=shuf(items.map((_,k)=>k));i=0;ok=0;wrong=0;streak=0;total=q.length;step()}
  function upd(){stats(st,{Correct:ok+'/'+total,Streak:streak,Best:best})}
- function step(){upd();if(i>=q.length){$(box).innerHTML=`<div class="done"><h3>${ok}/${total}</h3><p class="inst" style="margin:8px auto 18px">First-try score: ${total-wrongFirst.size} of ${total}. ${wrongFirst.size?'Missed items came back until you got them right.':'Perfect round!'}</p><button class="btn" data-again>New round</button></div>`;return}
+ function step(){upd();if(i>=q.length){Tracker.report(name,total-wrongFirst.size,total,missed(wrongFirst,items,label));$(box).innerHTML=`<div class="done"><h3>${ok}/${total}</h3><p class="inst" style="margin:8px auto 18px">First-try score: ${total-wrongFirst.size} of ${total}. ${wrongFirst.size?'Missed items came back until you got them right.':'Perfect round!'}</p><button class="btn" data-again>New round</button></div>`;return}
   const k=q[i];$(box).innerHTML=`<div class="bar"><i style="width:${i/q.length*100}%"></i></div>`+render(items[k],k)+`<div class="why"></div><div class="row"><button class="btn" data-next hidden>Next</button></div>`;const inp=$(box).querySelector('input');if(inp)inp.focus()}
  let wrongFirst=new Set();
  function result(good,msg){const k=q[i];if(good){if(!wrongFirst.has(k)){ok++}streak++;best=Math.max(best,streak)}else{streak=0;if(!wrongFirst.has(k)){wrongFirst.add(k)}q.push(k)}
@@ -259,22 +263,25 @@ function drill(box,st,items,render,check){let q,i,ok,wrong,streak,best=0,total;
 /* A */
 drill('#aB','#aS',A,it=>`<p class="sent">${esc(it[0]).replace('___','<span class="gap">?</span>')}</p><div class="opts">${shuf([it[1],it[2]]).map(o=>`<button class="opt" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`,
  (e,it,res,box)=>{const o=e.target.dataset.o;if(o==null||box.querySelector('.opt:disabled'))return;box.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(b.dataset.o===it[1])b.classList.add('right')});if(o!==it[1])e.target.classList.add('wrong');
-  box.querySelector('.gap').textContent=it[1];res(o===it[1],`<b>${esc(it[1])}</b>. ${esc(it[3])}`)});
+  box.querySelector('.gap').textContent=it[1];res(o===it[1],`<b>${esc(it[1])}</b>. ${esc(it[3])}`)},
+ 'A · Simple or continuous',it=>it[0].replace('___','['+it[1]+']'));
 
 /* B */
 drill('#bB','#bS',B,it=>`<p class="sent">${esc(it[0]).replace('___',`<span class="gap">…</span> <span class="cue">(${esc(it[1])})</span>`)}</p><div class="type"><input autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"><button class="btn" data-check>Check</button></div>`,
  (e,it,res,box)=>{if(e.target.dataset.check===undefined)return;const inp=box.querySelector('input');if(!inp.value.trim())return;const good=it[2].some(a=>norm(a)===norm(inp.value));inp.classList.add(good?'right':'wrong');box.querySelector('.gap').textContent=it[2][0].replace(/does not/,'doesn’t').replace(/do not/,'don’t').replace(/are not/,'aren’t');inp.disabled=true;e.target.disabled=true;
-  const shown=it[2][0].replace(/^(does|do|is|are|am) /,m=>m).replace(/does not/,'doesn’t').replace(/do not/,'don’t').replace(/are not/,'aren’t').replace(/is not/,'isn’t');res(good,`Answer: <b>${esc(shown.charAt(0).toUpperCase()===shown.charAt(0)?shown:shown)}</b>`)});
+  const shown=it[2][0].replace(/^(does|do|is|are|am) /,m=>m).replace(/does not/,'doesn’t').replace(/do not/,'don’t').replace(/are not/,'aren’t').replace(/is not/,'isn’t');res(good,`Answer: <b>${esc(shown.charAt(0).toUpperCase()===shown.charAt(0)?shown:shown)}</b>`)},
+ 'B · Type the verb',it=>it[0].replace('___','['+it[2][0]+']'));
 
 /* C */
 drill('#cB','#cS',C,it=>`<p class="sent">${it[0]}</p><div class="opts"><button class="opt" data-v="1">Correct</button><button class="opt" data-v="0">Wrong</button></div>`,
  (e,it,res,box)=>{const v=e.target.dataset.v;if(v==null||box.querySelector('.opt:disabled'))return;box.querySelectorAll('.opt').forEach(b=>{b.disabled=true;if(+b.dataset.v===it[1])b.classList.add('right')});const good=+v===it[1];if(!good)e.target.classList.add('wrong');
-  res(good,it[1]?`The sentence is correct. ${it[3]}`:`Correction: ${it[2]} ${it[3]}`)});
+  res(good,it[1]?`The sentence is correct. ${it[3]}`:`Correction: ${it[2]} ${it[3]}`)},
+ 'C · Right or wrong',it=>strip(it[0])+(it[1]?' (correct)':' (wrong)'));
 
 /* D builder */
 let dq,di,dok,dPick,dPool,dMiss;
 function dStart(){dq=shuf(D.map((_,k)=>k));di=0;dok=0;dMiss=new Set();dStep()}
-function dStep(){stats('#dS',{Correct:dok+'/'+D.length});if(di>=dq.length){$('#dB').innerHTML=`<div class="done"><h3>${dok}/${D.length}</h3><p class="inst" style="margin:8px auto 18px">First-try score. Missed sentences came back until you got them right.</p><button class="btn" id="dAgain">New round</button></div>`;return}
+function dStep(){stats('#dS',{Correct:dok+'/'+D.length});if(di>=dq.length){Tracker.report('D · Word order',dok,D.length,missed(dMiss,D,x=>x));$('#dB').innerHTML=`<div class="done"><h3>${dok}/${D.length}</h3><p class="inst" style="margin:8px auto 18px">First-try score. Missed sentences came back until you got them right.</p><button class="btn" id="dAgain">New round</button></div>`;return}
  let p;const s=D[dq[di]];do{p=shuf(s.split(' ').map((w,k)=>({w,k})))}while(p.every((x,k)=>x.k===k));dPool=p;dPick=[];dDraw()}
 function dDraw(){$('#dB').innerHTML=`<div class="bar"><i style="width:${di/dq.length*100}%"></i></div><div class="slot">${dPick.map((t,k)=>`<button class="tile" data-back="${k}">${esc(t.w)}</button>`).join('')||'<span class="inst">Tap the words below…</span>'}</div><div class="tiles">${dPool.map((t,k)=>`<button class="tile" data-take="${k}">${esc(t.w)}</button>`).join('')}</div><div class="why" id="dW"></div><div class="row"><button class="btn" id="dCheck">Check</button><button class="btn o" id="dReset">Reset</button></div>`}
 $('#dB').addEventListener('click',e=>{const d=e.target.dataset,id=e.target.id;const s=dq&&D[dq[di]];
@@ -295,7 +302,8 @@ function eDraw(){eChecked=false;let n=0;$('#eT').innerHTML=E.map(x=>typeof x==='
 $('#eT').addEventListener('click',e=>{const b=e.target.closest('.vb');if(!b||eChecked)return;b.classList.toggle('hit');stats('#eS',{Marked:document.querySelectorAll('.vb.hit').length+'/8'})});
 $('#eCheck').addEventListener('click',()=>{if(eChecked)return;eChecked=true;let right=0,extra=0;document.querySelectorAll('.vb').forEach(b=>{const w=b.dataset.w==='1',h=b.classList.contains('hit');
  const fx=()=>b.insertAdjacentHTML('afterend',`<span class="fixs">→ ${b.dataset.fix}</span>`);if(w&&h){right++;fx()}else if(w){b.classList.add('miss','hit');fx()}else if(h){extra++;b.classList.remove('hit');b.classList.add('oops')}});
- $('#eW').innerHTML=`<span class="v ${right===8&&!extra?'ok':'no'}">You found ${right} of 8.</span> ${extra?`${extra} correct verb${extra>1?'s were':' was'} marked by mistake (shown with a wavy line). `:''}Missed mistakes are highlighted. Corrections are shown in green.`;$('#eW').classList.add('on');stats('#eS',{Found:right+'/8'})});
+ $('#eW').innerHTML=`<span class="v ${right===8&&!extra?'ok':'no'}">You found ${right} of 8.</span> ${extra?`${extra} correct verb${extra>1?'s were':' was'} marked by mistake (shown with a wavy line). `:''}Missed mistakes are highlighted. Corrections are shown in green.`;$('#eW').classList.add('on');stats('#eS',{Found:right+'/8'});
+ const missE=[...document.querySelectorAll('.vb.miss')].map(b=>b.textContent);Tracker.report('E · Find the mistakes',right,8,[missE.length?'Missed: '+missE.join(', '):'',extra?'Wrongly marked: '+extra:''].filter(Boolean).join('. '))});
 $('#eReset').addEventListener('click',eDraw);eDraw();
 
 /* F sprint */
@@ -303,7 +311,7 @@ let fBest=0,fT=null,fLeft=0,fScore=0,fCur=null,fPool=[];
 function fIdle(){$('#fB').innerHTML=`<div class="done"><div class="timer">60</div><p class="inst" style="margin:12px auto 18px">Mixed questions from drill A. One point for each correct answer.</p><button class="btn" id="fGo">Start</button></div>`;stats('#fS',{Score:fScore,Best:fBest})}
 function fNext(){if(!fPool.length)fPool=shuf(A);fCur=fPool.pop();$('#fQ').innerHTML=`<p class="sent">${esc(fCur[0]).replace('___','<span class="gap">?</span>')}</p><div class="opts">${shuf([fCur[1],fCur[2]]).map(o=>`<button class="opt" data-f="${esc(o)}">${esc(o)}</button>`).join('')}</div>`}
 $('#fB').addEventListener('click',e=>{if(e.target.id==='fGo'){fScore=0;fLeft=60;$('#fB').innerHTML=`<div class="row" style="justify-content:space-between;margin:0 0 16px"><div class="timer" id="fTm">60</div><div class="stats"><span>Score <b id="fSc">0</b></span></div></div><div id="fQ"></div><div class="why on" id="fFb" style="min-height:3em">Go!</div>`;fNext();
-  fT=setInterval(()=>{fLeft--;const t=$('#fTm');if(t)t.textContent=fLeft;if(fLeft<=0){clearInterval(fT);fBest=Math.max(fBest,fScore);$('#fB').innerHTML=`<div class="done"><h3>${fScore} points</h3><p class="inst" style="margin:8px auto 18px">Best this session: ${fBest}</p><button class="btn" id="fGo">Try again</button></div>`;stats('#fS',{Score:fScore,Best:fBest})}},1000);return}
+  fT=setInterval(()=>{fLeft--;const t=$('#fTm');if(t)t.textContent=fLeft;if(fLeft<=0){clearInterval(fT);fBest=Math.max(fBest,fScore);Tracker.report('F · Sprint',fScore,null,'Points in 60 seconds');$('#fB').innerHTML=`<div class="done"><h3>${fScore} points</h3><p class="inst" style="margin:8px auto 18px">Best this session: ${fBest}</p><button class="btn" id="fGo">Try again</button></div>`;stats('#fS',{Score:fScore,Best:fBest})}},1000);return}
  const o=e.target.dataset.f;if(o==null)return;const good=o===fCur[1];if(good){fScore++;$('#fSc').textContent=fScore}
  $('#fFb').innerHTML=good?`<span class="v ok">Correct.</span> ${esc(fCur[3])}`:`<span class="v no">No: ${esc(fCur[1])}.</span> ${esc(fCur[3])}`;fNext()});
 fIdle();

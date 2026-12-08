@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postcard Trail Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, playful classroom game for 11–13 year olds, projected on a screen
+   IDEA: a holiday postcard trail – stamps on a winding route from home town to the cinema
+   PICTURE: the board itself, with stamp-shaped squares and team tokens, plus drawn holiday postcards (lake, beach)
+   COLOUR and TYPE: sea teal ground, sand cards, coral accent for speaking, sun yellow for writing; Baloo 2 + Nunito
+   LAYOUT: modest title bar, board first and large, turn panel and scores beside (stacked on phones), email workshop tab */
+:root{color-scheme:light dark;
+--bg:light-dark(#e9f6f4,#0c2b2e);--ink:light-dark(#12302f,#eaf7f4);--muted:light-dark(#4b6866,#a9c9c5);
+--card:light-dark(#fffaf0,#163d40);--line:light-dark(#cfe3df,#2a5a5c);
+--sea:#0f8b8d;--seaD:#0a6466;--coral:#ef6f5e;--sun:#f6b93b;--teal:#2bb3a3;--plum:#7b5ea7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button{font:700 16px Nunito,sans-serif;min-height:44px;border-radius:12px;border:0;padding:0 16px;cursor:pointer;background:var(--sea);color:#fff}
+button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:disabled{opacity:.45;cursor:default}
+input,textarea{font:16px Nunito,sans-serif;border:2px solid var(--line);border-radius:10px;padding:10px;background:var(--card);color:var(--ink)}
+header{background:var(--seaD);color:#fff;padding:14px max(4vw,16px);display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px)}
+header p{margin:0;opacity:.85;font-size:14px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tabs button{background:rgba(255,255,255,.14)}.tabs button[aria-selected=true]{background:var(--sun);color:#3b2a00}
+main{max-width:1280px;margin:0 auto;padding:18px max(3vw,12px) 40px}
+.game{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}
+@media(max-width:900px){.game{grid-template-columns:minmax(0,1fr)}}
+.board{display:grid;gap:8px;background:var(--sea);padding:12px;border-radius:20px;box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
+.sq{position:relative;aspect-ratio:1/1;min-height:64px;background:var(--card);border-radius:10px;padding:6px;display:flex;flex-direction:column;justify-content:space-between;
+ border:3px dashed rgba(0,0,0,.12);box-shadow:0 3px 0 rgba(0,0,0,.15)}
+.sq .n{font:800 13px "Baloo 2";color:var(--muted)}
+.sq .t{font:800 clamp(11px,1.2vw,14px)/1.05 "Baloo 2";text-align:center}
+.sq.review{background:light-dark(#d4f1ec,#1d5654)}.sq.speak{background:light-dark(#ffe0da,#5a2f2b)}
+.sq.write{background:light-dark(#fff0c8,#5a4718)}.sq.bonus{background:light-dark(#e8defa,#3d2f5a)}
+.sq.start,.sq.finish{background:var(--sun);color:#3b2a00}
+.toks{display:flex;flex-wrap:wrap;gap:3px;justify-content:center;min-height:18px}
+.tok{width:20px;height:20px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 0 rgba(0,0,0,.3);transition:transform .3s}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 2px 0;font-size:14px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;vertical-align:-2px;margin-right:5px}
+.side{display:flex;flex-direction:column;gap:14px}
+.panel{background:var(--card);border-radius:18px;padding:16px;border:2px solid var(--line)}
+.turn{display:flex;align-items:center;gap:12px}
+.die{width:64px;height:64px;border-radius:14px;background:#fff;color:#12302f;display:grid;place-items:center;font:800 34px "Baloo 2";box-shadow:0 4px 0 #b9cfcb;flex:none}
+.die.roll{animation:spin .5s}
+@keyframes spin{50%{transform:rotate(180deg) scale(.8)}}
+@media(prefers-reduced-motion:reduce){.die.roll{animation:none}.tok{transition:none}}
+.scores{display:grid;gap:8px}
+.row{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:12px}
+.row.now{background:light-dark(#fff0c8,#5a4718)}
+.row b{margin-left:auto;font:800 24px "Baloo 2"}
+.setup{display:grid;gap:8px}.setup input{width:100%}
+.modal{position:fixed;inset:0;background:rgba(5,25,26,.6);display:none;align-items:center;justify-content:center;padding:14px;z-index:9}
+.modal.on{display:flex}
+.cardx{background:var(--card);color:var(--ink);border-radius:22px;max-width:760px;width:100%;max-height:94vh;overflow:auto;padding:22px;border-top:14px solid var(--sea)}
+.cardx.speak{border-color:var(--coral)}.cardx.write{border-color:var(--sun)}.cardx.bonus{border-color:var(--plum)}
+.kind{font:800 15px "Baloo 2";color:var(--muted)}
+.cardx h2{font-size:clamp(26px,3.4vw,38px);margin:4px 0 12px;text-wrap:balance}
+.opts{display:grid;gap:8px;margin:12px 0}
+.opts button{background:var(--bg);color:var(--ink);text-align:left;border:2px solid var(--line);min-height:52px;font-size:18px}
+.opts button.ok{background:#2bb36b;color:#fff;border-color:#2bb36b}.opts button.no{background:var(--coral);color:#fff;border-color:var(--coral)}
+.help{background:var(--bg);border-radius:12px;padding:10px 14px;font-size:16px}
+.help em{font-style:normal;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.timer{font:800 30px "Baloo 2";margin-left:auto;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--coral)}
+.pics{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin:8px 0}
+.pics svg{width:100%;height:auto;border-radius:12px;border:6px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.2);display:block}
+.pics figcaption{font:800 15px "Baloo 2";text-align:center}
+.sched{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px;margin:8px 0}
+.sched div{background:var(--bg);border-radius:12px;padding:10px 14px}
+.sched h3{font-size:22px}.sched ul{margin:6px 0 0;padding-left:18px}
+.ans{display:none;margin-top:10px;padding:10px 14px;border-radius:12px;background:light-dark(#d4f1ec,#1d5654)}
+.ans.on{display:block}
+.mail{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:18px}
+@media(max-width:900px){.mail{grid-template-columns:minmax(0,1fr)}}
+.mail textarea{width:100%;min-height:280px;font-size:18px;line-height:1.6}
+.meter{height:14px;border-radius:7px;background:var(--line);overflow:hidden;margin:8px 0}
+.meter span{display:block;height:100%;background:var(--sea);width:0;transition:width .2s}
+.chk label{display:flex;gap:10px;align-items:center;padding:6px 0;font-weight:600}
+.chk input{width:22px;height:22px}
+.win h2{font-size:clamp(34px,5vw,52px)}
+.note{font-size:13px;color:var(--muted);margin-top:16px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Postcard Trail</h1><p>Think 1 · Units 9 &amp; 10 review: compliments, invitations and your home town</p></div>
+ <div class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" id="tGame">Board game</button>
+  <button role="tab" aria-selected="false" id="tMail">Email workshop</button>
+ </div>
+</header>
+
+<main>
+<section id="vGame">
+ <div class="game">
+  <div>
+   <div class="board" id="board"></div>
+   <div class="legend">
+    <span><i style="background:#2bb3a3"></i>Review question</span>
+    <span><i style="background:#ef6f5e"></i>Speaking challenge</span>
+    <span><i style="background:#f6b93b"></i>Writing challenge</span>
+    <span><i style="background:#7b5ea7"></i>Bonus or storm</span>
+   </div>
+  </div>
+  <div class="side">
+   <div class="panel" id="setup">
+    <h3 style="font-size:24px">Teams</h3>
+    <p style="margin:4px 0 10px;color:var(--muted)">Name 2–4 teams, then start.</p>
+    <div class="setup" id="names"></div>
+    <div class="acts"><button class="ghost" id="addT">Add a team</button><button id="go">Start the game</button></div>
+   </div>
+   <div class="panel" id="play" hidden>
+    <div class="turn">
+     <div class="die" id="die">?</div>
+     <div><div class="kind">Now playing</div><div class="big" style="font-size:28px" id="who"></div></div>
+    </div>
+    <div class="acts"><button id="roll" style="flex:1">Roll the dice</button></div>
+   </div>
+   <div class="panel" id="scoreP" hidden>
+    <h3 style="font-size:22px;margin-bottom:8px">Points</h3>
+    <div class="scores" id="scores"></div>
+    <div class="acts"><button class="ghost" id="endG">End game</button><button class="ghost" id="reset">New game</button></div>
+   </div>
+   <div class="panel" style="font-size:15px">
+    <h3 style="font-size:20px">How to play</h3>
+    <p style="margin:6px 0 0">Roll and move. Do the challenge on your square. The teacher gives <b>+2</b> for great, <b>+1</b> for good, <b>0</b> for "try again". The first team to reach the cinema gets <b>+5</b>. The team with the most points wins.</p>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section id="vMail" hidden>
+ <div class="mail">
+  <div class="panel">
+   <div class="kind">Writing task 5</div>
+   <h2 style="font-size:clamp(28px,3.6vw,40px);margin:4px 0 10px">Write a short email (about 60 words) to a friend about your home town</h2>
+   <textarea id="mailT" placeholder="Hi Linh,&#10;&#10;Let me tell you about my home town…"></textarea>
+   <div class="meter"><span id="mBar"></span></div>
+   <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px"><b id="mCount">0 words</b><span id="mMsg" style="color:var(--muted)">Aim for 55–65 words.</span></div>
+   <div class="acts"><button class="ghost" id="mClear">Clear</button><button id="mModel">Show a model email</button></div>
+   <div class="ans" id="model"></div>
+  </div>
+  <div class="panel chk">
+   <h3 style="font-size:22px">Checklist</h3>
+   <label><input type="checkbox">A greeting (Hi …,)</label>
+   <label><input type="checkbox">Where it is (in the north of …, near …)</label>
+   <label><input type="checkbox">What you can see or do there</label>
+   <label><input type="checkbox">The best thing about it</label>
+   <label><input type="checkbox">The worst thing about it</label>
+   <label><input type="checkbox">An ending (Write soon, …)</label>
+   <h3 style="font-size:20px;margin-top:14px">Useful language</h3>
+   <p style="margin:6px 0 0">My town is in the … of … · It's near … · You can see … · There's a great … · The best thing about it is … · The worst thing is … · Come and visit soon!</p>
+  </div>
+ </div>
+</section>
+<p class="note">Built from the Think Level 1 Skills Test, Units 9 &amp; 10 (writing task 5, speaking tasks 6 and 7). The holiday pictures are drawn to look like the ones on the test sheet.</p>
+</main>
+
+<div class="modal" id="modal" role="dialog" aria-modal="true"><div class="cardx" id="cx"></div></div>
+
+<script>
+{
+const COLORS=['#ef6f5e','#2b6fd6','#f6b93b','#7b5ea7'];
+const LAKE=`<svg viewBox="0 0 320 200" role="img" aria-label="A lake with a small island and a church, mountains behind"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9fd3f0"/><stop offset="1" stop-color="#e6f4fb"/></linearGradient><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d93b5"/><stop offset="1" stop-color="#1d5f7d"/></linearGradient></defs><rect width="320" height="200" fill="url(#sk)"/><path d="M0 110 L50 55 L85 85 L130 35 L175 80 L215 50 L265 90 L320 60 V125 H0Z" fill="#8aa0b8"/><path d="M118 47 L130 35 L143 50 L135 47 L128 53Z M205 59 L215 50 L226 62 L216 58Z" fill="#fff"/><path d="M0 118 Q60 95 120 112 T240 105 T320 100 V130 H0Z" fill="#3f7d45"/><path d="M200 100 Q260 80 320 92 V135 H190Z" fill="#2f6a36"/><rect y="125" width="320" height="75" fill="url(#wa)"/><ellipse cx="120" cy="152" rx="46" ry="10" fill="#2f6a36"/><path d="M84 150 Q100 132 120 134 Q145 132 160 150Z" fill="#3f8a44"/><rect x="113" y="118" width="14" height="22" fill="#f1ece0"/><path d="M113 118 L120 102 L127 118Z" fill="#b5523b"/><rect x="128" y="128" width="16" height="12" fill="#f1ece0"/><path d="M127 128 L136 121 L145 128Z" fill="#b5523b"/><path d="M60 168 h50 M180 160 h60 M140 180 h70" stroke="#a9d6ea" stroke-width="2" opacity=".6"/><path d="M0 200 V172 Q20 160 40 172 L40 200Z" fill="#244f2a"/></svg>`;
+const BEACH=`<svg viewBox="0 0 320 200" role="img" aria-label="A tropical beach with palm trees, huts and a small boat"><defs><linearGradient id="s2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc8ef"/><stop offset="1" stop-color="#d9f1fb"/></linearGradient><linearGradient id="w2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3cc0c6"/><stop offset="1" stop-color="#14868f"/></linearGradient></defs><rect width="320" height="200" fill="url(#s2)"/><circle cx="270" cy="34" r="16" fill="#ffe27a"/><path d="M0 92 Q80 80 160 90 T320 84 V112 H0Z" fill="#2f7a44"/><g fill="#b98a5a"><rect x="150" y="92" width="26" height="12"/><rect x="200" y="90" width="30" height="14"/><rect x="250" y="94" width="24" height="10"/></g><g fill="#7a5233"><path d="M146 92 L163 82 L180 92Z"/><path d="M196 90 L215 79 L234 90Z"/><path d="M246 94 L262 85 L278 94Z"/></g><path d="M0 108 Q140 100 320 112 V140 Q160 122 0 132Z" fill="#f3e2b5"/><rect y="128" width="320" height="72" fill="url(#w2)"/><path d="M0 132 Q160 122 320 140" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/><g transform="translate(130 160)"><path d="M-22 0 H22 L14 9 H-14Z" fill="#c9623b"/><path d="M0 0 V-22 L14 -2Z" fill="#fff"/></g><path d="M250 200 Q240 170 270 166 Q300 160 320 172 V200Z" fill="#5b5f63"/><path d="M262 178 Q280 168 300 176" stroke="#80868b" stroke-width="3" fill="none"/><g stroke="#6b4a2b" stroke-width="5" fill="none" stroke-linecap="round"><path d="M40 118 Q46 80 60 52"/><path d="M95 112 Q92 75 104 48"/></g><g fill="#2e8b46"><path d="M60 52 q-30 -6 -44 12 q24 -12 44 -12Z M60 52 q30 -10 44 6 q-22 -6 -44 -6Z M60 52 q-6 -26 -26 -32 q18 12 26 32Z M60 52 q10 -24 32 -24 q-22 6 -32 24Z"/><path d="M104 48 q-30 -6 -44 12 q24 -12 44 -12Z M104 48 q30 -10 44 6 q-22 -6 -44 -6Z M104 48 q-4 -24 -24 -30 q16 12 24 30Z"/></g></svg>`;
+const SCHED=`<div class="sched"><div><h3>Student A</h3><ul><li>At school every day until 4 pm</li><li>Lots of homework on Mondays and Wednesdays</li><li>Brother's birthday party on Tuesday evening</li><li>Playing tennis on Friday evening</li><li>A friend is coming on Saturday, so you can't go out</li></ul></div><div><h3>Student B</h3><ul><li>At school every day until 4 pm</li><li>Lots of homework on Tuesdays and Wednesdays</li><li>Going to the theatre on Friday</li><li>At your grandparents' house at the weekend, back on Sunday evening</li></ul></div></div>`;
+const COMP=`<div class="help"><em>What a lovely …!</em> · <em>It's a wonderful …</em> · <em>I like that / those …</em></div>`;
+const INV=`<div class="help"><em>Would you like to go …?</em> · <em>I'd love to.</em> · <em>That would be great.</em> · <em>I'm sorry. I'm afraid I'm busy.</em></div>`;
+
+const REVIEW=[
+ {q:'What a ___ view!',o:['lovely','lovelies','lovely a'],a:0},
+ {q:'I like ___ palm trees over there.',o:['that','those','this'],a:1},
+ {q:'Your friend asks: "Would you like to go to the cinema on Friday?" You are busy. You say…',o:["I'm sorry. I'm afraid I'm busy.","No, I don't like you.","I'd love to busy."],a:0},
+ {q:'You\'re playing tennis ___ Friday evening.',o:['in','at','on'],a:2},
+ {q:'We\'re going to my grandparents\' house ___ the weekend.',o:['at','in','to'],a:0},
+ {q:'You are at school every day ___ 4 pm.',o:['since','until','for'],a:1},
+ {q:'Which sentence is about a plan for next week?',o:["I'm meeting Tom on Saturday.","I meet Tom yesterday.","I was meeting Tom."],a:0},
+ {q:'My town is ___ the north of Vietnam.',o:['on','at','in'],a:2},
+ {q:'Choose the correct compliment.',o:["It's wonderful a lake.","It's a wonderful lake.","What wonderful lake!"],a:1},
+ {q:'Your friend invites you and you want to go. You say…',o:['That would be great.',"I'm afraid I'm busy.",'No, thank you.'],a:0},
+ {q:'What ___ you doing on Tuesday evening?',o:['do','is','are'],a:2},
+ {q:'Odd one out: which word is NOT a place in a town?',o:['museum','market','homework','library'],a:2},
+ {q:'"The worst thing about my town is the ___."',o:['traffic','beautiful park','friendly people'],a:0},
+ {q:'Look at the two diaries. Which day can A and B both go to the cinema?',o:['Monday','Thursday','Friday','Sunday'],a:1,x:SCHED,why:'A is busy Mon, Tue, Wed, Fri and Sat. B is busy Tue, Wed, Fri and the weekend. Both are free on Thursday after 4 pm.'},
+ {q:'Which one is NOT a compliment?',o:['What a lovely beach!','I like those mountains.','The sea is too cold.'],a:2},
+ {q:'"___ beautiful mountains!" Choose the right start.',o:['What a','What','How a'],a:1,why:'Plural nouns take "What" without "a": What beautiful mountains!'},
+];
+const SPEAK=[
+ {t:'Holiday picture A',d:'Tell the class about this holiday picture. Say 3 things you can see. Your team pays you 2 compliments.',x:`<figure class="pics" style="margin:0"><div>${LAKE}</div></figure>`+COMP,s:60},
+ {t:'Holiday picture B',d:'Tell the class about this holiday picture. Say 3 things you can see. Your team pays you 2 compliments.',x:`<figure class="pics" style="margin:0"><div>${BEACH}</div></figure>`+COMP,s:60},
+ {t:'Cinema role-play',d:'Two players: one is A, one is B. Invite each other to the cinema next week and find a time to meet.',x:SCHED+INV,s:90},
+ {t:'My home town in 30 seconds',d:'Talk for 30 seconds: where your town is, what you can see or do there, and the best and worst things about it.',s:30},
+ {t:'Invite and refuse',d:'Invite a teammate to the night market on Saturday. They say no politely and suggest another day. Then agree on a time.',x:INV,s:60},
+ {t:'Compliment chain',d:'Everyone in the team pays a compliment to the person next to them: their bag, their shoes, their handwriting, their ideas…',x:COMP,s:60},
+ {t:'My week',d:'Tell the class 3 plans for next week. Use "I\'m … on …". Example: I\'m playing football on Thursday.',s:45},
+ {t:'Guess the place',d:'Describe a place in your town without saying its name. The other teams guess. You get points if they guess in 3 tries.',s:60},
+ {t:'Best and worst',d:'Say the best thing and the worst thing about your town, and why. Your team adds one more idea.',s:45},
+ {t:'Postcard swap',d:'Look at both holiday pictures. Which holiday would you like? Say why, and pay a compliment about the other picture.',x:`<div class="pics"><div>${LAKE}</div><div>${BEACH}</div></div>`+COMP,s:60},
+];
+const WRITE=[
+ {t:'Where is your town?',d:'Write 2 sentences: where your home town is, and one thing you can do there.',a:'My town is in the north of Vietnam, near the mountains. You can go to the night market there.',s:90},
+ {t:'Text a friend',d:'Write a text message inviting a friend to the cinema. Say the day and the time.',a:'Hi Mai! Would you like to go to the cinema on Thursday? We can meet at 5 pm.',s:90},
+ {t:'Polite no',d:'Write a polite reply saying no to an invitation, and suggest another day.',a:"I'm sorry, I'm afraid I'm busy on Friday. I'm playing tennis. How about Thursday?",s:90},
+ {t:'Fix the mistakes',d:'Copy and correct: "My town are in the south. You can to see a big river."',a:'My town is in the south. You can see a big river.',s:60},
+ {t:'Three compliments',d:'Write 3 compliments about this picture.',x:`<div class="pics"><div>${BEACH}</div></div>`,a:"What a lovely beach! It's a wonderful boat. I like those palm trees.",s:90},
+ {t:'Diary for next week',d:'Write 3 plans for next week with "I\'m … on …".',a:"I'm playing badminton on Monday. I'm visiting my aunt on Wednesday. I'm going to the cinema on Saturday.",s:90},
+ {t:'Unscramble',d:'Put the words in order: great / that / be / would. Then: love / I\'d / to.',a:"That would be great. I'd love to.",s:45},
+ {t:'Start and finish',d:'Write a good first line and a good last line for an email to a friend.',a:'Hi Tuan, How are you? … Write soon, Lan',s:60},
+ {t:'Fix the compliment',d:'Copy and correct: "What a lovely mountains!"',a:'What lovely mountains! (or: I like those mountains.)',s:45},
+ {t:'Best and worst',d:'Write one sentence about the best thing and one about the worst thing in your town.',a:'The best thing about my town is the food. The worst thing is the traffic.',s:90},
+];
+const BONUS=[
+ {t:'Postcard bonus',d:'A sunny day! Your team gets +1 point.',p:1,m:0},
+ {t:'Storm!',d:'Bad weather. Go back 2 squares.',p:0,m:-2},
+ {t:'Fast train',d:'Move forward 2 squares!',p:0,m:2},
+ {t:'Lost ticket',d:'Oh no! Lose 1 point.',p:-1,m:0},
+];
+const LAYOUT=['start','review','speak','write','review','bonus','speak','review','write','speak','bonus','review','write','speak','review','bonus','write','speak','review','write','bonus','speak','review','finish'];
+const LABEL={start:'Home town',review:'Review',speak:'Speak',write:'Write',bonus:'Bonus',finish:'Cinema!'};
+const decks={};
+const draw=k=>{const src={review:REVIEW,speak:SPEAK,write:WRITE,bonus:BONUS}[k];if(!decks[k]||!decks[k].length){decks[k]=src.map((_,i)=>i).sort(()=>Math.random()-.5)}return src[decks[k].pop()]};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+let teams=[],cur=0,busy=false,finished=false,tm=null;
+const names=['Team Sea','Team Sun','Team Palm','Team Island'];
+let nT=2;
+const renderNames=()=>{$('names').innerHTML=Array.from({length:nT},(_,i)=>`<input id="nm${i}" aria-label="Team ${i+1} name" value="${esc(names[i])}" style="border-left:8px solid ${COLORS[i]}">`).join('');$('addT').disabled=nT>=4};
+const cols=()=>innerWidth<600?4:innerWidth<1100?6:8;
+const renderBoard=()=>{
+ const c=cols(),b=$('board');b.style.gridTemplateColumns=`repeat(${c},minmax(0,1fr))`;
+ b.innerHTML=LAYOUT.map((k,i)=>{const r=Math.floor(i/c),cc=r%2?c-1-i%c:i%c;
+  const tk=teams.map((t,j)=>t.pos===i?`<span class="tok" style="background:${t.col}" title="${esc(t.name)}"></span>`:'').join('');
+  return `<div class="sq ${k}" style="grid-row:${r+1};grid-column:${cc+1}"><span class="n">${i===0||i===LAYOUT.length-1?'':i}</span><span class="t">${LABEL[k]}</span><span class="toks">${tk}</span></div>`}).join('')};
+const renderScores=()=>{$('scores').innerHTML=teams.map((t,i)=>`<div class="row ${i===cur&&!finished?'now':''}"><span class="tok" style="background:${t.col}"></span><span>${esc(t.name)}</span><b>${t.pts}</b></div>`).join('');
+ if(teams[cur])$('who').textContent=teams[cur].name;$('who').style.color=teams[cur]?teams[cur].col:''};
+const stopT=()=>{clearInterval(tm);tm=null};
+const timer=s=>{stopT();let left=s;const el=$('tmr');if(!el)return;const show=()=>{el.textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,'0')}`;el.classList.toggle('low',left<=10)};show();
+ tm=setInterval(()=>{left--;if(left<=0){left=0;stopT()}show()},1000)};
+const close=()=>{stopT();$('modal').classList.remove('on')};
+const judge=()=>`<div class="acts"><button data-p="2">Great +2</button><button data-p="1" style="background:var(--teal)">Good +1</button><button data-p="0" class="ghost">Try again 0</button></div>`;
+const award=p=>{teams[cur].pts+=p;close();next()};
+const next=()=>{if(finished){renderScores();return}cur=(cur+1)%teams.length;busy=false;$('roll').disabled=false;renderScores();renderBoard()};
+const open=(k,html)=>{const cx=$('cx');cx.className='cardx '+k;cx.innerHTML=html;$('modal').classList.add('on');cx.scrollTop=0;const f=cx.querySelector('button');if(f)f.focus()};
+const play=sq=>{
+ const k=LAYOUT[sq],t=teams[cur];
+ if(k==='finish'){t.pts+=5;finished=true;renderBoard();
+  const order=[...teams].sort((a,b)=>b.pts-a.pts);
+  open('bonus',`<div class="win"><div class="kind">${esc(t.name)} reached the cinema first: +5 points</div><h2>${esc(order[0].name)} wins!</h2>${order.map((x,i)=>`<div class="row"><span class="tok" style="background:${x.col}"></span><span>${i+1}. ${esc(x.name)}</span><b>${x.pts}</b></div>`).join('')}<div class="acts"><button id="cl">Close</button></div></div>`);
+  $('cl').onclick=()=>{close();renderScores()};return}
+ if(k==='review'){const c=draw('review');
+  open('review',`<div class="kind">${esc(t.name)} · Review question</div><h2>${esc(c.q)}</h2>${c.x||''}<div class="opts">${c.o.map((o,i)=>`<button data-i="${i}">${esc(o)}</button>`).join('')}</div><div class="ans" id="why"></div><div class="acts" id="nx" hidden><button id="cont">Next team</button></div>`);
+  $('cx').querySelectorAll('.opts button').forEach(btn=>btn.onclick=()=>{const i=+btn.dataset.i,ok=i===c.a;
+   $('cx').querySelectorAll('.opts button').forEach(b=>{b.disabled=true;if(+b.dataset.i===c.a)b.classList.add('ok')});if(!ok)btn.classList.add('no');
+   t.pts+=ok?2:0;$('why').classList.add('on');$('why').textContent=(ok?'Correct! +2 points. ':'Not this time. ')+(c.why||'');$('nx').hidden=false;$('cont').focus()});
+  return}
+ if(k==='speak'||k==='write'){const c=draw(k);
+  open(k,`<div class="kind">${esc(t.name)} · ${k==='speak'?'Speaking':'Writing'} challenge</div><h2>${esc(c.t)}</h2><p style="font-size:19px;margin:0 0 10px">${esc(c.d)}</p>${c.x||''}
+   ${c.a?`<button class="ghost" id="sa" style="margin-top:10px">Show a model answer</button><div class="ans" id="ma">${esc(c.a)}</div>`:''}
+   <div class="acts"><button class="ghost" id="st">Start timer</button><span class="timer" id="tmr">${Math.floor(c.s/60)}:${String(c.s%60).padStart(2,'0')}</span></div>${judge()}`);
+  $('st').onclick=()=>timer(c.s);if(c.a)$('sa').onclick=()=>$('ma').classList.toggle('on');
+  $('cx').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>award(+b.dataset.p));return}
+ if(k==='bonus'){const c=draw('bonus');
+  open('bonus',`<div class="kind">${esc(t.name)}</div><h2>${esc(c.t)}</h2><p style="font-size:19px">${esc(c.d)}</p><div class="acts"><button id="ok">OK</button></div>`);
+  $('ok').onclick=()=>{t.pts+=c.p;close();if(c.m){t.pos=Math.max(0,Math.min(LAYOUT.length-1,t.pos+c.m));renderBoard();const nk=LAYOUT[t.pos];if(nk!=='bonus'&&nk!=='start'){setTimeout(()=>play(t.pos),350);return}}next()};return}
+ next()};
+$('modal').addEventListener('click',e=>{const b=e.target.closest('#cont');if(b){close();next()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('modal').classList.contains('on')&&$('cont')&&!$('nx').hidden){close();next()}});
+$('addT').onclick=()=>{for(let i=0;i<nT;i++)names[i]=$('nm'+i).value;if(nT<4){nT++;renderNames()}};
+$('go').onclick=()=>{teams=Array.from({length:nT},(_,i)=>({name:($('nm'+i).value.trim()||names[i]),col:COLORS[i],pos:0,pts:0}));cur=0;finished=false;busy=false;
+ $('setup').hidden=true;$('play').hidden=false;$('scoreP').hidden=false;$('roll').disabled=false;renderBoard();renderScores()};
+$('roll').onclick=()=>{if(busy||finished)return;busy=true;$('roll').disabled=true;const d=$('die');d.classList.remove('roll');void d.offsetWidth;d.classList.add('roll');
+ let n=0;const spin=setInterval(()=>{d.textContent=1+Math.floor(Math.random()*6);if(++n>6){clearInterval(spin);const r=1+Math.floor(Math.random()*6);d.textContent=r;
+  const t=teams[cur];t.pos=Math.min(LAYOUT.length-1,t.pos+r);renderBoard();setTimeout(()=>play(t.pos),450)}},70)};
+$('endG').onclick=()=>{if(!teams.length)return;finished=true;const order=[...teams].sort((a,b)=>b.pts-a.pts);
+ open('bonus',`<div class="win"><div class="kind">Final points</div><h2>${esc(order[0].name)} wins!</h2>${order.map((x,i)=>`<div class="row"><span class="tok" style="background:${x.col}"></span><span>${i+1}. ${esc(x.name)}</span><b>${x.pts}</b></div>`).join('')}<div class="acts"><button id="cl">Close</button></div></div>`);
+ $('cl').onclick=()=>{close();renderScores()}};
+$('reset').onclick=()=>{teams=[];finished=false;$('setup').hidden=false;$('play').hidden=true;$('scoreP').hidden=true;$('die').textContent='?';renderBoard()};
+const tab=g=>{$('vGame').hidden=!g;$('vMail').hidden=g;$('tGame').setAttribute('aria-selected',g);$('tMail').setAttribute('aria-selected',!g)};
+$('tGame').onclick=()=>tab(true);$('tMail').onclick=()=>tab(false);
+const MODEL='Hi Linh,\n\nHow are you? My home town is Sa Pa. It\'s in the north of Vietnam, near the mountains. You can see beautiful rice fields and go walking in the hills. There\'s a great market at the weekend. The best thing about it is the fresh air. The worst thing is the cold weather in winter. Come and visit soon!\n\nWrite soon,\nMinh';
+$('model').textContent=MODEL;$('model').style.whiteSpace='pre-line';
+const count=()=>{const w=($('mailT').value.match(/[A-Za-z0-9'’-]+/g)||[]).length;$('mCount').textContent=w+(w===1?' word':' words');
+ $('mBar').style.width=Math.min(100,w/60*100)+'%';$('mBar').style.background=w>70?'var(--coral)':w>=55?'#2bb36b':'var(--sea)';
+ $('mMsg').textContent=w<55?`${55-w} more to go`:w<=65?'Great length!':w<=70?'A little long, but fine':'Too long: cut some words';
+ try{localStorage.setItem('pt-mail',$('mailT').value)}catch(e){}};
+try{$('mailT').value=localStorage.getItem('pt-mail')||''}catch(e){}
+$('mailT').addEventListener('input',count);count();
+$('mClear').onclick=()=>{$('mailT').value='';count()};
+$('mModel').onclick=()=>{const m=$('model');m.classList.toggle('on');$('mModel').textContent=m.classList.contains('on')?'Hide the model email':'Show a model email'};
+let lastC=cols();addEventListener('resize',()=>{if(cols()!==lastC){lastC=cols();renderBoard()}});
+renderNames();renderBoard();
+}
+</script>
+</body>
+</html>

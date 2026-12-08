@@ -1,0 +1,535 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Clock Quest</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: classroom game. Home = clock cheat-sheet + mode cards; play = one big question card with clock, answers, feedback. Past side orange, to side blue. */
+:root{
+  --bg:#EAF3FC; --surface:#FFFFFF; --ink:#1B2445; --muted:#5A6688; --line:#D3DFEE;
+  --face:#FFFFFF; --minute:#E5484D;
+  --past:#F59A23; --past-soft:#FFE3BD; --past-ink:#A85A00;
+  --to:#3D9BE0; --to-soft:#CFE7FA; --to-ink:#145E96;
+  --good:#1F9D5B; --good-soft:#D6F3E3; --bad:#D93A3F; --bad-soft:#FBDADB;
+  --btn:#1B2445; --btn-ink:#FFFFFF; --star:#F7B500;
+  --f-display:"Baloo 2", "Nunito", system-ui, sans-serif;
+  --f-body:"Nunito", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+@media (prefers-color-scheme: dark){ :root:not([data-theme="light"]){
+  --bg:#0F1629; --surface:#18213A; --ink:#EEF2FF; --muted:#A3AECB; --line:#2B3756;
+  --face:#F4F7FF; --minute:#E5484D;
+  --past:#FFB357; --past-soft:#4A3418; --past-ink:#FFC27A;
+  --to:#62B6F2; --to-soft:#173A58; --to-ink:#8CCBF7;
+  --good:#3CCB80; --good-soft:#123826; --bad:#FF6B6F; --bad-soft:#40181B;
+  --btn:#EEF2FF; --btn-ink:#0F1629; --star:#FFC933; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0F1629; --surface:#18213A; --ink:#EEF2FF; --muted:#A3AECB; --line:#2B3756;
+  --face:#F4F7FF; --minute:#E5484D;
+  --past:#FFB357; --past-soft:#4A3418; --past-ink:#FFC27A;
+  --to:#62B6F2; --to-soft:#173A58; --to-ink:#8CCBF7;
+  --good:#3CCB80; --good-soft:#123826; --bad:#FF6B6F; --bad-soft:#40181B;
+  --btn:#EEF2FF; --btn-ink:#0F1629; --star:#FFC933; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.5;
+  padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px));padding-block:28px 56px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(40px,7vw,64px);font-weight:800;letter-spacing:-.01em}
+h1 .p{color:var(--past)} h1 .t{color:var(--to)}
+.lede{font-size:18px;color:var(--muted);max-width:52ch;margin:0}
+.btn{font:800 16px var(--f-body);border:0;border-radius:14px;padding:12px 20px;cursor:pointer;background:var(--btn);color:var(--btn-ink);transition:transform .15s ease}
+.btn:hover{transform:translateY(-2px)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+:focus-visible{outline:3px solid var(--to);outline-offset:3px}
+
+/* Home */
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:28px;align-items:center}
+.hero-text{display:grid;gap:16px;justify-items:start;min-width:0}
+.guide{background:var(--surface);border-radius:24px;padding:12px;border:2px solid var(--line);min-width:0}
+.guide svg{display:block;width:100%;height:auto}
+.guide-cap{display:flex;justify-content:center;gap:18px;font-weight:700;font-size:14px;padding-bottom:4px;flex-wrap:wrap}
+.key{display:inline-flex;align-items:center;gap:6px}
+.key i{width:14px;height:14px;border-radius:4px;display:inline-block}
+.modes{margin-top:36px;display:grid;gap:14px}
+.modes h2{font-size:26px}
+.mode-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mode{background:var(--surface);border:2px solid var(--line);border-radius:20px;padding:16px;display:grid;gap:8px;align-content:start;text-align:left;cursor:pointer;color:var(--ink);font:inherit;transition:transform .15s,border-color .15s}
+.mode:hover{transform:translateY(-3px);border-color:var(--to)}
+.mode svg{width:64px;height:64px}
+.mode h3{font-size:21px}
+.mode p{margin:0;font-size:14px;color:var(--muted)}
+.mode .meta{font-size:13px;font-weight:800;color:var(--muted);display:flex;justify-content:space-between;gap:8px}
+.mode.big{grid-column:1/-1;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:18px;background:var(--btn);color:var(--btn-ink);border-color:var(--btn)}
+.mode.big p,.mode.big .meta{color:inherit;opacity:.8}
+.mode.big .go{font:800 18px var(--f-display);background:var(--past);color:#1B2445;border-radius:14px;padding:10px 18px}
+@media (max-width:860px){.hero{grid-template-columns:minmax(0,1fr)}.mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.mode-grid{grid-template-columns:minmax(0,1fr)}.mode.big{grid-template-columns:minmax(0,1fr)}.mode.big svg{display:none}}
+
+/* Play */
+.topbar{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px}
+.topbar h2{font-size:22px;flex:1 1 auto}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{background:var(--surface);border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.chip.streak{border-color:var(--past);color:var(--past-ink)}
+.progress{display:flex;gap:6px;margin-bottom:16px}
+.progress i{flex:1;height:8px;border-radius:4px;background:var(--line)}
+.progress i.ok{background:var(--good)} .progress i.no{background:var(--bad)} .progress i.now{background:var(--to)}
+.card{background:var(--surface);border:2px solid var(--line);border-radius:28px;padding:clamp(16px,4vw,32px);display:grid;gap:20px;justify-items:center}
+.prompt{text-align:center;display:grid;gap:6px;justify-items:center;max-width:40ch}
+.prompt .ask{font:800 clamp(24px,4.5vw,34px)/1.15 var(--f-display)}
+.prompt .say{font-size:19px}
+.prompt .say b{color:var(--to-ink);font-weight:800}
+.speak{display:inline-flex;align-items:center;gap:6px;font:800 14px var(--f-body);background:var(--to-soft);color:var(--to-ink);border:0;border-radius:999px;padding:6px 14px;cursor:pointer}
+.speak svg{width:18px;height:18px}
+.clock{display:block;width:min(300px,72vw);height:auto;max-width:100%}
+.clock .rim{fill:var(--ink)} .clock .face{fill:var(--face)}
+.clock .tick{stroke:#8F9AB8;stroke-width:1.2} .clock .tick.big{stroke:#1B2445;stroke-width:2.6}
+.clock .num{font:700 16px var(--f-display);fill:#1B2445;text-anchor:middle;dominant-baseline:central}
+.clock .half-lbl{font:800 14px var(--f-body);text-anchor:middle;dominant-baseline:central}
+.clock .past-half{fill:#FFE3BD} .clock .to-half{fill:#CFE7FA}
+.clock .half-lbl.p{fill:#A85A00} .clock .half-lbl.t{fill:#145E96}
+.clock .hand{transition:transform .35s cubic-bezier(.3,1.3,.5,1)}
+.clock.dragging .hand{transition:none}
+.clock .hand line{stroke-linecap:round}
+.clock .hour line{stroke:#1B2445;stroke-width:8}
+.clock .minute line{stroke:var(--minute);stroke-width:5}
+.clock .pin{fill:#1B2445}
+.clock .mark{fill:var(--minute);opacity:.22;animation:pulse 1.2s ease-in-out infinite alternate}
+@keyframes pulse{to{opacity:.45}}
+.clock.set{touch-action:none;cursor:grab;width:min(320px,78vw)}
+.answers{display:grid;gap:10px;width:100%;max-width:560px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.answers.three{grid-template-columns:minmax(0,1fr)}
+.ans{font:800 19px var(--f-body);color:var(--ink);background:var(--bg);border:3px solid var(--line);border-radius:16px;padding:14px;cursor:pointer;transition:border-color .15s,transform .15s}
+.ans:hover:not(:disabled){border-color:var(--to);transform:translateY(-2px)}
+.ans.right{background:var(--good-soft);border-color:var(--good)}
+.ans.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.ans:disabled{cursor:default}
+.clock-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:100%;max-width:640px}
+.pick{background:var(--bg);border:3px solid var(--line);border-radius:20px;padding:10px 8px 8px;cursor:pointer;display:grid;gap:4px;justify-items:center;color:var(--ink);transition:border-color .15s,transform .15s}
+.pick:hover:not(:disabled){border-color:var(--to);transform:translateY(-2px)}
+.pick .letter{font:800 18px var(--f-display);background:var(--minute);color:#fff;width:30px;height:30px;border-radius:50%;display:grid;place-items:center}
+.pick .clock{width:100%}
+.pick.right{background:var(--good-soft);border-color:var(--good)} .pick.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.setter{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;align-items:center}
+.stepper{display:inline-flex;align-items:center;gap:6px;background:var(--bg);border-radius:14px;padding:4px 6px;font-weight:800;font-size:14px}
+.stepper button{font:800 18px var(--f-body);width:36px;height:36px;border-radius:10px;border:2px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer}
+.live{font-weight:800;color:var(--muted);min-height:1.5em;text-align:center}
+.live b{color:var(--ink)}
+.feedback{width:100%;max-width:620px;border-radius:18px;padding:14px 18px;display:grid;gap:6px;font-size:17px}
+.feedback.good{background:var(--good-soft);border:2px solid var(--good)}
+.feedback.bad{background:var(--bad-soft);border:2px solid var(--bad)}
+.feedback .head{font:800 22px var(--f-display)}
+.feedback .head.g{color:var(--good)} .feedback .head.b{color:var(--bad)}
+.feedback .why{margin:0}
+.feedback .why .p{color:var(--past-ink);font-weight:800} .feedback .why .t{color:var(--to-ink);font-weight:800}
+.feedback .row{display:flex;justify-content:flex-end}
+.hint-small{font-size:14px;color:var(--muted);text-align:center;margin:0}
+
+/* End */
+.end{text-align:center;justify-items:center}
+.stars{display:flex;gap:10px;justify-content:center}
+.stars svg{width:64px;height:64px}
+.stars .on{fill:var(--star)} .stars .off{fill:var(--line)}
+.score-big{font:800 56px var(--f-display);font-variant-numeric:tabular-nums}
+.review{width:100%;max-width:520px;text-align:left;display:grid;gap:8px}
+.review h3{font-size:20px}
+.review ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.review li{background:var(--bg);border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.review li span{color:var(--muted)}
+.end-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <!-- HOME -->
+  <section id="home">
+    <div class="hero">
+      <div class="hero-text">
+        <h1>Clock <span class="p">Qu</span><span class="t">est</span></h1>
+        <p class="lede">Learn to tell the time in English. When the long red hand is on the orange side, we say <b>past</b>. When it's on the blue side, we say <b>to</b>.</p>
+        <button class="btn" id="start-mix">Start the daily challenge</button>
+      </div>
+      <figure class="guide" style="margin:0">
+        <div id="guide"></div>
+        <figcaption class="guide-cap">
+          <span class="key"><i style="background:var(--past)"></i>past the hour just gone</span>
+          <span class="key"><i style="background:var(--to)"></i>to the next hour</span>
+        </figcaption>
+      </figure>
+    </div>
+
+    <div class="modes">
+      <h2>Choose a game</h2>
+      <div class="mode-grid" id="mode-grid"></div>
+    </div>
+  </section>
+
+  <!-- PLAY -->
+  <section id="play" hidden>
+    <div class="topbar">
+      <button class="btn ghost" id="quit" aria-label="Back to games">← Games</button>
+      <h2 id="mode-title"></h2>
+      <div class="chips"><span class="chip" id="chip-score"></span><span class="chip streak" id="chip-streak"></span></div>
+    </div>
+    <div class="progress" id="progress"></div>
+    <div class="card" id="card"></div>
+  </section>
+
+  <!-- END -->
+  <section id="end" hidden>
+    <div class="card end" id="end-card"></div>
+  </section>
+</div>
+
+<script>
+(() => {
+const $ = s => document.querySelector(s);
+const W = ['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+const MW = {5:'five',10:'ten',15:'quarter',20:'twenty',25:'twenty-five',30:'half'};
+const norm = h => (((h - 1) % 12) + 12) % 12 + 1;
+const hw = h => W[norm(h) % 12];
+const say = (h, m) => m === 0 ? `${hw(h)} o'clock` : m <= 30 ? `${MW[m]} past ${hw(h)}` : `${MW[60 - m]} to ${hw(h + 1)}`;
+const part = m => m === 0 ? "o'clock" : m <= 30 ? `${MW[m]} past` : `${MW[60 - m]} to`;
+const digital = (h, m) => `${norm(h)}:${String(m).padStart(2, '0')}`;
+const rnd = n => Math.floor(Math.random() * n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const cap = s => s[0].toUpperCase() + s.slice(1);
+
+/* ---------- clock drawing ---------- */
+function clockSVG({ h = 12, m = 0, wheel = false, mark = null, hideHour = false, cls = '', label = '' } = {}) {
+  let s = `<svg viewBox="-110 -110 220 220" class="clock ${cls}" role="img" aria-label="${label || 'Clock showing ' + digital(h, m)}">`;
+  s += `<circle r="106" class="rim"/><circle r="99" class="face"/>`;
+  if (wheel) s += `<path d="M0,-99 A99,99 0 0 1 0,99 Z" class="past-half"/><path d="M0,99 A99,99 0 0 1 0,-99 Z" class="to-half"/>
+    <text x="40" y="22" class="half-lbl p">past</text><text x="-40" y="22" class="half-lbl t">to</text>`;
+  for (let i = 0; i < 60; i++) {
+    const a = i * 6 * Math.PI / 180, big = i % 5 === 0, r1 = big ? 86 : 91;
+    s += `<line class="tick${big ? ' big' : ''}" x1="${(Math.sin(a) * r1).toFixed(1)}" y1="${(-Math.cos(a) * r1).toFixed(1)}" x2="${(Math.sin(a) * 96).toFixed(1)}" y2="${(-Math.cos(a) * 96).toFixed(1)}"/>`;
+  }
+  if (mark !== null) { const a = mark * 6 * Math.PI / 180; s += `<circle class="mark" r="15" cx="${(Math.sin(a) * 73).toFixed(1)}" cy="${(-Math.cos(a) * 73).toFixed(1)}"/>`; }
+  for (let n = 1; n <= 12; n++) {
+    const a = n * 30 * Math.PI / 180;
+    s += `<text class="num" x="${(Math.sin(a) * 73).toFixed(1)}" y="${(-Math.cos(a) * 73).toFixed(1)}">${n}</text>`;
+  }
+  const ha = ((norm(h) % 12) + m / 60) * 30, ma = m * 6;
+  if (!hideHour) s += `<g class="hand hour" style="transform:rotate(${ha}deg)"><line y1="10" y2="-48"/></g>`;
+  s += `<g class="hand minute" style="transform:rotate(${ma}deg)"><line y1="14" y2="-80"/></g><circle r="6" class="pin"/></svg>`;
+  return s;
+}
+
+function guideSVG() {
+  let s = `<svg viewBox="-280 -160 560 320" role="img" aria-label="Clock guide: o'clock at 12, past on the right side, to on the left side, half past at 6">`;
+  s += `<g transform="scale(1.05)">${clockSVG({ h: 12, m: 0, wheel: true, hideHour: true }).replace(/^<svg[^>]*>|<\/svg>$/g, '').replace(/<g class="hand minute"[\s\S]*$/, '')}</g>`;
+  for (let i = 0; i < 12; i++) {
+    const m = i * 5, a = i * 30 * Math.PI / 180;
+    const x = Math.sin(a) * 158, y = -Math.cos(a) * 134;
+    const x0 = Math.sin(a) * 114, y0 = -Math.cos(a) * 114;
+    const anchor = x > 10 ? 'start' : x < -10 ? 'end' : 'middle';
+    const col = m === 0 ? 'var(--ink)' : m <= 30 ? 'var(--past-ink)' : 'var(--to-ink)';
+    s += `<line x1="${x0.toFixed(1)}" y1="${y0.toFixed(1)}" x2="${(x * .9).toFixed(1)}" y2="${(y * .9).toFixed(1)}" stroke="var(--line)" stroke-width="2"/>`;
+    s += `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${anchor}" dominant-baseline="central" style="font:800 17px var(--f-body);fill:${col}">${part(m)}</text>`;
+  }
+  return s + `</svg>`;
+}
+$('#guide').innerHTML = guideSVG();
+
+/* ---------- content ---------- */
+const DAY = [
+  ['wake up', 360, 450], ['get up', 375, 465], ['get dressed', 390, 480], ['have breakfast', 420, 495],
+  ['go to school', 450, 525], ['have lunch', 720, 810], ['do my homework', 930, 1080], ['have dinner', 1080, 1185],
+  ['clean my teeth', 1170, 1260], ['go to bed', 1200, 1320]
+];
+function dayTime() {
+  const [act, a, b] = DAY[rnd(DAY.length)];
+  const t = a + rnd(Math.floor((b - a) / 5) + 1) * 5;
+  return { act, h: norm(Math.floor(t / 60)), m: t % 60 };
+}
+function anyTime() { return { h: 1 + rnd(12), m: rnd(12) * 5 }; }
+
+function wrongPhrases(h, m) {
+  const c = say(h, m), pool = [];
+  if (m > 0 && m < 30) pool.push(`${MW[m]} to ${hw(h)}`, `${MW[m]} past ${hw(h + 1)}`);
+  if (m > 30) pool.push(`${MW[60 - m]} past ${hw(h + 1)}`, `${MW[60 - m]} to ${hw(h)}`, `${MW[60 - m]} past ${hw(h)}`);
+  if (m === 30) pool.push(`half past ${hw(h + 1)}`, `${hw(h + 1)} o'clock`);
+  if (m === 0) pool.push(`${hw(h + 1)} o'clock`, `half past ${hw(h)}`);
+  const n = m / 5 || 12; if (n !== norm(h)) pool.push(say(n, (norm(h) % 12) * 5));
+  const out = [...new Set(shuffle(pool))].filter(p => p !== c).slice(0, 2);
+  while (out.length < 2) { const t = anyTime(), p = say(t.h, t.m); if (p !== c && !out.includes(p)) out.push(p); }
+  return out;
+}
+function wrongTimes(h, m) {
+  const key = t => digital(t.h, t.m), c = key({ h, m }), pool = [];
+  if (m !== 0 && m !== 30) pool.push({ h, m: 60 - m });
+  pool.push({ h: norm(h + (m > 30 ? -1 : 1)), m });
+  const n = m / 5 || 12; if (n !== norm(h)) pool.push({ h: n, m: (norm(h) % 12) * 5 });
+  const out = [], seen = new Set([c]);
+  for (const t of shuffle(pool)) if (!seen.has(key(t)) && out.length < 2) { seen.add(key(t)); out.push(t); }
+  while (out.length < 2) { const t = anyTime(); if (!seen.has(key(t))) { seen.add(key(t)); out.push(t); } }
+  return out;
+}
+
+function explain(h, m) {
+  const n = m / 5 || 12, d = digital(h, m);
+  if (m === 0) return `The red minute hand points straight up to 12, so it's <b>o'clock</b>. The short hand points to ${norm(h)}. It's <b>${say(h, m)}</b> (${d}).`;
+  if (m <= 30) return `The red hand is on the ${n}, on the <span class="p">past</span> side: <b>${MW[m]} past</b>. Past uses the hour that just went by, <b>${hw(h)}</b>. It's <b>${say(h, m)}</b> (${d}).`;
+  return `The red hand is on the ${n}, on the <span class="t">to</span> side: <b>${MW[60 - m]} to</b>. To uses the <i>next</i> hour, <b>${hw(h + 1)}</b>. It's <b>${say(h, m)}</b> (${d}).`;
+}
+function explainWheel(m) {
+  const n = m / 5 || 12;
+  if (m === 0) return `The red hand points straight up to 12: that's <b>o'clock</b>.`;
+  if (m === 30) return `The 6 is at the bottom. Half an hour (30 minutes) after the hour is <b>half past</b>.`;
+  if (m < 30) return `The ${n} is on the <span class="p">past</span> side. ${m === 15 ? 'A quarter of an hour (15 minutes)' : m + ' minutes'} after the hour = <b>${part(m)}</b>.`;
+  return `The ${n} is on the <span class="t">to</span> side. ${60 - m === 15 ? 'A quarter of an hour (15 minutes)' : (60 - m) + ' minutes'} until the next hour = <b>${part(m)}</b>.`;
+}
+
+/* ---------- modes ---------- */
+const MODES = {
+  wheel: { name: 'Past or to?', n: 12, desc: 'Name each spot on the clock: five past, quarter to, half past…', icon: { h: 12, m: 15, wheel: true, hideHour: true } },
+  read:  { name: 'Read the clock', n: 8, desc: 'Look at the clock and choose the right words.', icon: { h: 7, m: 20 } },
+  find:  { name: 'Find the clock', n: 8, desc: 'Listen to the sentence and pick clock a, b or c.', icon: { h: 12, m: 45 } },
+  set:   { name: 'Set the clock', n: 6, desc: 'Drag the hands to show the time.', icon: { h: 3, m: 30 } },
+  mix:   { name: 'Daily challenge', n: 10, desc: 'A mix of all four games, with times from a school day.', icon: { h: 8, m: 40 } }
+};
+function best(id) { try { return +localStorage.getItem('cq-best-' + id) || 0; } catch { return 0; } }
+function saveBest(id, v) { try { if (v > best(id)) localStorage.setItem('cq-best-' + id, v); } catch {} }
+function renderModes() {
+  const grid = $('#mode-grid'); grid.innerHTML = '';
+  ['mix', 'wheel', 'read', 'find', 'set'].forEach(id => {
+    const md = MODES[id], b = document.createElement('button');
+    b.className = 'mode' + (id === 'mix' ? ' big' : '');
+    const bst = best(id);
+    b.innerHTML = clockSVG({ ...md.icon, label: '' }).replace('class="clock ', 'aria-hidden="true" class="clock ') +
+      `<div style="display:grid;gap:4px;min-width:0"><h3>${md.name}</h3><p>${md.desc}</p>
+       <div class="meta"><span>${md.n} questions</span><span>${bst ? 'Best ' + bst + '/' + md.n : 'Not played yet'}</span></div></div>` +
+      (id === 'mix' ? `<span class="go">Play</span>` : '');
+    b.onclick = () => start(id);
+    grid.appendChild(b);
+  });
+}
+renderModes();
+$('#start-mix').onclick = () => start('mix');
+
+/* ---------- sound + speech ---------- */
+let ac = null;
+function tone(ok) {
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notes = ok ? [660, 880] : [300, 220];
+    notes.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .12;
+      o.frequency.value = f; o.type = 'sine'; g.gain.setValueAtTime(.0001, t);
+      g.gain.exponentialRampToValueAtTime(.15, t + .02); g.gain.exponentialRampToValueAtTime(.0001, t + .2);
+      o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .22);
+    });
+  } catch {}
+}
+const canSpeak = 'speechSynthesis' in window;
+function speak(text) {
+  try { const u = new SpeechSynthesisUtterance(text); u.lang = 'en-GB'; u.rate = .85; speechSynthesis.cancel(); speechSynthesis.speak(u); } catch {}
+}
+const SPK = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M17 8.5a5 5 0 0 1 0 7M19.5 6a8.5 8.5 0 0 1 0 12"/></svg>`;
+
+/* ---------- game state ---------- */
+let G = null;
+function makeQ(type) {
+  if (type === 'wheel') return { type, m: 0 };
+  const t = dayTime();
+  return { type, ...t };
+}
+function start(id) {
+  const md = MODES[id];
+  let qs;
+  if (id === 'wheel') qs = shuffle([...Array(12)].map((_, i) => ({ type: 'wheel', m: i * 5 })));
+  else if (id === 'mix') {
+    const types = shuffle(['wheel', 'wheel', 'read', 'read', 'read', 'find', 'find', 'find', 'set', 'set']);
+    qs = types.map(t => t === 'wheel' ? { type: 'wheel', m: rnd(12) * 5 } : makeQ(t));
+  } else {
+    const seen = new Set(); qs = [];
+    while (qs.length < md.n) { const q = makeQ(id), k = digital(q.h, q.m); if (!seen.has(k) || seen.size > 40) { seen.add(k); qs.push(q); } }
+  }
+  G = { id, qs, i: 0, score: 0, streak: 0, bestStreak: 0, results: [], misses: [] };
+  $('#home').hidden = true; $('#end').hidden = true; $('#play').hidden = false;
+  $('#mode-title').textContent = md.name;
+  window.scrollTo({ top: 0 });
+  showQ();
+}
+$('#quit').onclick = () => { $('#play').hidden = true; $('#end').hidden = true; $('#home').hidden = false; renderModes(); };
+
+function updateBar() {
+  $('#chip-score').textContent = `${G.score} / ${G.qs.length}`;
+  $('#chip-streak').textContent = `Streak ${G.streak}`;
+  $('#progress').innerHTML = G.qs.map((_, i) => `<i class="${G.results[i] === true ? 'ok' : G.results[i] === false ? 'no' : i === G.i ? 'now' : ''}"></i>`).join('');
+}
+
+function showQ() {
+  updateBar();
+  const q = G.qs[G.i], card = $('#card');
+  card.innerHTML = '';
+  if (q.type === 'wheel') renderWheel(q, card);
+  else if (q.type === 'read') renderRead(q, card);
+  else if (q.type === 'find') renderFind(q, card);
+  else renderSet(q, card);
+}
+
+function finish(q, ok, why, card, missLabel, correctLabel) {
+  G.results[G.i] = ok;
+  if (ok) { G.score++; G.streak++; G.bestStreak = Math.max(G.bestStreak, G.streak); }
+  else { G.streak = 0; G.misses.push([missLabel, correctLabel]); }
+  tone(ok); updateBar();
+  const praise = ['Great job!', 'Correct!', 'Well done!', 'Brilliant!', 'Yes!'];
+  const fb = document.createElement('div');
+  fb.className = 'feedback ' + (ok ? 'good' : 'bad');
+  fb.setAttribute('role', 'status');
+  fb.innerHTML = `<div class="head ${ok ? 'g' : 'b'}">${ok ? praise[rnd(praise.length)] + (G.streak >= 3 ? ` ${G.streak} in a row!` : '') : 'Not quite.'}</div>
+    <p class="why">${why}</p><div class="row"><button class="btn" id="next">${G.i + 1 < G.qs.length ? 'Next question →' : 'See my score'}</button></div>`;
+  card.appendChild(fb);
+  const nx = fb.querySelector('#next'); nx.focus({ preventScroll: true });
+  fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  nx.onclick = () => { G.i++; G.i < G.qs.length ? showQ() : end(); };
+}
+
+function prompt(card, ask, sayHtml, speakText) {
+  const p = document.createElement('div'); p.className = 'prompt';
+  p.innerHTML = `<div class="ask">${ask}</div>${sayHtml ? `<div class="say">${sayHtml}</div>` : ''}`;
+  if (speakText && canSpeak) {
+    const b = document.createElement('button'); b.className = 'speak'; b.innerHTML = SPK + 'Listen';
+    b.onclick = () => speak(speakText); p.appendChild(b);
+  }
+  card.appendChild(p);
+}
+
+function answerButtons(card, options, correct, onDone) {
+  const box = document.createElement('div'); box.className = 'answers' + (options.length === 3 ? ' three' : '');
+  options.forEach(opt => {
+    const b = document.createElement('button'); b.className = 'ans'; b.textContent = opt;
+    b.onclick = () => {
+      box.querySelectorAll('button').forEach(x => { x.disabled = true; if (x.textContent === correct) x.classList.add('right'); });
+      if (opt !== correct) b.classList.add('wrong');
+      onDone(opt === correct);
+    };
+    box.appendChild(b);
+  });
+  card.appendChild(box);
+}
+
+/* Mode: past or to */
+function renderWheel(q, card) {
+  prompt(card, 'What do we call this spot?', 'The red hand is pointing at the glowing number.');
+  card.insertAdjacentHTML('beforeend', clockSVG({ h: 12, m: q.m, wheel: true, hideHour: true, mark: q.m, label: `Clock with the minute hand on ${q.m / 5 || 12}` }));
+  const c = part(q.m);
+  const pool = [...new Set([part((60 - q.m) % 60), part((q.m + 5) % 60), part((q.m + 55) % 60), part((q.m + 30) % 60)])].filter(x => x !== c);
+  const opts = shuffle([c, ...shuffle(pool).slice(0, 3)]);
+  answerButtons(card, opts, c, ok => finish(q, ok, explainWheel(q.m), card, `Red hand on ${q.m / 5 || 12}`, c));
+}
+
+/* Mode: read */
+function renderRead(q, card) {
+  prompt(card, 'What time is it?', `Time to <b>${q.act}</b>!`);
+  card.insertAdjacentHTML('beforeend', clockSVG({ h: q.h, m: q.m }));
+  const c = say(q.h, q.m), opts = shuffle([c, ...wrongPhrases(q.h, q.m)]);
+  answerButtons(card, opts.map(cap), cap(c), ok => finish(q, ok, explain(q.h, q.m), card, `Clock at ${digital(q.h, q.m)}`, cap(c)));
+}
+
+/* Mode: find */
+function renderFind(q, card) {
+  const sentence = `I ${q.act} at ${say(q.h, q.m)}.`;
+  prompt(card, 'Which clock is it?', `“I ${q.act} at <b>${say(q.h, q.m)}</b>.”`, sentence);
+  const times = shuffle([{ h: q.h, m: q.m, ok: true }, ...wrongTimes(q.h, q.m)]);
+  const box = document.createElement('div'); box.className = 'clock-pick';
+  times.forEach((t, i) => {
+    const b = document.createElement('button'); b.className = 'pick';
+    b.setAttribute('aria-label', `Clock ${'abc'[i]}`);
+    b.innerHTML = `<span class="letter">${'abc'[i]}</span>` + clockSVG({ h: t.h, m: t.m, label: `Clock ${'abc'[i]}` });
+    b.onclick = () => {
+      box.querySelectorAll('.pick').forEach((x, j) => { x.disabled = true; if (times[j].ok) x.classList.add('right'); });
+      if (!t.ok) b.classList.add('wrong');
+      const why = t.ok ? explain(q.h, q.m) : `You chose a clock that shows <b>${say(t.h, t.m)}</b>. ` + explain(q.h, q.m);
+      finish(q, !!t.ok, why, card, `“${say(q.h, q.m)}”`, `${digital(q.h, q.m)}`);
+    };
+    box.appendChild(b);
+  });
+  card.appendChild(box);
+}
+
+/* Mode: set */
+function renderSet(q, card) {
+  prompt(card, 'Set the clock', `“I ${q.act} at <b>${say(q.h, q.m)}</b>.”`, `I ${q.act} at ${say(q.h, q.m)}.`);
+  const st = { h: 12, m: 0, drag: null, tries: 0 };
+  if (q.h === 12 && q.m === 0) st.h = 6;
+  card.insertAdjacentHTML('beforeend', clockSVG({ h: st.h, m: st.m, cls: 'set', label: 'Clock you can set. Drag a hand, or use the buttons below.' }));
+  const svg = card.querySelector('svg.set'), hh = svg.querySelector('.hour'), mh = svg.querySelector('.minute');
+  card.insertAdjacentHTML('beforeend', `<p class="hint-small">Drag the <b style="color:var(--minute)">long red hand</b> for minutes and the short hand for hours.</p>
+    <div class="setter">
+      <span class="stepper">Hour <button data-a="h-" aria-label="Hour back">−</button><button data-a="h+" aria-label="Hour forward">+</button></span>
+      <span class="stepper">Minutes <button data-a="m-" aria-label="Minutes back">−</button><button data-a="m+" aria-label="Minutes forward">+</button></span>
+      <button class="btn" id="check">Check</button>
+    </div><div class="live" id="live"></div>`);
+  const live = card.querySelector('#live');
+  const draw = () => {
+    hh.style.transform = `rotate(${((st.h % 12) + st.m / 60) * 30}deg)`;
+    mh.style.transform = `rotate(${st.m * 6}deg)`;
+    if (st.tries > 0) live.innerHTML = `Your clock says: <b>${say(st.h, st.m)}</b>`;
+  };
+  const angle = e => { const r = svg.getBoundingClientRect(); const a = Math.atan2(e.clientX - r.left - r.width / 2, -(e.clientY - r.top - r.height / 2)) * 180 / Math.PI; return (a + 360) % 360; };
+  const dist = (a, b) => { const d = Math.abs(a - b) % 360; return d > 180 ? 360 - d : d; };
+  const move = a => {
+    if (st.drag === 'm') st.m = (Math.round(a / 30) % 12) * 5;
+    else st.h = norm(Math.round(a / 30 - st.m / 60));
+    draw();
+  };
+  svg.addEventListener('pointerdown', e => {
+    if (st.done) return;
+    const a = angle(e);
+    st.drag = dist(a, st.m * 6) <= dist(a, ((st.h % 12) + st.m / 60) * 30) ? 'm' : 'h';
+    svg.setPointerCapture(e.pointerId); svg.classList.add('dragging'); move(a);
+  });
+  svg.addEventListener('pointermove', e => { if (st.drag) move(angle(e)); });
+  const up = () => { st.drag = null; svg.classList.remove('dragging'); };
+  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
+  card.querySelectorAll('.stepper button').forEach(b => b.onclick = () => {
+    if (st.done) return;
+    const a = b.dataset.a;
+    if (a === 'h-') st.h = norm(st.h - 1); if (a === 'h+') st.h = norm(st.h + 1);
+    if (a === 'm-') st.m = (st.m + 55) % 60; if (a === 'm+') st.m = (st.m + 5) % 60;
+    draw();
+  });
+  const check = card.querySelector('#check');
+  check.onclick = () => {
+    const ok = st.h === norm(q.h) && st.m === q.m;
+    if (!ok && st.tries === 0) {
+      st.tries = 1; tone(false); draw();
+      live.innerHTML += ` · Not yet! Try once more.`;
+      return;
+    }
+    st.done = true; check.disabled = true; card.querySelectorAll('.stepper button').forEach(b => b.disabled = true);
+    if (!ok) { st.h = norm(q.h); st.m = q.m; draw(); live.innerHTML = `Here is <b>${say(q.h, q.m)}</b>.`; }
+    else live.innerHTML = `Your clock says: <b>${say(st.h, st.m)}</b>`;
+    finish(q, ok, explain(q.h, q.m), card, `Set “${say(q.h, q.m)}”`, digital(q.h, q.m));
+  };
+}
+
+/* ---------- end ---------- */
+function end() {
+  $('#play').hidden = true; $('#end').hidden = false;
+  const n = G.qs.length, pct = G.score / n, stars = pct >= .9 ? 3 : pct >= .7 ? 2 : pct >= .4 ? 1 : 0;
+  saveBest(G.id, G.score);
+  const star = on => `<svg viewBox="0 0 24 24" aria-hidden="true"><path class="${on ? 'on' : 'off'}" d="M12 2.5l2.9 6 6.6.8-4.9 4.6 1.3 6.5L12 17.2 6.1 20.4l1.3-6.5L2.5 9.3l6.6-.8z"/></svg>`;
+  const msg = stars === 3 ? 'Time master! You can tell the time.' : stars === 2 ? 'Very good! A little more practice and you\'re there.' : stars === 1 ? 'Good start! Look at the guide and try again.' : 'Keep going! Remember: right side past, left side to.';
+  $('#end-card').innerHTML = `
+    <div class="stars" aria-label="${stars} of 3 stars">${star(stars > 0)}${star(stars > 1)}${star(stars > 2)}</div>
+    <div class="score-big">${G.score} / ${n}</div>
+    <h2 style="font-size:26px">${msg}</h2>
+    <p class="hint-small">Longest streak: ${G.bestStreak} · Best score: ${best(G.id)} / ${n}</p>
+    ${G.misses.length ? `<div class="review"><h3>Practise these</h3><ul>${G.misses.map(([a, b]) => `<li>${a}<span>${b}</span></li>`).join('')}</ul></div>` : ''}
+    <div class="end-actions"><button class="btn" id="again">Play again</button><button class="btn ghost" id="back">Choose a game</button></div>`;
+  $('#again').onclick = () => start(G.id);
+  $('#back').onclick = () => { $('#end').hidden = true; $('#home').hidden = false; renderModes(); };
+  window.scrollTo({ top: 0 });
+}
+})();
+</script>
+
+</body></html>

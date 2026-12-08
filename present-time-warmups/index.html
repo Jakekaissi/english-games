@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Present Time Warm-ups</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+/* VOICE: playful, noisy-in-a-good-way first five minutes of class
+   IDEA: a stack of party-game cards dealt onto the classroom screen
+   PICTURE: one huge flip card per game, with a big countdown beside it
+   COLOUR and TYPE: sunny yellow ground, deep green ink, coral accent; Fredoka + Nunito Sans
+   LAYOUT: title, tab row, card + timer side by side, stacking on phones */
+:root{color-scheme:light dark;--bg:light-dark(#FFF4CC,#13241A);--ink:light-dark(#173A27,#F1F5EC);--soft:light-dark(#4D6455,#A9C2B1);
+--card:light-dark(#FFFFFF,#1D3627);--line:light-dark(#EBD98F,#2C4A38);--coral:#FF6B4A;--green:#1F5238;--sun:#FFC93C}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Nunito Sans',Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:'Fredoka',Arial,sans-serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(30px,4.2vw,48px)}
+.sub{color:var(--soft);margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 20px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;padding:11px 18px;border-radius:999px;border:2px solid var(--line);background:var(--card);min-height:44px}
+nav a[aria-current=page]{background:var(--coral);border-color:var(--coral);color:#fff}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.game{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:20px}
+.panel{background:var(--card);border:2px solid var(--line);border-radius:28px;padding:clamp(20px,3vw,36px)}
+.aim{display:inline-block;font-weight:800;font-size:14px;background:var(--sun);color:#173A27;border-radius:999px;padding:4px 12px;margin-bottom:12px}
+.panel h2{font-size:clamp(24px,3vw,34px);margin-bottom:8px}
+.steps{margin:8px 0 0;padding-left:22px;color:var(--soft)}
+.steps li{margin:4px 0}
+.deal{margin-top:20px;min-height:220px;border-radius:24px;background:var(--green);color:#FFF8E1;display:flex;align-items:center;justify-content:center;text-align:center;padding:28px;font-family:'Fredoka',Arial,sans-serif;font-weight:600;font-size:clamp(26px,4vw,46px);line-height:1.2;position:relative;overflow:hidden}
+.deal.hide{color:transparent}
+.deal.hide::after{content:"Card hidden: only the mime can look";position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#A9D3B6;font-size:22px;font-weight:500;padding:20px}
+.deal.pop{animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.92) rotate(-2deg);opacity:.4}}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:16px;border:0;font-weight:800;padding:10px 20px}
+.main{background:var(--coral);color:#fff}
+.alt{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.timer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;text-align:center}
+.clock{font-family:'Fredoka',Arial,sans-serif;font-weight:700;font-size:clamp(64px,10vw,120px);line-height:1;color:var(--green);font-variant-numeric:tabular-nums}
+:root[data-theme=dark] .clock{color:var(--sun)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .clock{color:var(--sun)}}
+.clock.low{color:var(--coral)!important}
+.ring{width:100%;height:12px;background:var(--line);border-radius:12px;overflow:hidden}
+.ring i{display:block;height:100%;background:var(--coral);transition:width .25s linear}
+.presets{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.presets button{min-height:44px;padding:8px 14px}
+.bingo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:20px}
+.cell{background:var(--bg);border:2px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px;justify-content:space-between;min-height:130px}
+.cell p{margin:0;font-weight:700;font-size:16px;line-height:1.3}
+.cell input{font:inherit;font-size:16px;border:0;border-bottom:2px dashed var(--soft);background:transparent;color:var(--ink);padding:4px 0;width:100%}
+.cell.done{background:var(--sun);border-color:var(--sun);color:#173A27}
+.cell.done input{color:#173A27;border-color:#173A27}
+.win{margin:16px 0 0;font-family:'Fredoka',Arial,sans-serif;font-size:28px;color:var(--coral);min-height:36px}
+.note{color:var(--soft);font-size:14px;margin-top:14px}
+@media(max-width:820px){.game{grid-template-columns:1fr}.bingo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Warm-ups: present time</h1>
+<p class="sub">Five-minute starters to get everyone talking before Unit 1. Pick one, or run two back to back.</p>
+<nav>
+<a href="#mime" data-tab="mime">Mime it!</a>
+<a href="#hotseat" data-tab="hotseat">Hot seat</a>
+<a href="#findsomeone" data-tab="findsomeone">Find someone who…</a>
+<a href="#truths" data-tab="truths">Two truths and a lie</a>
+</nav>
+
+<section id="mime" class="game">
+<div class="panel">
+<span class="aim">Present continuous · 5 min</span>
+<h2>Mime it!</h2>
+<ol class="steps"><li>One student comes to the front and secretly looks at the card.</li><li>They act it out, with no words.</li><li>The class guesses in full sentences: <i>“You’re eating phở!”</i></li></ol>
+<div class="deal hide" id="mCard" aria-live="polite"></div>
+<div class="row"><button class="main" id="mNext">Deal a card</button><button class="alt" id="mPeek">Show / hide card</button></div>
+</div>
+<div class="panel timer" data-timer="60"></div>
+</section>
+
+<section id="hotseat" class="game" hidden>
+<div class="panel">
+<span class="aim">Simple or continuous · 5 min</span>
+<h2>Hot seat</h2>
+<ol class="steps"><li>Deal a question to the student in the hot seat.</li><li>They talk for 30 seconds without stopping.</li><li>The class asks one follow-up question, then the next student sits down.</li></ol>
+<div class="deal" id="hCard" aria-live="polite">Press “Deal a question” to start</div>
+<div class="row"><button class="main" id="hNext">Deal a question</button></div>
+</div>
+<div class="panel timer" data-timer="30"></div>
+</section>
+
+<section id="findsomeone" hidden>
+<div class="panel">
+<span class="aim">Questions in both tenses · 8 min</span>
+<h2>Find someone who…</h2>
+<ol class="steps"><li>Stand up and ask classmates questions: <i>“Do you usually go to bed after midnight?”</i> <i>“Are you reading a book at the moment?”</i></li><li>When someone says yes, write their name in the box. One name per person!</li><li>First to complete a line across, down or diagonally shouts “Bingo!”</li></ol>
+<div class="bingo" id="grid"></div>
+<p class="win" id="win" aria-live="polite"></p>
+<div class="row"><button class="alt" id="gShuffle">New card</button><button class="alt" id="gClear">Clear names</button></div>
+<p class="note">Students can play on their phones, or copy the grid onto paper from the screen.</p>
+</div>
+</section>
+
+<section id="truths" class="game" hidden>
+<div class="panel">
+<span class="aim">Present simple and continuous · 7 min</span>
+<h2>Two truths and a lie</h2>
+<ol class="steps"><li>Deal a topic. Everyone writes three sentences about themselves: two true, one false.</li><li>Use at least one present simple and one present continuous sentence.</li><li>Read them aloud; the class votes on the lie.</li></ol>
+<div class="deal" id="tCard" aria-live="polite">Press “Deal a topic” to start</div>
+<div class="row"><button class="main" id="tNext">Deal a topic</button><button class="alt" id="tModel">Show teacher example</button></div>
+</div>
+<div class="panel timer" data-timer="120"></div>
+</section>
+</div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const deck=list=>{let pile=[];return()=>{if(!pile.length)pile=shuffle(list);return pile.pop()}};
+const show=(el,t)=>{el.textContent=t;el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')};
+
+const MIMES=['riding a motorbike in heavy traffic','taking a selfie','eating a bowl of phở','doing a really hard crossword','waiting nervously outside an exam room','carrying a heavy bag full of honey','trying to stay awake in an early lecture','scoring a goal and celebrating','texting secretly under the desk','looking for lost keys','playing the guitar on stage','walking a very excited dog','cooking and burning dinner','painting a portrait','swimming in cold water','teaching a class of noisy students','watering plants','running to catch a bus','opening a present you don’t like','learning to ride a bike'];
+const QS=['What do you usually do on Sunday mornings?','What are you reading or watching at the moment?','What’s something you never do, and why?','What’s changing in your city these days?','Who is always making you laugh? What do they do?','What are you doing this weekend?','How do you usually prepare for an exam?','What are you trying to get better at right now?','What does your perfect day look like, from morning to night?','What do people in your family usually do at Tết?','What’s something you do like, even though people think you don’t?','What’s the last thing you do before you fall asleep?','Give live commentary on what the teacher is doing right now!','What’s a habit of someone you know that drives you mad? (“My brother is always …”)','Do you know a proverb in English or Vietnamese? What does it mean?','Describe your best friend: what do they do, and what are they doing these days?','What app do you use most, and what do you use it for?','Tell a 30-second joke or funny story in the present tense: “So, a man walks into …”'];
+const TOPICS=['Your daily routine','Your family','Your hobbies','Food you love or hate','What you’re working on these days','Your hometown','Your study habits','Things you’re planning for this month','Your phone and apps','Sport and exercise'];
+const FIND=['usually goes to bed after midnight','is reading a book at the moment','never drinks coffee','is learning another language besides English','always forgets where their keys are','plays a musical instrument','is saving money for something special','rarely eats breakfast','lives more than 30 minutes from here','is going somewhere special this weekend','does sport every week','is watching a good TV series these days','speaks three or more languages','gets up before 6 a.m.','loves word games or crosswords','is wearing something blue today','cooks dinner most evenings','is currently growing a plant','sometimes sings in the shower','is thinking about changing their hairstyle'];
+
+/* timers */
+document.querySelectorAll('[data-timer]').forEach(box=>{
+let total=+box.dataset.timer,left=total,iv=null;
+box.innerHTML=`<p class="clock" aria-live="off"></p><div class="ring"><i></i></div><div class="row" style="justify-content:center;margin:0"><button class="main tgo">Start</button><button class="alt treset">Reset</button></div><div class="presets">${[30,60,90,120].map(s=>`<button class="alt" data-s="${s}">${s<60?s+' s':s/60+' min'}</button>`).join('')}</div>`;
+const clock=box.querySelector('.clock'),bar=box.querySelector('.ring i'),go=box.querySelector('.tgo');
+const draw=()=>{clock.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');bar.style.width=(left/total*100)+'%';clock.classList.toggle('low',left<=5)};
+const stop=()=>{clearInterval(iv);iv=null;go.textContent='Start'};
+const reset=()=>{stop();left=total;draw()};
+go.onclick=()=>{if(iv)return stop();if(left<=0)left=total;go.textContent='Pause';iv=setInterval(()=>{left--;draw();if(left<=0){stop();clock.textContent='Time!'}},1000)};
+box.querySelector('.treset').onclick=reset;
+box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{total=+b.dataset.s;reset()});
+box.reset=reset;draw()});
+const resetTimer=sec=>{const t=document.querySelector('#'+sec+' [data-timer]');if(t&&t.reset)t.reset()};
+
+/* mime */
+const nextMime=deck(MIMES),mCard=$('#mCard');
+$('#mNext').onclick=()=>{mCard.classList.add('hide');show(mCard,nextMime());resetTimer('mime')};
+$('#mPeek').onclick=()=>{if(!mCard.textContent)return;mCard.classList.toggle('hide')};
+
+/* hot seat */
+const nextQ=deck(QS);
+$('#hNext').onclick=()=>{show($('#hCard'),nextQ());resetTimer('hotseat')};
+
+/* two truths */
+const nextT=deck(TOPICS);
+$('#tNext').onclick=()=>{show($('#tCard'),nextT());resetTimer('truths')};
+$('#tModel').onclick=()=>{const c=$('#tCard');c.innerHTML='<span style="font-size:.62em;line-height:1.45;display:block">1. I play the piano every Sunday.<br>2. I’m learning to cook Thai food at the moment.<br>3. I never drink coffee after lunch.</span>';c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')};
+
+/* find someone who */
+let cells=[];
+const LINES=[];for(let i=0;i<4;i++){LINES.push([0,1,2,3].map(j=>i*4+j));LINES.push([0,1,2,3].map(j=>j*4+i))}LINES.push([0,5,10,15],[3,6,9,12]);
+function newGrid(){cells=shuffle(FIND).slice(0,16).map(t=>({t,n:''}));drawGrid()}
+function drawGrid(){$('#grid').innerHTML=cells.map((c,i)=>`<label class="cell${c.n.trim()?' done':''}"><p>Find someone who ${esc(c.t)}</p><input data-i="${i}" value="${esc(c.n)}" placeholder="Name" aria-label="Name for: ${esc(c.t)}"></label>`).join('');
+$('#grid').querySelectorAll('input').forEach(x=>x.oninput=()=>{cells[x.dataset.i].n=x.value;x.parentElement.classList.toggle('done',!!x.value.trim());checkWin()});checkWin()}
+function checkWin(){const w=LINES.some(l=>l.every(i=>cells[i].n.trim()));$('#win').textContent=w?'Bingo! Check their answers out loud.':''}
+$('#gShuffle').onclick=newGrid;
+$('#gClear').onclick=()=>{cells.forEach(c=>c.n='');drawGrid()};
+newGrid();
+
+/* routing */
+const VIEWS=['mime','hotseat','findsomeone','truths'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'mime';VIEWS.forEach(x=>{$('#'+x).hidden=x!==v;$('[data-tab='+x+']').setAttribute('aria-current',x===v?'page':'false')})}
+addEventListener('hashchange',route);route();
+}
+</script>
+</body>
+</html>

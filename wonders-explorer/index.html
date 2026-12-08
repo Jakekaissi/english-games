@@ -1,0 +1,978 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Wonders Explorer</title>
+<meta charset="utf-8">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;700&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Sans+3:wght@400;600;700&display=swap">
+<style>
+/* Layout: printed like a Unit 9 spread. Lavender unit band on top, an orange Kalahari opener with an objectives box, game "pages" with picture headers and red/teal section tags, orange text panels for the questions. One light theme on purpose: it is a printed page. */
+:root {
+  --bg: #F2F1F7;
+  --paper: #FFFFFF;
+  --ink: #231F20;
+  --muted: #5E5A6E;
+  --line: #DAD7EA;
+  --band: #8C88C5;
+  --navy: #4B4690;
+  --navy-ink: #FFFFFF;
+  --sun: #F2A23A;
+  --sun-soft: #FDE6C2;
+  --sun-deep: #C9711A;
+  --teal: #2B8EA5;
+  --teal-soft: #D5EEF3;
+  --good: #3A9548;
+  --good-soft: #DDF1DF;
+  --bad: #D3264A;
+  --bad-soft: #FBDDE3;
+  --stamp: #C2213F;
+  --lav: #7E5BB5;
+  --comm: #4A4A50;
+  --f-display: "Josefin Sans", "Gill Sans", "Avenir Next", system-ui, sans-serif;
+  --f-serif: "Libre Baskerville", Georgia, "Times New Roman", serif;
+  --f-body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html, body { min-height: 100%; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--band); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+.wrap { max-width: 1080px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+svg { display: block; }
+
+/* unit band */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: var(--band); color: #fff; box-shadow: 0 3px 0 var(--navy); }
+.bar .wrap { display: flex; align-items: center; gap: 12px; padding-block: 8px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 12px; background: none; border: 0; padding: 0; color: inherit; text-align: left; }
+.brand .num { font: 300 2.9rem/1 var(--f-display); padding-right: 12px; border-right: 2px dotted rgba(255,255,255,.75); padding-top: 6px; }
+.brand b { display: block; font: 400 1.2rem/1.05 var(--f-display); letter-spacing: .06em; text-transform: uppercase; padding-top: 4px; }
+.brand small { display: block; font: 600 .72rem var(--f-body); letter-spacing: .12em; text-transform: uppercase; opacity: .9; }
+.teams { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.team { display: flex; align-items: center; gap: 8px; padding: 5px 8px 5px 11px; border-radius: 4px; background: rgba(255,255,255,.16); border: 2px solid transparent; transition: border-color .2s, background .2s; }
+.team.on { border-color: #fff; background: rgba(255,255,255,.3); }
+.team input { width: 7.5em; background: transparent; border: 0; color: #fff; font: 700 .98rem var(--f-body); padding: 2px 0; }
+.team .pts { font: 700 1.3rem var(--f-body); min-width: 2ch; text-align: right; font-variant-numeric: tabular-nums; }
+.team .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--tc); flex: none; box-shadow: 0 0 0 2px #fff; }
+.team .turn { font-size: .66rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; background: #fff; color: var(--navy); border-radius: 3px; padding: 1px 6px; }
+.iconbtn { background: rgba(255,255,255,.18); border: 0; border-radius: 4px; color: #fff; padding: 8px 10px; font-weight: 700; font-size: .85rem; }
+.iconbtn:hover { background: rgba(255,255,255,.3); }
+
+/* section tags, like the book's SPEAKING / READING labels */
+.tag { display: inline-block; background: var(--tagc, var(--bad)); color: #fff; font: 700 .72rem/1.4 var(--f-body); letter-spacing: .08em; padding: 1px 7px; text-transform: uppercase; }
+.eyebrow { font: 700 1.05rem var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--teal); }
+
+/* opener */
+.hero { padding-block: 22px 10px; display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 16px; }
+.hero-art { position: relative; min-height: 290px; overflow: hidden; background: var(--sun); }
+.hero-art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.hero-text { position: relative; padding: 22px 24px; display: grid; gap: 10px; justify-items: start; }
+h1 { font: 700 clamp(2.3rem, 6vw, 4rem)/1.02 var(--f-serif); color: #fff; margin: 0; letter-spacing: -.01em; text-shadow: 0 2px 10px rgba(80,30,0,.35); text-wrap: balance; max-width: 9em; }
+.side { display: grid; gap: 14px; align-content: start; min-width: 0; }
+.objectives { background: var(--paper); padding: 14px 18px; border: 1px solid var(--line); }
+.objectives h3 { margin: 0 0 8px; font: 400 1.25rem var(--f-display); letter-spacing: .06em; text-transform: uppercase; border-bottom: 2px dotted var(--line); padding-bottom: 6px; }
+.objectives dl { margin: 0; display: grid; gap: 6px; font-size: .95rem; }
+.objectives dt { display: inline; font-weight: 700; font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; }
+.objectives dd { display: inline; margin: 0 0 0 4px; color: var(--navy); }
+.objectives div { line-height: 1.35; }
+.panel { background: var(--sun); padding: 16px 18px; font-family: var(--f-serif); font-size: .98rem; line-height: 1.6; }
+.panel p { margin: 0; }
+.panel p::first-letter { font-size: 2.6em; float: left; line-height: .85; padding: 4px 6px 0 0; }
+.lead { color: var(--ink); max-width: 60ch; margin: 0; }
+.setup { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding-block: 8px 0; }
+.seg { display: inline-flex; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 3px; }
+.seg button { border: 0; background: none; padding: 7px 14px; border-radius: 3px; font-weight: 700; font-size: .92rem; color: var(--muted); }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.setup .note { color: var(--muted); font-size: .9rem; }
+
+/* game pages */
+.pages { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; padding-block: 18px 44px; }
+.page { position: relative; text-align: left; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 0; display: grid; align-content: start; min-width: 0; overflow: hidden; transition: transform .15s ease, box-shadow .15s ease; }
+.page:hover { transform: translateY(-3px); box-shadow: 0 12px 26px -16px rgba(40,30,80,.55); }
+.page .art { display: block; height: 140px; position: relative; overflow: hidden; }
+.page .art svg { width: 100%; height: 100%; }
+.page .body { padding: 14px 18px 18px; display: grid; gap: 8px; }
+.tagrow { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.page .src { font-size: .78rem; color: var(--muted); font-weight: 600; }
+.page h2 { font: 700 1.35rem/1.15 var(--f-serif); margin: 0; }
+.page p { margin: 0; color: var(--muted); font-size: .95rem; }
+.page .meta { display: flex; gap: 8px; flex-wrap: wrap; }
+.chip { font-size: .78rem; font-weight: 700; padding: 2px 9px; border-radius: 2px; background: var(--sun-soft); color: var(--ink); }
+.chip.t { background: var(--teal-soft); }
+.page .go { font-weight: 700; color: var(--navy); }
+.stampmark { position: absolute; z-index: 1; top: 12px; right: 12px; width: 82px; height: 82px; border-radius: 50%; border: 3px dashed rgba(255,255,255,.9); display: grid; place-items: center; text-align: center; font: 700 .62rem/1.15 var(--f-body); letter-spacing: .08em; text-transform: uppercase; color: #fff; background: rgba(35,31,32,.22); transform: rotate(-12deg); }
+.stampmark.got { border: 3px double var(--stamp); color: var(--stamp); background: rgba(255,255,255,.88); }
+.stampmark.got b { display: block; font-size: 1.15rem; }
+
+/* game screen */
+.game { padding-block: 18px 48px; display: grid; gap: 14px; }
+.gbanner { position: relative; height: clamp(120px, 19vw, 170px); overflow: hidden; background: var(--band); }
+.gbanner svg { position: absolute; top: 0; right: 0; height: 100%; width: min(460px, 64%); }
+.gbanner::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, var(--band) 0 36%, rgba(140,136,197,0) 52%); }
+.gtitle { position: absolute; z-index: 1; left: 20px; bottom: 14px; right: 20px; display: grid; gap: 6px; justify-items: start; }
+.gtitle h2 { margin: 0; font: 700 clamp(1.5rem, 4vw, 2.3rem)/1.05 var(--f-serif); color: #fff; text-shadow: 0 2px 8px rgba(30,20,40,.5); }
+.ghead { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.back { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 7px 12px; font-weight: 700; font-size: .9rem; }
+.progress { display: flex; gap: 5px; flex-wrap: wrap; margin-left: auto; }
+.progress i { width: 14px; height: 14px; border-radius: 2px; background: var(--line); }
+.progress i.ok { background: var(--good); }
+.progress i.no { background: var(--bad); }
+.progress i.now { background: var(--sun); }
+
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: clamp(18px, 4vw, 32px); display: grid; gap: 18px; }
+.who { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: .95rem; color: var(--muted); }
+.who .badge { background: var(--tc); color: var(--ink); padding: 2px 10px; border-radius: 2px; }
+.qnum { font-weight: 700; font-size: .9rem; color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+.prompt { display: flex; gap: 18px; align-items: center; background: var(--sun); padding: clamp(14px, 3vw, 22px) clamp(16px, 3vw, 26px); }
+.prompt .ic { font-size: clamp(2.3rem, 7vw, 3.4rem); line-height: 1; flex: none; }
+.prompt .txt { font: 400 clamp(1.3rem, 3.3vw, 2rem)/1.35 var(--f-serif); text-wrap: balance; min-width: 0; }
+.prompt .txt .gap { display: inline-block; min-width: 4.5em; border-bottom: 3px solid var(--ink); text-align: center; font-weight: 700; }
+.prompt .txt .hint { font: 700 .62em var(--f-body); color: #6A3D08; }
+.opts { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+.opt { display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px 16px; border-radius: 4px; background: var(--paper); border: 2px solid var(--line); font-weight: 700; font-size: clamp(1.05rem, 2.4vw, 1.3rem); min-width: 0; transition: transform .1s, border-color .15s, background .15s; }
+.opt:hover:not(:disabled) { border-color: var(--band); background: #F7F6FC; transform: translateY(-2px); }
+.opt .k { font: 700 .9rem var(--f-body); width: 28px; height: 28px; border-radius: 2px; display: grid; place-items: center; background: var(--band); color: #fff; flex: none; }
+.opt:disabled { cursor: default; }
+.opt.right { background: var(--good-soft); border-color: var(--good); }
+.opt.right .k { background: var(--good); }
+.opt.wrong { background: var(--bad-soft); border-color: var(--bad); }
+.opt.wrong .k { background: var(--bad); }
+.opt.fade { opacity: .45; }
+.tf { grid-template-columns: 1fr 1fr; }
+.tf .opt { justify-content: center; font: 700 clamp(1.3rem, 3vw, 1.8rem) var(--f-display); letter-spacing: .04em; text-transform: uppercase; padding-top: 18px; }
+
+.feedback { border-radius: 2px; padding: 14px 18px; display: grid; gap: 8px; border-left: 6px solid; }
+.feedback.ok { background: var(--good-soft); border-color: var(--good); }
+.feedback.no { background: var(--bad-soft); border-color: var(--bad); }
+.feedback.info { background: var(--sun-soft); border-color: var(--sun-deep); }
+.feedback .h { font: 700 1.25rem var(--f-serif); }
+.feedback .fact { font-size: 1.1rem; }
+.feedback .fact b { color: var(--navy); }
+.feedback .rule { font-weight: 700; font-size: .9rem; color: var(--teal); text-transform: none; }
+.feedback .prompt { margin-top: 4px; }
+.actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.btn { border: 0; border-radius: 4px; padding: 12px 22px; font-weight: 700; font-size: 1.05rem; background: var(--navy); color: #fff; }
+.btn:hover { filter: brightness(1.15); }
+.btn.ghost { background: var(--paper); color: var(--ink); border: 2px solid var(--line); }
+.btn.sun { background: var(--bad); color: #fff; }
+
+/* scramble */
+.slots { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+.slot { width: clamp(38px, 8vw, 56px); height: clamp(46px, 9.5vw, 64px); border-bottom: 4px solid var(--line); display: grid; place-items: center; font: 700 clamp(1.4rem, 3.8vw, 2.1rem) var(--f-display); text-transform: uppercase; padding-top: 6px; }
+.slot.f { border-color: var(--navy); }
+.slots.ok .slot { border-color: var(--good); color: var(--good); }
+.slots.shake { animation: shake .4s; }
+.slots.shake .slot.f { border-color: var(--bad); color: var(--bad); }
+@keyframes shake { 0%,100% { transform: none } 25% { transform: translateX(-8px) } 75% { transform: translateX(8px) } }
+.tiles { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.tile { width: clamp(44px, 9vw, 60px); height: clamp(44px, 9vw, 60px); border-radius: 4px; border: 0; background: var(--sun); color: var(--ink); font: 700 clamp(1.4rem, 3.8vw, 2rem) var(--f-display); padding-top: 6px; box-shadow: 0 4px 0 var(--sun-deep); transition: transform .08s; }
+.tile:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--sun-deep); }
+.tile:disabled { opacity: .18; box-shadow: none; cursor: default; }
+.clue { text-align: center; font: 400 clamp(1.1rem, 2.6vw, 1.4rem)/1.5 var(--f-serif); background: var(--sun); padding: 16px 20px; }
+.clue .ic { font-size: 3rem; display: block; line-height: 1.1; font-family: var(--f-body); }
+.clue .ic.q { font: 700 3rem var(--f-display); color: #fff; }
+
+/* end */
+.end { text-align: center; justify-items: center; }
+.end .big { font: 700 clamp(1.9rem, 5.5vw, 3rem)/1.1 var(--f-serif); text-wrap: balance; }
+.end .scores { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.end .sc { border-top: 6px solid var(--tc); background: var(--bg); padding: 12px 22px; min-width: 150px; font-weight: 700; }
+.end .sc b { display: block; font: 700 2.6rem var(--f-display); font-variant-numeric: tabular-nums; }
+.bigstamp { width: 150px; height: 150px; border-radius: 50%; border: 5px double var(--stamp); color: var(--stamp); display: grid; place-items: center; font: 700 .8rem/1.2 var(--f-body); letter-spacing: .1em; text-transform: uppercase; transform: rotate(-10deg); animation: stamp .45s cubic-bezier(.2,1.6,.4,1) both; }
+.bigstamp b { font-size: 1.7rem; display: block; }
+@keyframes stamp { from { transform: rotate(-10deg) scale(2.2); opacity: 0 } to { transform: rotate(-10deg) scale(1); opacity: 1 } }
+.keys { color: var(--muted); font-size: .85rem; text-align: center; margin: 0; }
+.keys kbd { font: 700 .8rem var(--f-body); border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 3px; padding: 0 5px; background: var(--paper); }
+
+/* spin & speak */
+.spin-area { display: flex; gap: 28px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.wheel-wrap { position: relative; width: min(340px, 80vw); aspect-ratio: 1; max-width: 100%; }
+.wheel { width: 100%; height: 100%; border-radius: 50%; position: relative; border: 6px solid var(--navy);
+  background: conic-gradient(var(--sun) 0 60deg, var(--teal) 60deg 120deg, var(--bad) 120deg 180deg, var(--good) 180deg 240deg, #7E5BB5 240deg 300deg, var(--navy) 300deg 360deg);
+  transition: transform 3.2s cubic-bezier(.15,.85,.2,1); box-shadow: 0 10px 30px -14px rgba(0,0,0,.5); }
+.wheel::after { content: ""; position: absolute; inset: 40%; border-radius: 50%; background: var(--paper); border: 5px solid var(--navy); }
+.wlabel { position: absolute; left: 50%; top: 50%; width: 0; height: 0; }
+.wlabel span { position: absolute; left: 0; top: 0; transform: translate(-50%, -50%); white-space: nowrap; font: 700 clamp(.72rem, 2.4vw, .95rem) var(--f-body); color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,.35); text-align: center; line-height: 1.1; }
+.wlabel span i { font-style: normal; display: block; font-size: 1.6em; text-shadow: none; }
+.wlabel.dark span { color: var(--ink); text-shadow: none; }
+.pointer { position: absolute; left: 50%; top: -14px; transform: translateX(-50%); width: 0; height: 0; border-left: 16px solid transparent; border-right: 16px solid transparent; border-top: 30px solid var(--ink); z-index: 2; }
+.spin-side { display: grid; gap: 12px; max-width: 36ch; min-width: 0; }
+.spin-side .big { font: 700 clamp(1.6rem, 4vw, 2.2rem)/1.1 var(--f-serif); }
+.spin-side p { margin: 0; color: var(--muted); }
+.catline { display: inline-flex; align-items: center; gap: 8px; justify-self: start; padding: 4px 12px; background: var(--cc); color: #fff; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; font-size: .9rem; }
+.catline.dark { color: var(--ink); }
+.task { font-weight: 700; font-size: clamp(1rem, 2.3vw, 1.2rem); color: var(--navy); }
+.taboo { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; font-weight: 700; }
+.taboo s { text-decoration-thickness: 3px; text-decoration-color: var(--bad); background: var(--bad-soft); padding: 2px 10px; }
+.helpers { display: flex; gap: 8px; flex-wrap: wrap; }
+.helpers span { background: var(--teal-soft); padding: 6px 12px; font: italic 400 1rem var(--f-serif); }
+.timer-row { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; justify-content: space-between; }
+.ring { --p: 100; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; flex: none;
+  background: radial-gradient(closest-side, var(--paper) 78%, transparent 80%), conic-gradient(var(--sun) calc(var(--p) * 1%), var(--line) 0);
+  font: 700 2rem var(--f-display); padding-top: 4px; font-variant-numeric: tabular-nums; }
+.ring.low { background: radial-gradient(closest-side, var(--paper) 78%, transparent 80%), conic-gradient(var(--bad) calc(var(--p) * 1%), var(--line) 0); color: var(--bad); }
+.judge { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; }
+.judge .opt { justify-content: center; }
+.judge .opt[data-judge="2"] { border-color: var(--good); }
+.judge .opt[data-judge="1"] { border-color: var(--sun); }
+
+@media (max-width: 760px) {
+  .hero { grid-template-columns: 1fr; }
+  .hero-art { min-height: 220px; }
+}
+@media (max-width: 520px) {
+  .team input { width: 5.5em; }
+  .brand small, .brand b { display: none; }
+  .prompt { flex-direction: column; align-items: flex-start; gap: 8px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+
+<header class="bar">
+  <div class="wrap">
+    <button class="brand" id="home" type="button" aria-label="Back to the passport">
+      <span class="num">9</span>
+      <span><small>Think 1 · Unit 9 review</small><b>The wonders of the world</b></span>
+    </button>
+    <div class="teams" id="teams"></div>
+    <button class="iconbtn" id="sound" type="button" aria-pressed="true">Sound on</button>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="hub">
+    <div class="hero">
+      <div class="hero-art" id="heroart">
+        <div class="hero-text">
+          <span class="tag" style="--tagc:var(--teal)">Explorer games</span>
+          <h1>An amazing passport</h1>
+        </div>
+      </div>
+      <aside class="side">
+        <div class="objectives">
+          <h3>Objectives</h3>
+          <dl>
+            <div><dt>Functions:</dt><dd>paying compliments; talking about the weather</dd></div>
+            <div><dt>Grammar:</dt><dd>comparative adjectives; superlative adjectives; can / can't for ability</dd></div>
+            <div><dt>Vocabulary:</dt><dd>geographical features; the weather; phrases with <i>with</i></dd></div>
+          </dl>
+        </div>
+        <div class="panel"><p class="lead">Six games about the world's highest, coldest and wettest places, life in the Kalahari, and one big speaking game. Finish a game to get its stamp. Teams take turns, one question each.</p></div>
+      </aside>
+    </div>
+    <div class="setup">
+      <div class="seg" role="group" aria-label="Number of teams">
+        <button type="button" data-teams="1" aria-pressed="false">1 player</button>
+        <button type="button" data-teams="2" aria-pressed="true">2 teams</button>
+        <button type="button" data-teams="3" aria-pressed="false">3 teams</button>
+      </div>
+      <button class="btn ghost" id="reset" type="button" style="padding:7px 14px;font-size:.9rem">Reset scores</button>
+      <span class="note">Click a team name to change it.</span>
+    </div>
+    <div class="pages" id="pages"></div>
+  </section>
+  <section id="game" class="game" hidden></section>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ---------------- content ---------------- */
+  var B = function (s) { return s.replace(/\*(.+?)\*/g, "<b>$1</b>"); };
+
+  /* ---------------- pictures (original drawings in the unit's colours) ---------------- */
+  var SV = function (inner) { return '<svg viewBox="0 0 400 220" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + inner + "</svg>"; };
+  var ACACIA = function (x, y, s) {
+    return '<g transform="translate(' + x + " " + y + ") scale(" + s + ')" fill="#2C1E16"><path d="M-4 0 L-1 -48 L-10 -64 L-6 -66 L1 -52 L6 -74 L10 -72 L4 -46 L6 0Z"/><ellipse cx="-14" cy="-68" rx="34" ry="8"/><ellipse cx="18" cy="-76" rx="38" ry="9"/><ellipse cx="2" cy="-82" rx="26" ry="7"/></g>';
+  };
+  var GRASS = function (x, y) { return '<path d="M' + x + " " + y + " l-5 -14 M" + (x + 4) + " " + y + " l1 -17 M" + (x + 8) + " " + y + ' l6 -13" stroke="#8E6A2A" stroke-width="2.2" stroke-linecap="round" fill="none"/>'; };
+  var ART = {
+    desert: SV(
+      '<defs><linearGradient id="gDes" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E5893A"/><stop offset=".55" stop-color="#F3B566"/><stop offset="1" stop-color="#F8D49A"/></linearGradient></defs>' +
+      '<rect width="400" height="220" fill="url(#gDes)"/><circle cx="330" cy="58" r="26" fill="#FFF0CF" opacity=".9"/>' +
+      '<path d="M0 118 C80 88 150 94 230 124 S360 108 400 98 V220 H0Z" fill="#DC6E2D"/>' +
+      '<path d="M0 150 C70 126 160 130 260 160 S360 150 400 140 V220 H0Z" fill="#C4521F"/>' +
+      '<path d="M0 178 C120 162 250 166 400 174 V220 H0Z" fill="#E7B46E"/>' +
+      ACACIA(300, 182, 1.25) + GRASS(40, 200) + GRASS(90, 206) + GRASS(180, 198) + GRASS(240, 208) + GRASS(360, 204)
+    ),
+    records: SV(
+      '<defs><linearGradient id="gMt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C88C5"/><stop offset="1" stop-color="#E4E2F3"/></linearGradient></defs>' +
+      '<rect width="400" height="220" fill="url(#gMt)"/><circle cx="70" cy="50" r="18" fill="#FFF6DD"/>' +
+      '<path d="M0 175 L70 92 L130 150 L195 70 L265 140 L330 88 L400 150 V220 H0Z" fill="#6E69B1"/>' +
+      '<path d="M110 220 L232 36 L354 220Z" fill="#4B4690"/>' +
+      '<path d="M232 36 L206 76 L219 71 L232 84 L245 70 L258 78Z" fill="#fff"/><path d="M70 92 L56 109 L70 104 L82 106Z" fill="#fff"/><path d="M330 88 L316 104 L330 100 L343 104Z" fill="#fff"/>' +
+      '<path d="M232 36 V12" stroke="#231F20" stroke-width="2.5"/><path d="M232 12 L252 17 L232 23Z" fill="#D3264A"/>' +
+      '<rect y="192" width="400" height="28" fill="#2B8EA5"/><path d="M20 204 q10 -6 20 0 t20 0 M150 210 q10 -6 20 0 t20 0 M290 202 q10 -6 20 0 t20 0" stroke="#fff" stroke-width="2" fill="none" opacity=".7"/>'
+    ),
+    fake: SV(
+      '<defs><clipPath id="cpGlobe"><circle cx="175" cy="112" r="74"/></clipPath></defs>' +
+      '<rect width="400" height="220" fill="#D5EEF3"/>' +
+      '<text x="36" y="96" font-family="Josefin Sans, sans-serif" font-weight="700" font-size="64" fill="#4B4690">T</text><text x="62" y="170" font-family="Josefin Sans, sans-serif" font-weight="700" font-size="64" fill="#D3264A">F</text>' +
+      '<circle cx="175" cy="112" r="74" fill="#2B8EA5"/>' +
+      '<g clip-path="url(#cpGlobe)" fill="#F2A23A"><path d="M120 60 q22 -18 46 -6 q12 16 -6 28 q-22 6 -22 24 q-12 12 -22 -6 q-6 -24 4 -40Z"/><path d="M182 118 q28 -12 40 10 q6 28 -16 40 q-24 0 -28 -24Z"/><path d="M200 50 q20 0 30 14 q-8 10 -24 6Z"/></g>' +
+      '<g fill="none" stroke="#fff" stroke-width="1.5" opacity=".45" clip-path="url(#cpGlobe)"><ellipse cx="175" cy="112" rx="30" ry="74"/><path d="M101 112 H249 M110 78 H240 M110 146 H240"/></g>' +
+      '<circle cx="268" cy="98" r="42" fill="#fff" fill-opacity=".35" stroke="#231F20" stroke-width="9"/><path d="M298 128 L340 172" stroke="#231F20" stroke-width="15" stroke-linecap="round"/>'
+    ),
+    grammar: SV(
+      '<defs><linearGradient id="gGr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FCE0B6"/><stop offset="1" stop-color="#FFF5E4"/></linearGradient></defs>' +
+      '<rect width="400" height="220" fill="url(#gGr)"/>' +
+      '<path d="M10 200 Q65 150 120 200Z" fill="#F2A23A"/><path d="M110 200 Q195 96 280 200Z" fill="#DC6E2D"/><path d="M250 200 Q335 30 410 200Z" fill="#C4521F"/>' +
+      '<rect y="198" width="400" height="22" fill="#E7B46E"/>' +
+      '<g font-family="Josefin Sans, sans-serif" font-weight="700" fill="#4B4690" text-anchor="middle"><text x="65" y="150" font-size="17">big</text><text x="195" y="112" font-size="23">bigger</text><text x="330" y="48" font-size="30">biggest</text></g>'
+    ),
+    kalahari: SV(
+      '<defs><linearGradient id="gNt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3F3A6B"/><stop offset=".6" stop-color="#8C88C5"/><stop offset="1" stop-color="#F2A23A"/></linearGradient></defs>' +
+      '<rect width="400" height="220" fill="url(#gNt)"/>' +
+      '<g fill="#fff"><circle cx="40" cy="30" r="1.6"/><circle cx="110" cy="18" r="1.3"/><circle cx="170" cy="40" r="1.5"/><circle cx="250" cy="22" r="1.4"/><circle cx="300" cy="50" r="1.2"/><circle cx="370" cy="26" r="1.6"/></g><circle cx="340" cy="40" r="14" fill="#FFF6DD"/><circle cx="346" cy="36" r="12" fill="#585396"/>' +
+      '<path d="M0 182 C120 172 280 172 400 180 V220 H0Z" fill="#6B3E1C"/>' +
+      ACACIA(370, 182, .8) +
+      '<path d="M30 184 Q75 112 120 184Z" fill="#B8874A"/><path d="M42 182 Q75 128 108 182 M56 182 Q75 140 94 182" stroke="#8B5E2C" stroke-width="2" fill="none"/>' +
+      '<path d="M282 184 Q315 136 348 184Z" fill="#B8874A"/><path d="M294 182 Q315 148 336 182" stroke="#8B5E2C" stroke-width="2" fill="none"/>' +
+      '<path d="M190 186 L230 176 M190 176 L230 186" stroke="#3A2414" stroke-width="5" stroke-linecap="round"/>' +
+      '<path d="M210 178 C196 166 202 152 210 138 C214 150 226 156 220 170 C218 176 214 178 210 178Z" fill="#F2A23A"/><path d="M210 178 C204 170 206 162 210 154 C214 162 218 168 214 176Z" fill="#FFE08A"/>' +
+      '<g fill="#2C1E16"><circle cx="168" cy="152" r="8"/><path d="M155 186 Q168 152 181 186Z"/><circle cx="252" cy="152" r="8"/><path d="M239 186 Q252 152 265 186Z"/><circle cx="146" cy="162" r="6"/><path d="M137 186 Q146 160 155 186Z"/></g>'
+    ),
+    animals: SV(
+      '<defs><linearGradient id="gAn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9DBB6A"/><stop offset="1" stop-color="#D9C27A"/></linearGradient></defs>' +
+      '<rect width="400" height="220" fill="url(#gAn)"/><path d="M0 170 C120 158 260 162 400 168 V220 H0Z" fill="#C9A85C"/>' +
+      '<g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M40 108 H95 M24 124 H86 M50 140 H100"/></g>' +
+      '<ellipse cx="215" cy="176" rx="95" ry="7" fill="#000" opacity=".15"/>' +
+      '<g stroke="#E8B04A" stroke-width="8" stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M262 132 L300 150 L314 146"/><path d="M252 136 L284 162 L298 162"/><path d="M164 132 L130 150 L114 146"/><path d="M174 138 L144 162 L128 164"/><path d="M152 118 C122 106 104 116 84 104"/></g>' +
+      '<path d="M84 104 C80 102 76 100 72 101" stroke="#2C1E16" stroke-width="7" stroke-linecap="round" fill="none"/>' +
+      '<path d="M146 118 C168 96 240 94 270 108 C284 114 286 130 272 136 C240 146 180 146 156 140 C142 136 138 124 146 118Z" fill="#E8B04A"/>' +
+      '<ellipse cx="290" cy="108" rx="19" ry="13" fill="#E8B04A"/><path d="M280 98 l3 -9 l6 8Z M292 96 l4 -8 l4 9Z" fill="#E8B04A"/>' +
+      '<circle cx="296" cy="105" r="2.4" fill="#2C1E16"/><path d="M297 108 C298 114 300 118 304 120" stroke="#2C1E16" stroke-width="2" fill="none"/><circle cx="308" cy="112" r="2.5" fill="#2C1E16"/>' +
+      '<g fill="#2C1E16"><circle cx="170" cy="114" r="3"/><circle cx="186" cy="124" r="3"/><circle cx="200" cy="110" r="3"/><circle cx="214" cy="126" r="3"/><circle cx="228" cy="112" r="3"/><circle cx="244" cy="124" r="3"/><circle cx="258" cy="114" r="3"/><circle cx="196" cy="134" r="2.5"/><circle cx="230" cy="136" r="2.5"/><circle cx="160" cy="128" r="2.5"/><circle cx="276" cy="100" r="2"/><circle cx="268" cy="126" r="2.5"/></g>' +
+      GRASS(30, 206) + GRASS(330, 200) + GRASS(370, 208)
+    ),
+    speak: SV(
+      '<defs><linearGradient id="gSp" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8C88C5"/><stop offset="1" stop-color="#F3B566"/></linearGradient></defs>' +
+      '<rect width="400" height="220" fill="url(#gSp)"/><circle cx="350" cy="60" r="22" fill="#FFF0CF"/>' +
+      '<path d="M0 176 C100 152 220 158 400 170 V220 H0Z" fill="#DC6E2D"/>' + ACACIA(352, 182, .7) +
+      '<rect x="26" y="26" width="176" height="56" rx="16" fill="#fff"/><path d="M70 80 L62 104 L92 81Z" fill="#fff"/>' +
+      '<text x="114" y="61" text-anchor="middle" font-family="Libre Baskerville, Georgia, serif" font-size="15" fill="#231F20">What a great photo!</text>' +
+      '<rect x="168" y="96" width="176" height="52" rx="16" fill="#D3264A"/><path d="M300 146 L312 168 L284 147Z" fill="#D3264A"/>' +
+      '<text x="256" y="128" text-anchor="middle" font-family="Libre Baskerville, Georgia, serif" font-size="15" fill="#fff">It\'s hot and sunny!</text>'
+    )
+  };
+  var TAGS = { records: ["Communication", "var(--comm)"], fake: ["Communication", "var(--comm)"], grammar: ["Grammar", "var(--navy)"], kalahari: ["Reading", "var(--teal)"], animals: ["Vocabulary", "var(--sun-deep)"], speak: ["Speaking", "var(--bad)"] };
+  function tag(id) { var t = TAGS[id]; return '<span class="tag" style="--tagc:' + t[1] + '">' + t[0] + "</span>"; }
+
+
+  var GAMES = [
+    {
+      id: "records", title: "World Record Quiz", src: "Worksheet · Part 1",
+      desc: "Twelve questions from the Student A and Student B cards. Pick a, b or c.",
+      chips: ["12 questions", "Superlatives"], type: "mc", keepOrder: true,
+      items: [
+        { ic: "⛰️", q: "Elbrus is the highest mountain in …", o: ["Africa", "Europe", "North America"], a: 1, f: "Mount Elbrus in Russia is the *highest* mountain in Europe at 5,642 metres." },
+        { ic: "🧭", q: "The most northern town in the world is in …", o: ["Russia", "Canada", "Norway"], a: 2, f: "The *most northern* town in the world is Ny Ålesund on the island of Svalbard in Norway." },
+        { ic: "🏜️", q: "The world's driest continent is …", o: ["Australasia", "Africa", "Antarctica"], a: 2, f: "The world's *driest* continent is Antarctica, with only 200 mm of rain or snow a year." },
+        { ic: "🏙️", q: "The highest capital city in the world is …", o: ["Kathmandu, Nepal", "La Paz, Bolivia", "Mexico City, Mexico"], a: 1, f: "The *highest* capital city in the world is La Paz, Bolivia, at 3,640 metres." },
+        { ic: "🥶", q: "The coldest place in the world is in …", o: ["Russia", "Canada", "Antarctica"], a: 2, f: "The *coldest* place in the world is in Antarctica: minus 89 °C in 1983." },
+        { ic: "💧", q: "The largest lake in Europe is in …", o: ["Switzerland", "Russia", "Hungary"], a: 1, f: "The *largest* lake in Europe is Lake Ladoga in Russia, at 17,700 square kilometres." },
+        { ic: "🌊", q: "The deepest ocean in the world is …", o: ["the Pacific", "the Indian Ocean", "the Atlantic"], a: 0, f: "The *deepest* ocean in the world is the Pacific, at 10,994 metres below sea level." },
+        { ic: "🐧", q: "The most southern town in the world is in …", o: ["Argentina", "New Zealand", "Chile"], a: 2, f: "The *most southern* town in the world is Puerto Williams in Chile." },
+        { ic: "🏛️", q: "The smallest country in the world is in …", o: ["Africa", "Europe", "Asia"], a: 1, f: "The *smallest* country in the world is the Vatican City, in Rome, Italy." },
+        { ic: "🔥", q: "The hottest place in the world is in …", o: ["India", "Algeria", "the USA"], a: 2, f: "The *hottest* place in the world is Death Valley, California, USA." },
+        { ic: "🏞️", q: "The longest river in Europe is …", o: ["the Volga", "the Danube", "the Rhine"], a: 0, f: "The *longest* river in Europe is the Volga, at 3,530 km." },
+        { ic: "🌧️", q: "The wettest place in the world is in …", o: ["the UK", "India", "China"], a: 1, f: "The *wettest* place in the world is in India, with 11,800 mm of rain a year." }
+      ]
+    },
+    {
+      id: "fake", title: "Fact or Fake?", src: "Worksheet · Part 2",
+      desc: "True or false? Tap 'Need a hint?' if you're not sure. If it's false, fix it for a bonus point. Tip: play the World Record Quiz first!",
+      chips: ["12 statements", "Hints"], type: "fake",
+      items: [
+        { ic: "⛰️", s: "Mount Elbrus is the highest mountain in Africa.", t: false, hn: "Mount Elbrus is in Russia.", fq: "Fix it: Mount Elbrus is the highest mountain in …", fo: ["Europe", "South America"], fa: 0, f: "Mount Elbrus is the *highest* mountain in *Europe*." },
+        { ic: "🏙️", s: "La Paz in Bolivia is the highest capital city in the world.", t: true, hn: "La Paz is 3,640 metres high. That's very, very high!", f: "Yes! La Paz is 3,640 metres high." },
+        { ic: "🏞️", s: "The longest river in Europe is the Danube.", t: false, hn: "The longest river is in Russia. It's 3,530 km long.", fq: "Fix it: The longest river in Europe is …", fo: ["the Thames", "the Volga"], fa: 1, f: "The *longest* river in Europe is the *Volga* (3,530 km)." },
+        { ic: "🥶", s: "The coldest place in the world is in Antarctica.", t: true, hn: "Think of penguins, snow and ice!", f: "Brrr! It was minus 89 °C there in 1983." },
+        { ic: "🏛️", s: "The Vatican City is the biggest country in the world.", t: false, hn: "The Vatican City is inside the city of Rome. Is it big or small?", fq: "Fix it: The Vatican City is the … country in the world.", fo: ["smallest", "coldest"], fa: 0, f: "The Vatican City is the *smallest* country in the world." },
+        { ic: "🌧️", s: "The wettest place in the world is in India.", t: true, hn: "This place has 11,800 mm of rain a year!", f: "Right: 11,800 mm of rain a year!" },
+        { ic: "🔥", s: "The hottest place in the world is in Canada.", t: false, hn: "Canada has very cold winters with lots of snow.", fq: "Fix it: The hottest place in the world is in …", fo: ["Russia", "the USA"], fa: 1, f: "The *hottest* place is *Death Valley* in the USA." },
+        { ic: "💧", s: "Lake Ladoga in Russia is the largest lake in Europe.", t: true, hn: "Lake Ladoga is 17,700 square kilometres. That's huge!", f: "Correct: 17,700 square kilometres." },
+        { ic: "🏜️", s: "Antarctica is the wettest continent in the world.", t: false, hn: "Antarctica has only 200 mm of rain or snow a year.", fq: "Fix it: Antarctica is the … continent in the world.", fo: ["driest", "hottest"], fa: 0, f: "Antarctica is the *driest* continent: only 200 mm a year." },
+        { ic: "🐧", s: "The most southern town in the world is Puerto Williams in Chile.", t: true, hn: "Chile is in the far south of South America.", f: "That's right!" },
+        { ic: "🌊", s: "The deepest ocean in the world is the Atlantic.", t: false, hn: "The deepest ocean is also the biggest ocean.", fq: "Fix it: The deepest ocean in the world is …", fo: ["the Pacific", "the Arctic"], fa: 0, f: "The *deepest* ocean is the *Pacific*: 10,994 metres." },
+        { ic: "🧭", s: "The most northern town in the world is in Norway.", t: true, hn: "The town is on Svalbard, an island near the North Pole. Svalbard is part of Norway.", f: "Yes: Ny Ålesund, on Svalbard." }
+      ]
+    },
+    {
+      id: "grammar", title: "Bigger, Better, Best", src: "Grammar · Comparatives & superlatives",
+      desc: "Choose the right form of the adjective: -er, -est, more, most, or an irregular one.",
+      chips: ["14 sentences", "Grammar"], type: "mc",
+      items: [
+        { ic: "⛰️", q: "Mount Elbrus is the ___ mountain in Europe.", h: "high", o: ["highest", "most high", "higher"], a: 0, r: "Short adjective → the + -est" },
+        { ic: "🏞️", q: "The Volga is the ___ river in Europe.", h: "long", o: ["longer", "longest", "most long"], a: 1, r: "Short adjective → the + -est" },
+        { ic: "🏜️", q: "Antarctica is the ___ continent in the world.", h: "dry", o: ["dryest", "most dry", "driest"], a: 2, r: "Ends in consonant + y → y becomes i: dry → driest" },
+        { ic: "🔥", q: "Death Valley is the ___ place in the world.", h: "hot", o: ["hottest", "hotest", "most hot"], a: 0, r: "One vowel + one consonant → double it: hot → hottest" },
+        { ic: "🌵", q: "The south of the Kalahari is ___ than the north.", h: "dry", o: ["more dry", "drier", "driest"], a: 1, r: "Comparing two things → -er + than. dry → drier" },
+        { ic: "🏕️", q: "Life in the south is ___ than in the north.", h: "difficult", o: ["difficulter", "most difficult", "more difficult"], a: 2, r: "Long adjective → more + adjective + than" },
+        { ic: "🌱", q: "After the rain, the land is ___ and more beautiful.", h: "green", o: ["greener", "more green", "greenest"], a: 0, r: "Short adjective → -er" },
+        { ic: "🏛️", q: "The Vatican City is ___ than Rome.", h: "small", o: ["smallest", "smaller", "more small"], a: 1, r: "Comparing two things → -er + than" },
+        { ic: "🌊", q: "The Pacific is the ___ ocean in the world.", h: "deep", o: ["deeper", "most deep", "deepest"], a: 2, r: "Short adjective → the + -est" },
+        { ic: "🌧️", q: "India is ___ than the UK.", h: "wet", o: ["wetter", "weter", "more wet"], a: 0, r: "One vowel + one consonant → double it: wet → wetter" },
+        { ic: "🐆", q: "A cheetah is ___ than a lion.", h: "fast", o: ["more fast", "faster", "fastest"], a: 1, r: "Short adjective → -er + than" },
+        { ic: "🦂", q: "Scorpions are ___ than butterflies!", h: "dangerous", o: ["dangerouser", "most dangerous", "more dangerous"], a: 2, r: "Long adjective → more + adjective + than" },
+        { ic: "☀️", q: "The weather today is ___ than yesterday.", h: "good", o: ["better", "gooder", "best"], a: 0, r: "Irregular: good → better → the best" },
+        { ic: "⛈️", q: "This is the ___ storm of the year!", h: "bad", o: ["baddest", "worst", "worse"], a: 1, r: "Irregular: bad → worse → the worst" }
+      ]
+    },
+    {
+      id: "kalahari", title: "Kalahari Detective", src: "Student's Book p. 84–85",
+      desc: "Read 'An amazing place' again. True or false? Then say the false ones correctly, out loud.",
+      chips: ["10 statements", "Reading"], type: "tf",
+      items: [
+        { ic: "💧", s: "The bush people get their water from the river.", t: false, fix: "They get their water from plants, for example desert melons." },
+        { ic: "🏥", s: "When the San people are ill, they get medicine from a hospital.", t: false, fix: "There are no hospitals. They get their medicine from plants." },
+        { ic: "👵", s: "The bush people teach children important things about living in the Kalahari.", t: true, fix: "Children learn from the older people in the group." },
+        { ic: "🌦️", s: "The north of the Kalahari is wetter than the south.", t: true, fix: "There is less rain in the southern part, so the south is drier." },
+        { ic: "🌿", s: "There are more animals and plants in the northern Kalahari.", t: true, fix: "There are fewer plants and animals in the south." },
+        { ic: "🦁", s: "A holiday in the Kalahari is never dangerous.", t: false, fix: "Tourists have to be very careful. Sometimes there are lions or leopards around!" },
+        { ic: "👨‍👩‍👧", s: "The San people live in big groups of 500 people.", t: false, fix: "They live in small groups of 25 to 50 people." },
+        { ic: "🏫", s: "San children go to school every day.", t: false, fix: "There are no schools. Children learn from the older people." },
+        { ic: "🛖", s: "Tourists stay in small huts called 'lodges'.", t: true, fix: "The lodges have comfortable beds and showers, but no electricity." },
+        { ic: "🦋", s: "After the rain, there are millions of little flowers and butterflies.", t: true, fix: "But soon the grass and bushes get dry and turn brown again." }
+      ]
+    },
+    {
+      id: "animals", title: "Animal Scramble", src: "Vocabulary · Kalahari animals & places",
+      desc: "Read the clue, then tap the letters in the right order to spell the word.",
+      chips: ["10 words", "Spelling"], type: "scramble",
+      items: [
+        { w: "LION", ic: "🦁", c: "A big cat. People call it the king of the animals." },
+        { w: "SNAKE", ic: "🐍", c: "It has no legs. Some are very dangerous." },
+        { w: "CHEETAH", ic: "?", c: "The fastest animal on land. It has black spots." },
+        { w: "HYENA", ic: "?", c: "It looks a bit like a dog, and it 'laughs'." },
+        { w: "SCORPION", ic: "🦂", c: "It has eight legs and a dangerous tail." },
+        { w: "SPIDER", ic: "🕷️", c: "It has eight legs and it makes webs." },
+        { w: "LEOPARD", ic: "🐆", c: "A big cat with spots. It can climb trees." },
+        { w: "BUTTERFLY", ic: "🦋", c: "After the rain in the Kalahari, there are millions of these!" },
+        { w: "MELON", ic: "🍈", c: "The San people get water from this desert fruit." },
+        { w: "DESERT", ic: "🏜️", c: "A very dry place, like the Kalahari." }
+      ]
+    },
+    {
+      id: "speak", title: "Spin & Speak", src: "Speaking · Unit 9 objectives",
+      desc: "Spin the wheel and talk! Compliments, weather, comparing, can / can't, places and phrases with 'with'. The class gives the points.",
+      chips: ["12 turns", "Speaking"], type: "speak", rounds: 12,
+      cats: [
+        {
+          name: "Compliments", ic: "💬", color: "var(--sun)", dark: true, time: 30,
+          task: "Pay a compliment. Your partner says thank you. Then swap!",
+          help: ["What a great …!", "I really like your …", "You're really good at …", "That's amazing / beautiful!", "Thanks! That's really kind of you."],
+          cards: [
+            { ic: "📸", p: "Your friend shows you photos from a safari in the Kalahari.", ex: "Wow, what great photos! I really like the one of the cheetah." },
+            { ic: "🧥", p: "Your classmate has a new jacket.", ex: "I really like your jacket. The colour is great!" },
+            { ic: "🎂", p: "Your friend made a cake for your birthday.", ex: "What a beautiful cake! You're really good at baking." },
+            { ic: "🗣️", p: "Your partner speaks English really well.", ex: "Your English is fantastic! You're really good at speaking." },
+            { ic: "🎨", p: "Your friend painted a picture of a leopard.", ex: "That's amazing! The leopard looks so real." },
+            { ic: "🔥", p: "A San guide tells you a great story by the fire.", ex: "What a wonderful story! You're a really good storyteller." },
+            { ic: "⚽", p: "Your friend scored a goal in a football match.", ex: "What a goal! You're really good at football." },
+            { ic: "🌸", p: "Your grandmother's garden is full of flowers.", ex: "Your garden is so beautiful! I love all the flowers." }
+          ]
+        },
+        {
+          name: "Weather", ic: "☀️", color: "var(--teal)", time: 30,
+          task: "You are on holiday here. Tell your partner about the weather. Say 3 sentences, then ask: 'What's the weather like where you are?'",
+          help: ["It's sunny / cloudy / windy / foggy.", "It's raining / snowing.", "It's hot / warm / cool / cold / freezing.", "There's a storm.", "What's the weather like?"],
+          cards: [
+            { ic: "🔥☀️", p: "Death Valley, USA, in summer", ex: "It's really hot and sunny. There are no clouds. It's 50 degrees!" },
+            { ic: "🌧️", p: "India in the rainy season", ex: "It's raining all day. It's warm and wet. I need an umbrella!" },
+            { ic: "❄️🥶", p: "Antarctica in winter", ex: "It's freezing! It's snowing and it's very windy." },
+            { ic: "🌫️", p: "London on an autumn morning", ex: "It's foggy and cool. I can't see the river!" },
+            { ic: "🌬️⛰️", p: "The top of Mount Elbrus", ex: "It's very windy and cold. It's snowy and cloudy too." },
+            { ic: "⛈️", p: "A storm in the Kalahari", ex: "There's a big storm. It's raining and there's thunder and lightning." },
+            { ic: "☁️", p: "A town in Norway", ex: "It's cloudy and cool. It isn't raining, but it's grey." },
+            { ic: "🌈", p: "The Kalahari after the rain", ex: "It's warm and sunny now. The land is green and there are lots of flowers." }
+          ]
+        },
+        {
+          name: "Compare", ic: "⚖️", color: "var(--bad)", time: 40,
+          task: "Compare them. Use 2 comparatives (-er / more) and 1 superlative (-est / the most).",
+          help: ["… is bigger / hotter / drier than …", "… is more dangerous / more beautiful than …", "… is the biggest / the most interesting.", "good → better → the best", "bad → worse → the worst"],
+          cards: [
+            { ic: "🐆 🦁", p: "a cheetah and a lion", ex: "A cheetah is faster than a lion. A lion is bigger and stronger. The cheetah is the fastest animal on land." },
+            { ic: "🥶 🏜️", p: "Antarctica and the Kalahari", ex: "Antarctica is colder than the Kalahari. The Kalahari is hotter. Antarctica is the driest continent." },
+            { ic: "🐍 🕷️ 🦂", p: "a snake, a spider and a scorpion", ex: "A snake is longer than a spider. A scorpion is more dangerous than a spider. The snake is the biggest." },
+            { ic: "🏙️ 🛖", p: "your town and a San village", ex: "My town is bigger than a San village. Life in the Kalahari is more difficult. My town is the noisiest!" },
+            { ic: "☀️ ❄️", p: "summer and winter", ex: "Summer is hotter than winter. Winter is colder and wetter. Summer is the best season." },
+            { ic: "⛰️", p: "Mount Elbrus (5,642 m), Mount Everest (8,849 m) and Mont Blanc (4,806 m)", ex: "Everest is higher than Elbrus. Mont Blanc is lower than Elbrus. Everest is the highest mountain in the world." },
+            { ic: "🌊", p: "the Pacific and the Atlantic", ex: "The Pacific is bigger than the Atlantic. It's deeper too. The Pacific is the deepest ocean." },
+            { ic: "🏫 🏖️", p: "a school day and a holiday", ex: "A holiday is more relaxing than a school day. A school day is busier. Holidays are the best!" }
+          ]
+        },
+        {
+          name: "Can / can't", ic: "💪", color: "var(--good)", time: 30,
+          task: "Say 2 things it can do and 1 thing it can't do. Then ask your partner a 'Can you …?' question.",
+          help: ["It can run / swim / fly / climb …", "It can … very fast / very well.", "It can't …", "Can you …? Yes, I can. / No, I can't."],
+          cards: [
+            { ic: "🐆", p: "a cheetah", ex: "A cheetah can run very fast. It can hunt. It can't swim very well." },
+            { ic: "🏹", p: "a San hunter", ex: "He can hunt with a bow and arrow. He can find water in plants. He can't buy food in a shop." },
+            { ic: "🐟", p: "a fish", ex: "A fish can swim. It can live in the ocean. It can't walk." },
+            { ic: "🐍", p: "a snake", ex: "A snake can move very fast. It can climb trees. It can't run because it has no legs." },
+            { ic: "🐧", p: "a penguin", ex: "A penguin can swim very well. It can live in cold places. It can't fly." },
+            { ic: "🦋", p: "a butterfly", ex: "A butterfly can fly. It can drink from flowers. It can't swim." },
+            { ic: "👶", p: "a baby", ex: "A baby can cry very loudly. It can sleep a lot. It can't talk." },
+            { ic: "🙋", p: "YOU! Say 3 things you can do and 2 you can't.", ex: "I can swim. I can play the guitar. I can speak English. I can't ski and I can't cook." }
+          ]
+        },
+        {
+          name: "Hot seat", ic: "🗺️", color: "#7E5BB5", time: 60,
+          task: "One player sits with their back to the board. The team describes the place word. Don't say the red words!",
+          judge: ["Guessed! +2", "Guessed with help +1", "Not guessed 0"],
+          help: ["It's a very … place.", "You can find it in …", "It's bigger / smaller than …", "The … in the world is …", "There's / There isn't much water there."],
+          cards: [
+            { ic: "🏜️", p: "desert", no: ["sand", "dry", "Kalahari"], ex: "It's a very hot place with not much rain. The Sahara is the biggest one in Africa." },
+            { ic: "⛰️", p: "mountain", no: ["high", "climb", "Everest"], ex: "It's very big and tall. Elbrus is the highest one in Europe." },
+            { ic: "🏞️", p: "river", no: ["water", "Volga", "swim"], ex: "It's long and it goes to the sea. The Nile is the longest one in Africa." },
+            { ic: "🌊", p: "ocean", no: ["sea", "water", "Pacific"], ex: "It's the biggest and deepest place with fish. Ships go across it." },
+            { ic: "🏝️", p: "island", no: ["sea", "water", "beach"], ex: "It's land, but the ocean is all around it. Svalbard is one." },
+            { ic: "💧", p: "lake", no: ["water", "Ladoga", "swim"], ex: "It's smaller than a sea. There's land all around it." },
+            { ic: "🌳", p: "forest", no: ["trees", "green", "wood"], ex: "It's a place with lots of plants and animals, like bears and birds." },
+            { ic: "🌋", p: "volcano", no: ["fire", "mountain", "hot"], ex: "It's very dangerous. Red rock comes out of the top." },
+            { ic: "🏖️", p: "beach", no: ["sand", "sea", "swim"], ex: "You go there in summer. You can lie in the sun and play volleyball." },
+            { ic: "💦", p: "waterfall", no: ["water", "fall", "river"], ex: "It's very noisy and beautiful. Niagara is a famous one." }
+          ]
+        },
+        {
+          name: "With …", ic: "🤝", color: "var(--navy)", time: 30,
+          task: "Make a sentence with this phrase. Then ask your partner a question with it.",
+          help: ["Can you … with …?", "I usually … with …", "What's wrong with …?", "Do you … with …?"],
+          cards: [
+            { ic: "📚", p: "help (someone) with", ex: "Can you help me with my homework? My mum helps me with maths." },
+            { ic: "🤒", p: "What's wrong with …?", ex: "What's wrong with you? You look tired. — I've got a cold." },
+            { ic: "🍫", p: "share (something) with", ex: "I share my snacks with my best friend. Do you share your room with someone?" },
+            { ic: "👍", p: "agree with", ex: "I agree with you — the cheetah is the coolest animal! Do you agree with me?" },
+            { ic: "❄️", p: "covered with", ex: "In winter, the mountain is covered with snow." },
+            { ic: "🏡", p: "stay with", ex: "In the summer I stay with my grandparents. Who do you stay with on holiday?" },
+            { ic: "🐶", p: "play with", ex: "I play with my dog in the park. What do you play with at home?" },
+            { ic: "🎒", p: "come with (me)", ex: "Do you want to come with me to the Kalahari? — Yes, please!" }
+          ]
+        }
+      ]
+    }
+  ];
+
+  /* ---------------- state ---------------- */
+  var TEAM_COLORS = ["var(--sun)", "var(--teal)", "#B58CE0"];
+  var DEFAULT_NAMES = ["Team A", "Team B", "Team C"];
+  var S = { teams: [], turn: 0, stamps: {}, sound: true, g: null };
+  function setTeams(n) {
+    var old = S.teams;
+    S.teams = [];
+    for (var i = 0; i < n; i++) S.teams.push({ name: (old[i] && old[i].name) || (n === 1 ? "Explorer" : DEFAULT_NAMES[i]), score: (old[i] && old[i].score) || 0 });
+    if (n === 1 && S.teams[0].name === "Team A") S.teams[0].name = "Explorer";
+    if (S.turn >= n) S.turn = 0;
+  }
+  setTeams(2);
+  try { var saved = JSON.parse(localStorage.getItem("wonders-stamps") || "{}"); if (saved && typeof saved === "object") S.stamps = saved; } catch (e) {}
+  function saveStamps() { try { localStorage.setItem("wonders-stamps", JSON.stringify(S.stamps)); } catch (e) {} }
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function shuffle(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+
+  /* ---------------- sound ---------------- */
+  var ctx = null;
+  function tone(freqs, dur, type) {
+    if (!S.sound) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      var t0 = ctx.currentTime;
+      freqs.forEach(function (f, i) {
+        var o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type || "triangle"; o.frequency.value = f;
+        var s = t0 + i * dur * 0.8;
+        g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(0.18, s + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, s + dur);
+        o.connect(g).connect(ctx.destination); o.start(s); o.stop(s + dur + 0.05);
+      });
+    } catch (e) {}
+  }
+  var sfx = {
+    ok: function () { tone([523, 659, 784], 0.16); },
+    no: function () { tone([220, 175], 0.22, "sawtooth"); },
+    stamp: function () { tone([392, 523, 659, 1046], 0.18); }
+  };
+
+  /* ---------------- scoreboard ---------------- */
+  function renderTeams() {
+    var inGame = !!S.g;
+    $("teams").innerHTML = S.teams.map(function (t, i) {
+      var on = inGame && S.teams.length > 1 && i === S.turn;
+      return '<label class="team' + (on ? " on" : "") + '" style="--tc:' + TEAM_COLORS[i] + '">' +
+        '<span class="dot"></span><input id="team-name-' + i + '" data-i="' + i + '" value="' + esc(t.name) + '" aria-label="Team ' + (i + 1) + ' name" maxlength="14">' +
+        (on ? '<span class="turn">Turn</span>' : "") + '<span class="pts">' + t.score + "</span></label>";
+    }).join("");
+  }
+  $("teams").addEventListener("input", function (e) {
+    var i = +e.target.dataset.i; if (!isNaN(i) && S.teams[i]) { S.teams[i].name = e.target.value || DEFAULT_NAMES[i]; var w = document.querySelector(".who .badge"); if (w && i === S.turn) w.textContent = S.teams[i].name; }
+  });
+  function award(p) { S.teams[S.turn].score += p; S.g.gained += p; renderTeams(); }
+
+  /* ---------------- hub ---------------- */
+  function renderHub() {
+    stopTimer();
+    S.g = null;
+    $("game").hidden = true; $("hub").hidden = false;
+    $("pages").innerHTML = GAMES.map(function (g, i) {
+      var st = S.stamps[g.id];
+      return '<button class="page" type="button" data-g="' + i + '">' +
+        '<span class="stampmark' + (st ? " got" : "") + '">' + (st ? "Visited<b>" + st.score + "/" + st.max + "</b>" + g.title.split(" ")[0].replace(",", "") : "Stamp<br>here") + "</span>" +
+        '<span class="art">' + ART[g.id] + '</span><span class="body"><span class="tagrow">' + tag(g.id) + '<span class="src">' + esc(g.src) + "</span></span><h2>" + esc(g.title) + "</h2><p>" + esc(g.desc) + "</p>" +
+        '<span class="meta">' + g.chips.map(function (c, k) { return '<span class="chip' + (k ? " t" : "") + '">' + esc(c) + "</span>"; }).join("") + "</span>" +
+        '<span class="go">' + (st ? "Play again →" : "Start →") + "</span></span></button>";
+    }).join("");
+    document.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(+b.dataset.teams === S.teams.length)); });
+    renderTeams();
+  }
+  $("pages").addEventListener("click", function (e) { var b = e.target.closest(".page"); if (b) startGame(+b.dataset.g); });
+  document.querySelector(".seg").addEventListener("click", function (e) { var b = e.target.closest("button"); if (!b) return; setTeams(+b.dataset.teams); renderHub(); });
+  $("reset").addEventListener("click", function () { S.teams.forEach(function (t) { t.score = 0; }); S.turn = 0; S.stamps = {}; saveStamps(); renderHub(); });
+  $("home").addEventListener("click", renderHub);
+  $("sound").addEventListener("click", function () { S.sound = !S.sound; this.textContent = S.sound ? "Sound on" : "Sound off"; this.setAttribute("aria-pressed", String(S.sound)); });
+
+  /* ---------------- game engine ---------------- */
+  function stopTimer() { if (S.g && S.g.timer) { clearInterval(S.g.timer); S.g.timer = null; } }
+  function startGame(i) {
+    stopTimer();
+    var def = GAMES[i];
+    if (def.type === "speak") {
+      S.g = { def: def, items: new Array(def.rounds).fill(null), idx: 0, results: [], gained: 0, rot: 0, used: {} };
+      $("hub").hidden = true; $("game").hidden = false;
+      renderItem(); window.scrollTo(0, 0);
+      return;
+    }
+    var items = def.items.map(function (it) {
+      var c = Object.assign({}, it);
+      if (def.type === "mc" && !def.keepOrder) {
+        var order = shuffle(it.o.map(function (_, k) { return k; }));
+        c.o = order.map(function (k) { return it.o[k]; }); c.a = order.indexOf(it.a);
+      }
+      if (def.type === "scramble") { var L = c.w.split(""); var sh; do { sh = shuffle(L); } while (sh.join("") === c.w && c.w.length > 1); c.tiles = sh; }
+      return c;
+    });
+    if (def.type !== "mc" || !def.keepOrder) items = shuffle(items);
+    S.g = { def: def, items: items, idx: 0, results: [], gained: 0, max: def.type === "fake" ? items.length + items.filter(function (x) { return !x.t; }).length : (def.type === "tf" ? items.length + items.filter(function (x) { return !x.t; }).length : items.length) };
+    $("hub").hidden = true; $("game").hidden = false;
+    renderItem();
+    window.scrollTo(0, 0);
+  }
+
+  function head() {
+    var g = S.g;
+    var dots = g.items.map(function (_, k) { var r = g.results[k]; return "<i class=\"" + (r === true ? "ok" : r === false ? "no" : k === g.idx ? "now" : "") + "\"></i>"; }).join("");
+    return '<div class="gbanner">' + ART[g.def.id] + '<div class="gtitle">' + tag(g.def.id) + "<h2>" + esc(g.def.title) + '</h2></div></div><div class="ghead"><button class="back" type="button" data-act="hub">← Passport</button><div class="progress" aria-label="Progress">' + dots + "</div></div>";
+  }
+  function whoLine() {
+    var g = S.g, t = S.teams[S.turn];
+    return '<div class="who" style="--tc:' + TEAM_COLORS[S.turn] + '">' + (S.teams.length > 1 ? "Your turn:" : "Player:") + ' <span class="badge">' + esc(t.name) + '</span><span class="qnum">' + (g.idx + 1) + " / " + g.items.length + "</span></div>";
+  }
+  function letter(k) { return "abc"[k] || String(k + 1); }
+
+  /* ---------- Spin & Speak ---------- */
+  function renderSpin() {
+    var g = S.g, cats = g.def.cats;
+    var labels = cats.map(function (c, i) {
+      var a = i * 60 + 30;
+      return '<div class="wlabel' + (c.dark ? " dark" : "") + '" style="transform:rotate(' + a + 'deg) translateY(calc(min(340px, 80vw) * -0.33)) rotate(' + (-a) + 'deg)"><span><i>' + c.ic + "</i>" + esc(c.name) + "</span></div>";
+    }).join("");
+    var html = head() + '<div class="card" id="card">' + whoLine() +
+      '<div class="spin-area"><div class="wheel-wrap"><div class="pointer"></div><div class="wheel" id="wheel" style="transform:rotate(' + g.rot + 'deg)">' + labels + "</div></div>" +
+      '<div class="spin-side"><div class="big">Spin the wheel!</div><p>The wheel chooses what you talk about. Speak in full sentences. The class decides your points.</p>' +
+      '<button class="btn sun" type="button" data-act="spin" id="spinbtn">Spin</button></div></div></div>' +
+      '<p class="keys">Keyboard: <kbd>Space</kbd> to spin, then <kbd>2</kbd> <kbd>1</kbd> <kbd>0</kbd> to give points, <kbd>Enter</kbd> for next</p>';
+    $("game").innerHTML = html;
+    g.phase = "spin";
+    renderTeams();
+  }
+  function spin() {
+    var g = S.g; if (g.phase !== "spin") return;
+    g.phase = "spinning";
+    var ci = Math.floor(Math.random() * g.def.cats.length);
+    var target = 360 - (ci * 60 + 30) + (Math.random() * 30 - 15);
+    var cur = ((g.rot % 360) + 360) % 360;
+    g.rot += 360 * 5 + ((target - cur + 360) % 360);
+    $("wheel").style.transform = "rotate(" + g.rot + "deg)";
+    $("spinbtn").disabled = true;
+    tone([330, 392, 440, 494, 523], 0.1, "square");
+    var me = g, reduce = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    setTimeout(function () { if (S.g !== me) return; pickCard(ci); }, reduce ? 300 : 3300);
+  }
+  function pickCard(ci) {
+    var g = S.g, cat = g.def.cats[ci];
+    var used = g.used[ci] = g.used[ci] || [];
+    if (used.length >= cat.cards.length) used.length = 0;
+    var free = cat.cards.map(function (_, k) { return k; }).filter(function (k) { return used.indexOf(k) < 0; });
+    var k = free[Math.floor(Math.random() * free.length)]; used.push(k);
+    g.items[g.idx] = { cat: cat, card: cat.cards[k] };
+    sfx.ok();
+    renderSpeakCard();
+  }
+  function renderSpeakCard() {
+    var g = S.g, it = g.items[g.idx], c = it.cat, d = it.card;
+    var html = head() + '<div class="card" id="card">' + whoLine() +
+      '<span class="catline' + (c.dark ? " dark" : "") + '" style="--cc:' + c.color + '">' + c.ic + " " + esc(c.name) + "</span>" +
+      '<div class="task">' + esc(c.task) + "</div>" +
+      '<div class="prompt"><span class="ic" aria-hidden="true">' + d.ic + '</span><div class="txt">' + esc(d.p) + "</div></div>" +
+      (d.no ? '<div class="taboo">Don\'t say: ' + d.no.map(function (w) { return "<s>" + esc(w) + "</s>"; }).join("") + "</div>" : "") +
+      '<div class="helpers" id="helpers" hidden>' + c.help.map(function (h) { return "<span>" + esc(h) + "</span>"; }).join("") + "</div>" +
+      '<div class="timer-row"><div class="ring" id="ring" style="--p:100">' + c.time + '</div><div class="actions" id="talkbtns">' +
+      '<button class="btn ghost" type="button" data-act="help">Show helper phrases</button>' +
+      '<button class="btn sun" type="button" data-act="talk">Start talking · ' + c.time + "s</button></div></div>" +
+      '<div id="fb"></div><div class="actions" id="next"></div></div>' +
+      '<p class="keys">Keyboard: <kbd>Space</kbd> to start the timer, <kbd>2</kbd> <kbd>1</kbd> <kbd>0</kbd> to give points, <kbd>Enter</kbd> for next</p>';
+    $("game").innerHTML = html;
+    g.phase = "prep";
+    renderTeams();
+  }
+  function startTalk() {
+    var g = S.g; if (g.phase !== "prep") return;
+    var c = g.items[g.idx].cat, left = c.time;
+    g.phase = "talk";
+    $("talkbtns").innerHTML = '<button class="btn ghost" type="button" data-act="help">Show helper phrases</button><button class="btn" type="button" data-act="done">We\'re done</button>';
+    var ring = $("ring");
+    g.timer = setInterval(function () {
+      left--;
+      ring.textContent = Math.max(left, 0);
+      ring.style.setProperty("--p", Math.max(0, left / c.time * 100));
+      ring.classList.toggle("low", left <= 5);
+      if (left > 0 && left <= 3) tone([880], 0.08, "square");
+      if (left <= 0) { tone([440, 330], 0.3, "sawtooth"); stopTalk(); }
+    }, 1000);
+  }
+  function stopTalk() {
+    var g = S.g; if (g.phase !== "talk" && g.phase !== "prep") return;
+    stopTimer();
+    g.phase = "judge";
+    var c = g.items[g.idx].cat, L = c.judge || ["Great! +2", "Good try +1", "No points 0"];
+    $("talkbtns").innerHTML = "";
+    $("fb").innerHTML = '<div class="feedback info"><div class="h">Class, how did they do?</div><div class="judge">' +
+      [2, 1, 0].map(function (p, i) { return '<button class="opt" type="button" data-judge="' + p + '">' + esc(L[i]) + "</button>"; }).join("") + "</div></div>";
+  }
+  function judge(p) {
+    var g = S.g; if (g.phase !== "judge") return;
+    var d = g.items[g.idx].card;
+    g.results[g.idx] = p > 0;
+    if (p) { award(p); sfx.ok(); } else sfx.no();
+    $("fb").innerHTML = '<div class="feedback ' + (p ? "ok" : "no") + '"><div class="h">' + (p === 2 ? "Fantastic speaking! +2" : p === 1 ? "Good try! +1" : "No points this time.") + '</div><div class="fact"><b>Example:</b> ' + esc(d.ex) + "</div></div>";
+    showNext();
+  }
+
+  function renderItem() {
+    var g = S.g, it = g.items[g.idx], t = g.def.type, html = head() + '<div class="card" id="card">' + whoLine();
+    if (t === "speak") return renderSpin();
+    g.phase = "ask";
+    if (t === "mc") {
+      var txt = it.h ? esc(it.q).replace("___", '<span class="gap">?</span>') + ' <span class="hint">(' + esc(it.h) + ")</span>" : esc(it.q);
+      html += '<div class="prompt"><span class="ic" aria-hidden="true">' + it.ic + '</span><div class="txt">' + txt + "</div></div>";
+      html += '<div class="opts" id="opts">' + it.o.map(function (o, k) { return '<button class="opt" type="button" data-k="' + k + '"><span class="k">' + letter(k) + "</span>" + esc(o) + "</button>"; }).join("") + "</div>";
+    } else if (t === "fake" || t === "tf") {
+      html += '<div class="prompt"><span class="ic" aria-hidden="true">' + it.ic + '</span><div class="txt">' + esc(it.s) + "</div></div>";
+      html += '<div class="opts tf" id="opts"><button class="opt" type="button" data-k="1"><span class="k">T</span>True</button><button class="opt" type="button" data-k="0"><span class="k">F</span>False</button></div>';
+      if (it.hn) html += '<div class="actions" style="justify-content:flex-start"><button class="btn ghost" type="button" data-act="hint" id="hintbtn">💡 Need a hint?</button></div><div class="feedback info" id="hintbox" hidden><div class="fact"><b>Hint:</b> ' + esc(it.hn) + "</div></div>";
+    } else if (t === "scramble") {
+      g.typed = [];
+      html += '<div class="clue"><span class="ic' + (it.ic === "?" ? " q" : "") + '" aria-hidden="true">' + it.ic + "</span>" + esc(it.c) + "</div>";
+      html += '<div class="slots" id="slots">' + it.w.split("").map(function () { return '<span class="slot"></span>'; }).join("") + "</div>";
+      html += '<div class="tiles" id="tiles">' + it.tiles.map(function (l, k) { return '<button class="tile" type="button" data-k="' + k + '">' + l + "</button>"; }).join("") + "</div>";
+      html += '<div class="actions" id="sactions"><button class="btn ghost" type="button" data-act="undo">Undo</button><button class="btn ghost" type="button" data-act="clear">Clear</button><button class="btn ghost" type="button" data-act="reveal">Show answer</button></div>';
+    }
+    html += '<div id="fb"></div><div class="actions" id="next"></div></div>';
+    html += '<p class="keys">' + (t === "scramble" ? "Keyboard: type the letters, <kbd>Backspace</kbd> to undo" : t === "mc" ? "Keyboard: <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> to answer, <kbd>Enter</kbd> for next" : "Keyboard: <kbd>T</kbd> or <kbd>F</kbd> to answer, <kbd>Enter</kbd> for next") + "</p>";
+    $("game").innerHTML = html;
+    renderTeams();
+  }
+
+  function lockOpts(right, picked) {
+    document.querySelectorAll("#opts .opt").forEach(function (b) {
+      var k = +b.dataset.k; b.disabled = true;
+      if (k === right) b.classList.add("right"); else if (k === picked) b.classList.add("wrong"); else b.classList.add("fade");
+    });
+  }
+  function feedback(kind, title, body, rule) {
+    $("fb").innerHTML = '<div class="feedback ' + kind + '" role="status"><div class="h">' + title + "</div>" + (body ? '<div class="fact">' + body + "</div>" : "") + (rule ? '<div class="rule">' + esc(rule) + "</div>" : "") + "</div>";
+  }
+  function showNext(extraHtml) {
+    var last = S.g.idx === S.g.items.length - 1;
+    $("next").innerHTML = (extraHtml || "") + '<button class="btn" type="button" data-act="next" id="nextbtn">' + (last ? "Finish & get stamp" : "Next question →") + "</button>";
+    S.g.phase = "next";
+    var nb = $("nextbtn"); if (nb) nb.focus({ preventScroll: true });
+  }
+
+  function answerMC(k) {
+    var g = S.g, it = g.items[g.idx]; if (g.phase !== "ask") return;
+    var ok = k === it.a; lockOpts(it.a, k); g.results[g.idx] = ok;
+    if (ok) { award(1); sfx.ok(); } else sfx.no();
+    var full = it.f ? B(esc(it.f)) : esc(it.q.replace("___", it.o[it.a]));
+    if (it.h && it.f === undefined) full = esc(it.q).replace("___", "<b>" + esc(it.o[it.a]) + "</b>");
+    feedback(ok ? "ok" : "no", ok ? "Correct! +1" : "Not quite. The answer is " + esc(it.o[it.a]) + ".", full, it.r);
+    showNext();
+  }
+
+  function answerTF(v) {
+    var g = S.g, it = g.items[g.idx]; if (g.phase !== "ask") return;
+    var ok = (v === 1) === it.t;
+    lockOpts(it.t ? 1 : 0, v); g.results[g.idx] = ok;
+    if (ok) { award(1); sfx.ok(); } else sfx.no();
+    if (g.def.type === "fake") {
+      if (!it.t && ok) {
+        g.phase = "fix";
+        feedback("info", "Yes, it's false! +1. Now fix it for a bonus point.", "");
+        var fx = '<div class="prompt"><div class="txt" style="font-size:clamp(1.1rem,2.6vw,1.5rem)">' + esc(it.fq) + '</div></div><div class="opts" id="fixopts">' +
+          it.fo.map(function (o, k) { return '<button class="opt" type="button" data-fix="' + k + '"><span class="k">' + letter(k) + "</span>" + esc(o) + "</button>"; }).join("") + "</div>";
+        $("fb").insertAdjacentHTML("beforeend", fx);
+        return;
+      }
+      feedback(ok ? "ok" : "no", ok ? "Correct! It's true. +1" : (it.t ? "Oh no, it's true!" : "Careful, it's false!"), B(esc(it.f)));
+      showNext();
+    } else {
+      if (it.t) {
+        feedback(ok ? "ok" : "no", ok ? "Correct! It's true. +1" : "No, it's true!", esc(it.fix));
+        showNext();
+      } else {
+        feedback(ok ? "ok" : "no", ok ? "Correct! It's false. +1" : "No, it's false!", "Now say it correctly, out loud. Then check the answer.");
+        $("next").innerHTML = '<button class="btn sun" type="button" data-act="showfix">Check the correct sentence</button>';
+        g.phase = "say";
+      }
+    }
+  }
+  function answerFix(k) {
+    var g = S.g, it = g.items[g.idx]; if (g.phase !== "fix") return;
+    var ok = k === it.fa;
+    document.querySelectorAll("#fixopts .opt").forEach(function (b) { var kk = +b.dataset.fix; b.disabled = true; if (kk === it.fa) b.classList.add("right"); else if (kk === k) b.classList.add("wrong"); else b.classList.add("fade"); });
+    if (ok) { award(1); sfx.ok(); } else sfx.no();
+    $("fb").insertAdjacentHTML("beforeend", '<div class="feedback ' + (ok ? "ok" : "no") + '"><div class="h">' + (ok ? "Great fix! Bonus +1" : "Not that one.") + '</div><div class="fact">' + B(esc(it.f)) + "</div></div>");
+    showNext();
+  }
+  function showFix() {
+    var g = S.g, it = g.items[g.idx];
+    $("fb").insertAdjacentHTML("beforeend", '<div class="feedback info"><div class="h">The correct information</div><div class="fact">' + esc(it.fix) + "</div></div>");
+    showNext('<button class="btn ghost" type="button" data-act="bonus" id="bonusbtn">They said it right: +1</button>');
+  }
+
+  /* scramble */
+  function typeTile(k) {
+    var g = S.g, it = g.items[g.idx]; if (g.phase !== "ask") return;
+    if (g.typed.indexOf(k) > -1 || g.typed.length >= it.w.length) return;
+    g.typed.push(k); drawSlots();
+    if (g.typed.length === it.w.length) checkWord();
+  }
+  function drawSlots() {
+    var g = S.g, it = g.items[g.idx];
+    var slots = document.querySelectorAll("#slots .slot");
+    slots.forEach(function (s, i) { var k = g.typed[i]; s.textContent = k === undefined ? "" : it.tiles[k]; s.classList.toggle("f", k !== undefined); });
+    document.querySelectorAll("#tiles .tile").forEach(function (b) { b.disabled = g.typed.indexOf(+b.dataset.k) > -1; });
+  }
+  function checkWord() {
+    var g = S.g, it = g.items[g.idx];
+    var word = g.typed.map(function (k) { return it.tiles[k]; }).join("");
+    if (word === it.w) {
+      g.results[g.idx] = g.results[g.idx] === undefined ? true : g.results[g.idx];
+      $("slots").classList.add("ok"); award(1); sfx.ok(); finishWord("Well done! +1");
+    } else {
+      sfx.no(); var sl = $("slots"); sl.classList.remove("shake"); void sl.offsetWidth; sl.classList.add("shake");
+      g.phase = "wait";
+      setTimeout(function () { if (!S.g || S.g.items[S.g.idx] !== it) return; g.typed = []; g.phase = "ask"; sl.classList.remove("shake"); drawSlots(); }, 650);
+    }
+  }
+  function revealWord() {
+    var g = S.g, it = g.items[g.idx]; if (g.phase !== "ask") return;
+    g.results[g.idx] = false;
+    g.typed = []; var used = [];
+    it.w.split("").forEach(function (ch) { for (var k = 0; k < it.tiles.length; k++) if (it.tiles[k] === ch && used.indexOf(k) < 0) { used.push(k); break; } });
+    g.typed = used; drawSlots(); finishWord("The word is " + it.w + ".");
+  }
+  function finishWord(msg) {
+    var g = S.g; g.phase = "next";
+    document.querySelectorAll("#tiles .tile").forEach(function (b) { b.disabled = true; });
+    $("sactions").hidden = true;
+    feedback(g.results[g.idx] ? "ok" : "no", esc(msg), "Spell it together: " + esc(g.items[g.idx].w.split("").join(" – ")));
+    showNext();
+  }
+
+  function next() {
+    stopTimer();
+    var g = S.g;
+    if (g.results[g.idx] === undefined) g.results[g.idx] = false;
+    if (S.teams.length > 1) S.turn = (S.turn + 1) % S.teams.length;
+    if (g.idx < g.items.length - 1) { g.idx++; renderItem(); }
+    else renderEnd();
+  }
+
+  function renderEnd() {
+    var g = S.g, right = g.results.filter(Boolean).length;
+    S.stamps[g.def.id] = { score: right, max: g.items.length }; saveStamps();
+    sfx.stamp();
+    var allDone = GAMES.every(function (x) { return S.stamps[x.id]; });
+    var best = S.teams.slice().sort(function (a, b) { return b.score - a.score; });
+    var lead = S.teams.length > 1 ? (best[0].score === best[1].score ? "It's a tie!" : esc(best[0].name) + " is in the lead!") : "Great exploring!";
+    var html = head() + '<div class="card end"><div class="bigstamp">Visited<b>' + right + "/" + g.items.length + "</b>" + esc(g.def.title.split(" ")[0].replace(",", "")) + "</div>" +
+      '<div class="big">' + (allDone ? "Passport complete! " : "") + lead + "</div>" +
+      '<div class="scores">' + S.teams.map(function (t, i) { return '<div class="sc" style="--tc:' + TEAM_COLORS[i] + '">' + esc(t.name) + "<b>" + t.score + "</b></div>"; }).join("") + "</div>" +
+      '<div class="actions" style="justify-content:center"><button class="btn ghost" type="button" data-act="again">Play again</button><button class="btn" type="button" data-act="hub">Back to passport</button></div></div>';
+    $("game").innerHTML = html;
+    S.g.phase = "end";
+    renderTeams();
+  }
+
+  /* events */
+  $("game").addEventListener("click", function (e) {
+    var b = e.target.closest("button"); if (!b || !S.g) return;
+    var act = b.dataset.act;
+    if (act === "hub") { stopTimer(); return renderHub(); }
+    if (act === "next") return next();
+    if (act === "hint") { $("hintbox").hidden = false; b.hidden = true; return; }
+    if (act === "spin") return spin();
+    if (act === "talk") return startTalk();
+    if (act === "done") return stopTalk();
+    if (act === "help") { var h = $("helpers"); h.hidden = !h.hidden; b.textContent = h.hidden ? "Show helper phrases" : "Hide helper phrases"; return; }
+    if (b.dataset.judge !== undefined) return judge(+b.dataset.judge);
+    if (act === "again") return startGame(GAMES.indexOf(S.g.def));
+    if (act === "showfix") return showFix();
+    if (act === "bonus") { award(1); sfx.ok(); b.disabled = true; b.textContent = "+1 given"; return; }
+    if (act === "undo") { if (S.g.phase === "ask") { S.g.typed.pop(); drawSlots(); } return; }
+    if (act === "clear") { if (S.g.phase === "ask") { S.g.typed = []; drawSlots(); } return; }
+    if (act === "reveal") return revealWord();
+    if (b.dataset.fix !== undefined) return answerFix(+b.dataset.fix);
+    if (b.classList.contains("tile")) return typeTile(+b.dataset.k);
+    if (b.classList.contains("opt") && b.closest("#opts")) {
+      var t = S.g.def.type; if (t === "mc") answerMC(+b.dataset.k); else answerTF(+b.dataset.k);
+    }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (!S.g || e.target.tagName === "INPUT" || e.metaKey || e.ctrlKey || e.altKey) return;
+    var g = S.g, t = g.def.type, k = e.key.toLowerCase();
+    if (e.key === "Enter" && g.phase === "next" && e.target.id !== "nextbtn") { e.preventDefault(); return next(); }
+    if (t === "speak") {
+      if (e.key === " " && e.target.tagName !== "BUTTON") {
+        if (g.phase === "spin") { e.preventDefault(); return spin(); }
+        if (g.phase === "prep") { e.preventDefault(); return startTalk(); }
+      }
+      if (g.phase === "judge" && (k === "0" || k === "1" || k === "2")) return judge(+k);
+      return;
+    }
+    if (t === "mc" && g.phase === "ask" && "abc".indexOf(k) > -1 && k.length === 1) return answerMC("abc".indexOf(k));
+    if ((t === "fake" || t === "tf") && g.phase === "ask" && (k === "t" || k === "f")) return answerTF(k === "t" ? 1 : 0);
+    if (t === "fake" && g.phase === "fix" && "ab".indexOf(k) > -1 && k.length === 1) return answerFix("ab".indexOf(k));
+    if (t === "fake" && g.phase === "ask" && k === "h" && $("hintbtn")) { $("hintbox").hidden = false; $("hintbtn").hidden = true; return; }
+    if (t === "scramble" && g.phase === "ask") {
+      if (e.key === "Backspace") { e.preventDefault(); g.typed.pop(); drawSlots(); return; }
+      if (/^[a-z]$/.test(k)) {
+        var it = g.items[g.idx], up = k.toUpperCase();
+        for (var i = 0; i < it.tiles.length; i++) if (it.tiles[i] === up && g.typed.indexOf(i) < 0) return typeTile(i);
+      }
+    }
+  });
+
+  $("heroart").insertAdjacentHTML("afterbegin", ART.desert);
+  renderHub();
+})();
+</script>
+
+</body></html>

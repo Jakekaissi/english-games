@@ -1,0 +1,360 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Salary Showdown</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one-screen projector game. Status bar on top, two job panels split by a gold coin, feedback strip below. Single dark look on purpose. */
+:root{
+  --bg:#0d1420; --ink:#eef1f6; --muted:#9aa5b8; --line:#2a3447;
+  --left:#123c4a; --left-hi:#1b5568; --right:#3d1d3a; --right-hi:#552a51;
+  --gold:#e8b44c; --gold-ink:#2a1d05; --good:#4fd18b; --bad:#ff7a6b;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:Inter,system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px;box-sizing:border-box}
+*,*::before,*::after{box-sizing:border-box}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.app{height:100%;max-width:1200px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+
+/* Status bar */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-size:1.25rem;letter-spacing:-.01em}
+.brand span{color:var(--gold)}
+.stats{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.stat small{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.stat b{font-family:var(--mono);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.lives{display:flex;gap:4px}
+.coin{width:16px;height:16px;border-radius:50%;background:var(--gold);box-shadow:inset 0 0 0 3px #c99430}
+.coin.lost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+.level{display:flex;align-items:center;gap:10px}
+.lvl-name{font-family:var(--display);font-weight:800;font-size:1rem;padding:3px 10px;border-radius:99px;background:var(--gold);color:var(--gold-ink)}
+.pips{display:flex;gap:3px}
+.pip{width:18px;height:6px;border-radius:3px;background:var(--line)}
+.pip.on{background:var(--gold)}
+
+.prompt{text-align:center;font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,3vw,2rem);margin:0}
+.prompt em{font-style:normal;color:var(--gold)}
+
+/* Arena */
+.arena{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:14px;position:relative}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;
+  background:var(--gold);color:var(--gold-ink);display:grid;place-items:center;font-family:var(--display);font-weight:800;font-size:1.3rem;
+  box-shadow:0 0 0 6px var(--bg),inset 0 0 0 4px #c99430;z-index:2;pointer-events:none}
+.job{border:0;border-radius:14px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+  padding:20px 16px;min-width:0;min-height:0;text-align:center;position:relative;transition:transform .15s ease,background .2s,opacity .3s,box-shadow .3s}
+.job.l{background:var(--left)} .job.r{background:var(--right)}
+.job.l:hover:not(:disabled){background:var(--left-hi);transform:translateY(-3px)}
+.job.r:hover:not(:disabled){background:var(--right-hi);transform:translateY(-3px)}
+.job:disabled{cursor:default}
+.art{position:relative;width:clamp(120px,22vh,230px);aspect-ratio:1;max-width:100%;border-radius:22px;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,hsl(var(--h) 70% 72%),hsl(var(--h) 55% 42%) 75%);box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 3px rgba(255,255,255,.18)}
+.art .pic{font-size:calc(clamp(120px,22vh,230px) * .58);line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.3))}
+.art .prop{position:absolute;right:-10px;bottom:-10px;width:42%;aspect-ratio:1;border-radius:50%;background:#f4efe3;display:grid;place-items:center;
+  font-size:calc(clamp(120px,22vh,230px) * .24);box-shadow:0 4px 10px rgba(0,0,0,.35)}
+.area{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--muted);border:1px solid var(--line);padding:3px 10px;border-radius:99px}
+.name{font-family:var(--display);font-weight:800;font-size:clamp(1.3rem,3vw,2.2rem);line-height:1.05;text-wrap:balance;max-width:16ch}
+.pay{font-family:var(--mono);font-weight:600;font-size:clamp(1.2rem,3vw,2.1rem);font-variant-numeric:tabular-nums;
+  background:rgba(0,0,0,.25);border-radius:8px;padding:6px 14px;min-width:9ch}
+.pay small{display:block;font-family:var(--body);font-size:.65rem;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.key{position:absolute;bottom:10px;font-family:var(--mono);font-size:.75rem;color:var(--muted)}
+.badge{position:absolute;top:12px;font-family:var(--display);font-weight:800;font-size:.9rem;padding:4px 12px;border-radius:99px;background:var(--gold);color:var(--gold-ink)}
+.job.winner{box-shadow:0 0 0 4px var(--gold)}
+.job.loser{opacity:.55}
+
+/* Feedback */
+.feedback{min-height:84px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+  border-top:1px solid var(--line);padding-top:12px}
+.fb-text{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
+.verdict{font-family:var(--display);font-weight:800;font-size:1.4rem}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)}
+.sentence{font-size:1.05rem;color:var(--ink)}
+.sentence b{color:var(--gold)}
+.hint{color:var(--muted)}
+.btn{background:var(--gold);color:var(--gold-ink);border:0;border-radius:10px;padding:12px 22px;font-family:var(--display);font-weight:800;font-size:1.1rem;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+.foot{font-size:.72rem;color:var(--muted);text-align:center}
+
+/* Overlay screens */
+.overlay{position:fixed;inset:0;background:rgba(9,13,21,.92);display:grid;place-items:center;z-index:10;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.panel{max-width:560px;width:100%;background:#151e2d;border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.panel h1,.panel h2{font-family:var(--display);font-weight:800;margin:0;line-height:1.05;text-wrap:balance}
+.panel h1{font-size:2.6rem} .panel h1 span{color:var(--gold)}
+.panel h2{font-size:2rem}
+.panel p{margin:0;color:var(--muted);line-height:1.5}
+.levels{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.levels span{font-size:.75rem;border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.big{font-family:var(--mono);font-size:3.5rem;font-weight:600;color:var(--gold);line-height:1}
+.toast{position:fixed;left:50%;top:calc(70px + env(safe-area-inset-top,0px));transform:translateX(-50%);background:var(--gold);color:var(--gold-ink);
+  font-family:var(--display);font-weight:800;padding:10px 20px;border-radius:99px;z-index:5;text-align:center;max-width:calc(100% - 32px)}
+
+@media (max-width:640px){
+  .arena{grid-template-columns:1fr;grid-auto-rows:1fr}
+  .vs{width:48px;height:48px;font-size:1rem}
+  .key{display:none}
+  .art{width:96px} .art .pic{font-size:56px} .art .prop{font-size:24px}
+  .stats{gap:12px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <div class="bar">
+    <div class="brand">Salary <span>Showdown</span></div>
+    <div class="stats">
+      <div class="level"><span class="lvl-name" id="lvlName">Easy</span><div class="pips" id="pips"></div></div>
+      <div class="stat"><small>Lives</small><div class="lives" id="lives"></div></div>
+      <div class="stat"><small>Score</small><b id="score">0</b></div>
+      <div class="stat"><small>Best</small><b id="best">0</b></div>
+    </div>
+  </div>
+
+  <p class="prompt">Who earns <em>more</em>?</p>
+
+  <div class="arena">
+    <button class="job l" id="left" type="button"></button>
+    <div class="vs" aria-hidden="true">VS</div>
+    <button class="job r" id="right" type="button"></button>
+  </div>
+
+  <div class="feedback" aria-live="polite">
+    <div class="fb-text" id="fbText"><span class="hint">Click a job, or press ← or →.</span></div>
+    <button class="btn" id="next" type="button" hidden>Next →</button>
+  </div>
+  <div class="foot">Approximate yearly UK salaries before tax. Real pay varies a lot.</div>
+</div>
+
+<div class="overlay" id="startScreen">
+  <div class="panel">
+    <h1>Salary <span>Showdown</span></h1>
+    <p>Two jobs. One question: who earns more? Every correct answer scores a point. You have 3 lives. Every 4 points the salaries get closer and it gets harder.</p>
+    <div class="levels"><span>Easy</span><span>Medium</span><span>Hard</span><span>Expert</span><span>Impossible</span></div>
+    <p>Before you click, ask the class: <b style="color:var(--ink)">"Who earns more? Why?"</b></p>
+    <button class="btn" id="startBtn" type="button">Start game</button>
+  </div>
+</div>
+
+<div class="overlay" id="endScreen" hidden>
+  <div class="panel">
+    <h2>Game over</h2>
+    <div class="big" id="finalScore">0</div>
+    <p id="endMsg"></p>
+    <button class="btn" id="againBtn" type="button">Play again</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const JOBS = [
+  {n:"top Premier League star", p:"🤩", q:"🏆", a:"sport", s:15600000},
+  {n:"CEO of a big company", p:"🧑‍💼", q:"🏢", a:"management", s:4000000},
+  {n:"Premier League footballer", p:"⚽", q:"🏟️", a:"sport", s:3000000},
+  {n:"High Court judge", p:"🧑‍⚖️", q:"⚖️", a:"law", s:200000},
+  {n:"Prime Minister", p:"🏛️", q:"🎙️", a:"public service", s:172000, art:"the"},
+  {n:"surgeon", p:"😷", q:"🩺", a:"healthcare", s:120000},
+  {n:"airline pilot", p:"🧑‍✈️", q:"✈️", a:"transport", s:100000},
+  {n:"dentist", p:"🦷", q:"🪥", a:"healthcare", s:90000},
+  {n:"university professor", p:"🎓", q:"📚", a:"education", s:85000},
+  {n:"head teacher", p:"🏫", q:"🔔", a:"education", s:80000},
+  {n:"train driver", p:"🚆", q:"🛤️", a:"transport", s:65000},
+  {n:"software engineer", p:"🧑‍💻", q:"⌨️", a:"technology", s:62000},
+  {n:"lawyer", p:"💼", q:"📜", a:"law", s:60000},
+  {n:"bank manager", p:"🏦", q:"💷", a:"finance", s:55000},
+  {n:"pharmacist", p:"💊", q:"🧪", a:"healthcare", s:50000},
+  {n:"architect", p:"📐", q:"🏗️", a:"design", s:49000},
+  {n:"vet", p:"🐶", q:"🩹", a:"healthcare", s:47000},
+  {n:"accountant", p:"🧮", q:"📊", a:"finance", s:45000},
+  {n:"hotel manager", p:"🏨", q:"🛎️", a:"management", s:42000},
+  {n:"police officer", p:"👮", q:"🚓", a:"public service", s:40000},
+  {n:"electrician", p:"🔌", q:"💡", a:"trades", s:39000},
+  {n:"teacher", p:"🧑‍🏫", q:"✏️", a:"education", s:38000},
+  {n:"social worker", p:"🤝", q:"🏠", a:"public service", s:37000},
+  {n:"plumber", p:"🔧", q:"🚿", a:"trades", s:36000},
+  {n:"firefighter", p:"🧑‍🚒", q:"🚒", a:"public service", s:35000},
+  {n:"nurse", p:"🧑‍⚕️", q:"🏥", a:"healthcare", s:33000},
+  {n:"journalist", p:"📰", q:"🎤", a:"media", s:32000},
+  {n:"farmer", p:"🧑‍🌾", q:"🚜", a:"agriculture", s:31000},
+  {n:"bus driver", p:"🚌", q:"🚏", a:"transport", s:29000},
+  {n:"chef", p:"🧑‍🍳", q:"🍳", a:"hospitality", s:28000},
+  {n:"taxi driver", p:"🚕", q:"🚦", a:"transport", s:25000},
+  {n:"shop assistant", p:"🛒", q:"🛍️", a:"retail", s:22000},
+  {n:"waiter", p:"🍽️", q:"☕", a:"hospitality", s:21500},
+  {n:"hairdresser", p:"💇", q:"✂️", a:"beauty", s:21000},
+  {n:"cleaner", p:"🧹", q:"🧽", a:"services", s:20000}
+];
+const LEVELS = [
+  {name:"Easy", min:3, max:Infinity, msg:"Big differences. Warm up!"},
+  {name:"Medium", min:1.8, max:3, msg:"Medium: the gaps are getting smaller."},
+  {name:"Hard", min:1.35, max:1.8, msg:"Hard: these salaries are closer."},
+  {name:"Expert", min:1.15, max:1.35, msg:"Expert: think carefully!"},
+  {name:"Impossible", min:1, max:1.15, msg:"Impossible: almost the same salary!"}
+];
+const PER_LEVEL = 4;
+const HUE = {"sport":145,"management":220,"law":265,"public service":205,"healthcare":350,"transport":190,"education":35,
+  "technology":250,"finance":160,"design":20,"trades":45,"media":300,"agriculture":95,"hospitality":15,"retail":325,"beauty":330,"services":180};
+const $ = id => document.getElementById(id);
+let score=0, lives=3, best=0, pair=null, recent=[], locked=false;
+try{ best = +localStorage.getItem("salaryBest") || 0 }catch(e){}
+
+const levelIdx = () => Math.min(LEVELS.length-1, Math.floor(score/PER_LEVEL));
+const money = v => "£" + Math.round(v).toLocaleString("en-GB");
+const cap = s => s.charAt(0).toUpperCase()+s.slice(1);
+const art = j => j.art || (/^[aeiou]/i.test(j.n) ? "an" : "a");
+
+function pickPair(){
+  const L = LEVELS[levelIdx()];
+  const build = (avoid, lo, hi) => {
+    const out=[];
+    for(let i=0;i<JOBS.length;i++) for(let k=i+1;k<JOBS.length;k++){
+      const a=JOBS[i], b=JOBS[k];
+      if(avoid && (recent.includes(a.n)||recent.includes(b.n))) continue;
+      const r=Math.max(a.s,b.s)/Math.min(a.s,b.s);
+      if(r>=lo && r<hi) out.push([a,b]);
+    }
+    return out;
+  };
+  let pool = build(true, L.min, L.max);
+  if(!pool.length) pool = build(false, L.min, L.max);
+  if(!pool.length) pool = build(false, 1, Infinity);
+  const p = pool[Math.floor(Math.random()*pool.length)];
+  if(Math.random()<.5) p.reverse();
+  recent = [...recent, p[0].n, p[1].n].slice(-8);
+  return p;
+}
+
+function card(el, j, side){
+  el.className = "job " + side;
+  el.disabled = false;
+  el.setAttribute("aria-label", cap(j.n) + ", " + j.a);
+  el.innerHTML = `<span class="art" style="--h:${HUE[j.a]??40}" aria-hidden="true"><span class="pic">${j.p}</span><span class="prop">${j.q}</span></span>
+    <span class="area">${j.a}</span>
+    <span class="name">${cap(j.n)}</span>
+    <span class="pay"><small>Salary per year</small><span class="amt">£ ? ? ?</span></span>
+    <span class="key" aria-hidden="true">${side==="l"?"← key":"→ key"}</span>`;
+}
+
+function renderStats(){
+  $("score").textContent = score;
+  $("best").textContent = best;
+  $("lives").innerHTML = [0,1,2].map(i=>`<span class="coin${i<lives?"":" lost"}"></span>`).join("");
+  const li = levelIdx();
+  $("lvlName").textContent = LEVELS[li].name;
+  const into = li===LEVELS.length-1 ? PER_LEVEL : score % PER_LEVEL;
+  $("pips").innerHTML = Array.from({length:PER_LEVEL},(_,i)=>`<span class="pip${i<into?" on":""}"></span>`).join("");
+}
+
+function newRound(){
+  locked=false;
+  pair = pickPair();
+  card($("left"), pair[0], "l");
+  card($("right"), pair[1], "r");
+  $("fbText").innerHTML = `<span class="hint">Click a job, or press ← or →.</span>`;
+  $("next").hidden = true;
+  renderStats();
+}
+
+function countUp(el, target){
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reduce){ el.textContent = money(target); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = t => {
+    const k = Math.min(1,(t-t0)/dur), e = 1-Math.pow(1-k,3);
+    el.textContent = money(target*e);
+    if(k<1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+
+function sentence(hi, lo){
+  const r = hi.s/lo.s;
+  let how;
+  if(r>=1.95){
+    const t = r>=10 ? Math.round(r).toLocaleString("en-GB") : (Math.round(r*2)/2).toString();
+    how = `about <b>${t} times more</b> than`;
+  } else {
+    how = `about <b>${Math.round((r-1)*100)}% more</b> than`;
+  }
+  return `${cap(art(hi))} ${hi.n} earns ${how} ${art(lo)} ${lo.n}.`;
+}
+
+function choose(i){
+  if(locked || !pair) return;
+  locked = true;
+  const before = levelIdx();
+  const winIdx = pair[0].s > pair[1].s ? 0 : 1;
+  const right = i === winIdx;
+  const els = [$("left"), $("right")];
+  els.forEach((el,k)=>{
+    el.disabled = true;
+    countUp(el.querySelector(".amt"), pair[k].s);
+    el.classList.add(k===winIdx ? "winner" : "loser");
+    if(k===winIdx) el.insertAdjacentHTML("beforeend", `<span class="badge">Higher salary</span>`);
+  });
+  if(right){ score++; if(score>best){ best=score; try{localStorage.setItem("salaryBest", best)}catch(e){} } }
+  else lives--;
+  renderStats();
+  const hi = pair[winIdx], lo = pair[1-winIdx];
+  $("fbText").innerHTML = `<span class="verdict ${right?"good":"bad"}">${right?"Correct! +1":"Not quite. −1 life"}</span>
+    <span class="sentence">${sentence(hi,lo)}</span>`;
+  const nx = $("next");
+  nx.textContent = lives>0 ? "Next →" : "See final score";
+  nx.hidden = false;
+  nx.focus({preventScroll:true});
+  if(right && levelIdx()>before) toast("Level up! " + LEVELS[levelIdx()].msg);
+}
+
+let toastTimer;
+function toast(msg){
+  const t=$("toast"); t.textContent=msg; t.hidden=false;
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.hidden=true, 2600);
+}
+
+function next(){
+  if(lives<=0){ endGame(); return; }
+  newRound();
+}
+
+function endGame(){
+  $("finalScore").textContent = score;
+  const li = levelIdx();
+  $("endMsg").textContent = `You reached ${LEVELS[li].name} level. Best score on this device: ${best}.`;
+  $("endScreen").hidden = false;
+  $("againBtn").focus({preventScroll:true});
+}
+
+function start(){
+  score=0; lives=3; recent=[];
+  $("startScreen").hidden = true;
+  $("endScreen").hidden = true;
+  newRound();
+}
+
+$("left").addEventListener("click",()=>choose(0));
+$("right").addEventListener("click",()=>choose(1));
+$("next").addEventListener("click",next);
+$("startBtn").addEventListener("click",start);
+$("againBtn").addEventListener("click",start);
+document.addEventListener("keydown",e=>{
+  if(!$("startScreen").hidden || !$("endScreen").hidden) return;
+  if(e.key==="ArrowLeft"){ e.preventDefault(); choose(0); }
+  else if(e.key==="ArrowRight"){ e.preventDefault(); choose(1); }
+  else if((e.key==="Enter"||e.key===" ") && locked && document.activeElement!==$("next")){ e.preventDefault(); next(); }
+});
+
+// Show a sample round behind the start screen so the page is complete at rest.
+pair = pickPair();
+card($("left"), pair[0], "l");
+card($("right"), pair[1], "r");
+renderStats();
+</script>
+
+</body></html>

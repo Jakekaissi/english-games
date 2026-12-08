@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 5 Material Things</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright, friendly, simple English for young learners (Kid's Box level)
+   IDEA: a little gift shop; every material sits on a shelf, every game is a shop job
+   PICTURE: a shelf of drawn material samples you tap to learn, then the live game boards
+   COLOUR and TYPE: sky blue ground, navy ink, orange accent, each material has its own swatch colour; Fredoka + Nunito
+   LAYOUT: step tabs (Learn, Grammar, Song, Games, Interview), one big board per step, stacks on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#bfe6ff,#13233f);--card:light-dark(#ffffff,#1c3157);--ink:light-dark(#1b2a4a,#eef5ff);
+--soft:light-dark(#4a5d80,#b5c6e4);--or:#ff8a1f;--line:light-dark(#1b2a4a1f,#eef5ff24);--tile:light-dark(#f2f8ff,#24406e);
+--good:light-dark(#1f8a4c,#6ee7a0);--bad:light-dark(#c53b25,#ff9d8c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px)}h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}h3{font-size:21px}
+.wrap{max-width:1120px;margin:0 auto;padding:clamp(18px,4vw,40px) max(4vw,14px)}
+.sub{color:var(--soft);font-weight:700;margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);padding:10px 16px;border-radius:999px;font-weight:800;min-height:44px;display:flex;align-items:center;gap:8px;box-shadow:0 3px 0 var(--line)}
+nav a span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--or);color:#fff;font-size:13px}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.page{display:none;background:var(--card);border-radius:26px;padding:clamp(16px,3.5vw,34px);box-shadow:0 6px 0 var(--line)}
+.page.on{display:block}
+.lead{color:var(--soft);margin:0 0 16px;max-width:64ch}
+button{font:800 17px Nunito,sans-serif;border:0;border-radius:14px;min-height:44px;padding:10px 18px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:var(--tile);color:var(--ink);border:2px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.shelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.mat{background:var(--tile);border:2px solid var(--line);border-radius:18px;padding:12px;text-align:center;color:var(--ink);display:block;width:100%}
+.mat svg{width:84px;height:84px;display:block;margin:0 auto 4px}
+.mat b{font:700 22px Fredoka,sans-serif;display:block}
+.mat small{display:block;color:var(--soft);font-weight:700;font-size:14px;min-height:20px}
+.mat.sel{border-color:var(--or);box-shadow:0 0 0 3px var(--or) inset}
+.detail{margin-top:16px;background:var(--bg);border-radius:18px;padding:16px 18px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center}
+.detail svg{width:96px;height:96px}
+.detail p{margin:4px 0;font-size:19px}
+.hl{background:var(--or);color:#fff;border-radius:6px;padding:0 6px;font-weight:800}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.box{background:var(--tile);border-radius:18px;padding:16px 18px;border:2px solid var(--line)}
+.frame{font:700 clamp(20px,3vw,26px)/1.4 Nunito,sans-serif;margin:8px 0}
+.slot{display:inline-block;min-width:96px;padding:0 8px;border-bottom:3px solid var(--or);color:var(--or);text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.chips button{background:var(--card);color:var(--ink);border:2px solid var(--line);font-size:17px}
+.chips button.on{background:var(--or);color:#fff;border-color:transparent}
+.lyrics p{margin:6px 0;font-size:19px}
+.gap{display:inline-flex;gap:4px;flex-wrap:wrap;vertical-align:middle}
+.gap button{min-height:36px;padding:4px 10px;font-size:16px;background:var(--card);color:var(--ink);border:2px solid var(--line)}
+.gap button.ok{background:var(--good);color:#fff;border-color:transparent}
+.gap button.no{background:var(--bad);color:#fff;border-color:transparent;opacity:.6}
+.sing{font:700 clamp(24px,4.5vw,40px)/1.3 Fredoka,sans-serif;text-align:center;padding:26px 10px;background:var(--bg);border-radius:18px;min-height:150px;display:grid;place-items:center}
+.games{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.games button{background:var(--tile);color:var(--ink);border:2px solid var(--line)}
+.games button.on{background:var(--or);color:#fff;border-color:transparent}
+.g{display:none}.g.on{display:block}
+.q{font:700 clamp(21px,3vw,28px)/1.35 Nunito,sans-serif;margin:6px 0 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;max-width:680px}
+.opts button{background:var(--tile);color:var(--ink);border:2px solid var(--line);font-size:19px}
+.opts button.ok{background:var(--good);color:#fff;border-color:transparent}
+.opts button.no{background:var(--bad);color:#fff;border-color:transparent}
+.fb{min-height:28px;font-weight:800;margin:10px 0}.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.item{font:700 clamp(28px,5vw,44px)/1.1 Fredoka,sans-serif;color:var(--or);margin:6px 0 12px}
+.bins{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+.bins button{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--tile);color:var(--ink);border:2px solid var(--line);padding:10px;min-height:96px}
+.bins svg{width:44px;height:44px}
+.bins em{font-style:normal;font-size:13px;color:var(--soft);font-weight:700}
+.letters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.letters button{width:52px;height:52px;padding:0;font:700 24px Fredoka,sans-serif;background:var(--tile);color:var(--ink);border:2px solid var(--line)}
+.answer{font:700 34px Fredoka,sans-serif;letter-spacing:4px;min-height:48px;border-bottom:3px dashed var(--or);max-width:420px;margin:6px 0}
+.stat{color:var(--soft);font-weight:800}
+.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.gift{background:var(--tile);border:2px solid var(--line);border-radius:18px;padding:10px;text-align:center;color:var(--ink);display:block;width:100%}
+.gift svg{width:70px;height:70px;display:block;margin:0 auto}
+.gift b{display:block;font:700 18px Fredoka,sans-serif}.gift small{color:var(--soft);font-weight:700}
+.gift.sel{box-shadow:0 0 0 3px var(--or) inset;border-color:var(--or)}
+.bubble{background:var(--bg);border-radius:20px;padding:16px 18px;margin:8px 0;position:relative}
+.bubble.a{background:light-dark(#ffe3c7,#4a3418)}
+.bubble b{display:block;font-size:14px;color:var(--soft)}
+.bubble p{margin:2px 0;font-size:20px;font-weight:700}
+.timer{font:700 56px/1 Fredoka,sans-serif;color:var(--or)}
+.check label{display:flex;gap:10px;align-items:center;min-height:40px;font-weight:700}
+.check input{width:22px;height:22px}
+.note{font-size:14px;color:var(--soft);margin-top:16px}
+@media(max-width:600px){.detail{grid-template-columns:1fr;text-align:center}.detail svg{margin:0 auto}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}
+.pop{animation:pop .3s}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Unit 5 · Material Things</h1>
+<p class="sub">What is it made of? Where does it come from? Learn, sing, play, then do the gift-shop interview.</p>
+<nav>
+  <a href="#learn"><span>1</span>Learn words</a>
+  <a href="#grammar"><span>2</span>Grammar</a>
+  <a href="#song"><span>3</span>Song</a>
+  <a href="#games"><span>4</span>Games</a>
+  <a href="#interview"><span>5</span>Interview</a>
+</nav>
+
+<section class="page" id="p-learn">
+  <h2>Materials</h2>
+  <p class="lead">Tap a material to hear it and see where it comes from.</p>
+  <div class="shelf" id="shelf"></div>
+  <div class="detail" id="detail"></div>
+</section>
+
+<section class="page" id="p-grammar">
+  <h2>Describing objects</h2>
+  <p class="lead">Use <b>comes from</b> for where a material starts, and <b>is made of</b> for what an object is.</p>
+  <div class="two">
+    <div class="box"><h3>comes from</h3>
+      <p class="frame">Wood <span class="hl">comes from</span> trees.</p>
+      <p class="frame">Fur <span class="hl">comes from</span> animals.</p>
+      <p class="frame">Wool <span class="hl">comes from</span> sheep.</p></div>
+    <div class="box"><h3>is made of / are made of</h3>
+      <p class="frame">My chair <span class="hl">is made of</span> wood.</p>
+      <p class="frame">These coins <span class="hl">are made of</span> silver.</p>
+      <p class="frame">Q: What <span class="hl">is it made of</span>?</p></div>
+  </div>
+  <h3 style="margin-top:22px">Make a sentence</h3>
+  <p class="lead">Pick an object and a material. Is your sentence true?</p>
+  <div class="box">
+    <p class="frame">My <span class="slot" id="s1">?</span> is made of <span class="slot" id="s2">?</span>. <span class="slot" id="s3">?</span> comes from <span class="slot" id="s4">?</span>.</p>
+    <div class="chips" id="objChips"></div>
+    <div class="chips" id="matChips"></div>
+    <div class="bar"><button id="say">Say it</button><span class="fb" id="sfb"></span></div>
+  </div>
+</section>
+
+<section class="page" id="p-song">
+  <h2>The Materials Song</h2>
+  <p class="lead">Sing to the tune of <i>Here We Go Round the Mulberry Bush</i>. First fill the gaps, then press Sing mode and sing together, one line at a time.</p>
+  <div class="lyrics" id="lyrics"></div>
+  <div class="bar"><span class="stat" id="lstat"></span><button class="alt" id="lreset">Start again</button></div>
+  <h3 style="margin-top:18px">Sing mode</h3>
+  <div class="sing" id="singLine">Press Start to sing</div>
+  <div class="bar"><button id="singPrev" class="alt">Back</button><button id="singNext">Start</button></div>
+  <p class="note">Original song written for this lesson.</p>
+</section>
+
+<section class="page" id="p-games">
+  <h2>Practice games</h2>
+  <div class="games" id="gameTabs">
+    <button data-g="madeof" class="on">What is it made of?</button>
+    <button data-g="from">Where does it come from?</button>
+    <button data-g="spell">Spell it</button>
+  </div>
+  <div class="g on" id="g-madeof">
+    <p class="lead">Tap the right material for each object.</p>
+    <div class="stat" id="mstat"></div>
+    <div class="item" id="mitem"></div>
+    <div class="bins" id="mbins"></div>
+    <div class="fb" id="mfb"></div>
+  </div>
+  <div class="g" id="g-from">
+    <p class="lead">Choose where each material comes from.</p>
+    <div class="stat" id="fstat"></div>
+    <div class="q" id="fq"></div>
+    <div class="opts" id="fopts"></div>
+    <div class="fb" id="ffb"></div>
+    <div class="bar"><button id="fnext" hidden>Next</button></div>
+  </div>
+  <div class="g" id="g-spell">
+    <p class="lead">Look at the picture and tap the letters to spell the material.</p>
+    <div class="stat" id="pstat"></div>
+    <div id="ppic" style="width:110px;height:110px"></div>
+    <div class="answer" id="pans"></div>
+    <div class="letters" id="plet"></div>
+    <div class="bar"><button class="alt" id="pundo">Undo</button><button class="alt" id="phint">Hint</button></div>
+    <div class="fb" id="pfb"></div>
+  </div>
+</section>
+
+<section class="page" id="p-interview">
+  <h2>Interview: Choosing a gift</h2>
+  <p class="lead">Work in pairs. One student is the interviewer, one is the shopper. Choose a gift, practise the answers, then film your interview.</p>
+  <div class="shop" id="shop"></div>
+  <div class="two" style="margin-top:16px">
+    <div>
+      <div class="bubble"><b>Interviewer</b><p>What gift would you like to buy?</p></div>
+      <div class="bubble a"><b>Shopper</b><p id="a1">Choose a gift from the shop.</p></div>
+      <div class="bubble"><b>Interviewer</b><p id="q2">Who is it for?</p></div>
+      <div class="bubble a"><b>Shopper</b><p id="a2">…</p></div>
+      <div class="bubble"><b>Interviewer</b><p>What is it made of?</p></div>
+      <div class="bubble a"><b>Shopper</b><p id="a3">…</p></div>
+      <div class="bubble"><b>Interviewer</b><p id="q4">Where does it come from?</p></div>
+      <div class="bubble a"><b>Shopper</b><p id="a4">…</p></div>
+      <p class="stat" style="margin:12px 0 0">Who is the gift for? Tap to change:</p><div class="chips" id="forChips"></div><div class="bar"><button id="playDlg">Listen to the interview</button></div>
+    </div>
+    <div class="box">
+      <h3>Speaking timer</h3>
+      <p class="lead" style="margin:6px 0">Answer all four questions in 45 seconds without reading.</p>
+      <div class="timer" id="tval">45</div>
+      <div class="bar"><button id="tgo">Start</button><button class="alt" id="treset">Reset</button></div>
+      <h3 style="margin-top:14px">Before you film</h3>
+      <div class="check">
+        <label><input type="checkbox">I can say what gift I want.</label>
+        <label><input type="checkbox">I can say what it is made of.</label>
+        <label><input type="checkbox">I can say where the material comes from.</label>
+        <label><input type="checkbox">I speak clearly and look at the camera.</label>
+      </div>
+    </div>
+  </div>
+</section>
+<p class="note">Lesson 39 · Unit 5 Material Things · Kid's Box ezine: materials</p>
+</div>
+
+<script>
+{
+/* materials: name, comes from, example, colours */
+const M={
+ wood:{from:"trees",ex:"a chair",c:"#b5793d",d:"#7a4a1f"},
+ paper:{from:"trees",ex:"a book",c:"#f5f1e6",d:"#a9a08a"},
+ card:{from:"trees",ex:"a birthday card",c:"#e8b86b",d:"#a3732a"},
+ wool:{from:"sheep",ex:"a scarf",c:"#e86f8f",d:"#a63b59"},
+ fur:{from:"animals",ex:"a hat",c:"#9b7b62",d:"#5d4433"},
+ glass:{from:"sand",ex:"a window",c:"#bfeaf5",d:"#4aa3bd"},
+ metal:{from:"rocks",ex:"a spoon",c:"#a9b3bf",d:"#5b6675"},
+ gold:{from:"rocks",ex:"a ring",c:"#ffcc33",d:"#b8860b"},
+ silver:{from:"rocks",ex:"a coin",c:"#dfe4ea",d:"#8a94a1"},
+ plastic:{from:"oil",ex:"a toy car",c:"#3bb6ff",d:"#1675b8"}};
+const NAMES=Object.keys(M);
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+/* drawings: one simple shape per material */
+function pic(n){const m=M[n],c=m.c,d=m.d;const sh={
+ wood:`<rect x="18" y="34" width="64" height="40" rx="8" fill="${c}" stroke="${d}" stroke-width="3"/><ellipse cx="22" cy="54" rx="8" ry="20" fill="#e2b07a" stroke="${d}" stroke-width="3"/><circle cx="22" cy="54" r="7" fill="none" stroke="${d}" stroke-width="2"/><path d="M34 46h40M34 60h44" stroke="${d}" stroke-width="2" stroke-linecap="round"/>`,
+ paper:`<path d="M26 14h36l14 14v58H26z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M62 14v14h14" fill="none" stroke="${d}" stroke-width="3"/><path d="M34 44h34M34 54h34M34 64h24" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`,
+ card:`<path d="M16 30l34 -10 34 10v46l-34 10 -34 -10z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><path d="M50 20v66" stroke="${d}" stroke-width="3"/><path d="M28 48c0-6 8-6 8 0 0-6 8-6 8 0 0 6-8 10-8 12 0-2-8-6-8-12z" fill="#ff8a1f"/>`,
+ wool:`<circle cx="50" cy="52" r="30" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M26 38c14 8 34 8 48 0M22 54c18 10 38 10 56 0M30 72c12 6 28 6 40 0" fill="none" stroke="${d}" stroke-width="3"/><path d="M78 66c8 6 10 14 4 20" fill="none" stroke="${d}" stroke-width="3" stroke-linecap="round"/>`,
+ fur:`<path d="M20 70c0-24 14-44 30-44s30 20 30 44z" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M16 70h68v10H16z" fill="${d}"/><path d="M32 46l4 8M46 38l2 8M60 44l-2 8M68 56l-4 6" stroke="#d8c0aa" stroke-width="3" stroke-linecap="round"/>`,
+ glass:`<path d="M30 18h40l-6 66H36z" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round" fill-opacity=".7"/><path d="M33 44h34" stroke="${d}" stroke-width="2"/><path d="M40 26l-2 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8"/>`,
+ metal:`<ellipse cx="50" cy="28" rx="14" ry="18" fill="${c}" stroke="${d}" stroke-width="3"/><rect x="46" y="44" width="8" height="44" rx="4" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M44 20c2-4 6-6 9-6" stroke="#fff" stroke-width="3" stroke-linecap="round"/>`,
+ gold:`<circle cx="50" cy="60" r="24" fill="none" stroke="${c}" stroke-width="10"/><circle cx="50" cy="60" r="24" fill="none" stroke="${d}" stroke-width="2"/><path d="M40 30l10-14 10 14-10 8z" fill="#bfeaf5" stroke="#4aa3bd" stroke-width="3" stroke-linejoin="round"/>`,
+ silver:`<circle cx="50" cy="50" r="32" fill="${c}" stroke="${d}" stroke-width="3"/><circle cx="50" cy="50" r="23" fill="none" stroke="${d}" stroke-width="2"/><text x="50" y="59" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="26" font-weight="700" fill="${d}">5</text>`,
+ plastic:`<rect x="14" y="48" width="72" height="22" rx="8" fill="${c}" stroke="${d}" stroke-width="3"/><path d="M28 48l10-16h22l12 16" fill="${c}" stroke="${d}" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="72" r="9" fill="#1b2a4a"/><circle cx="68" cy="72" r="9" fill="#1b2a4a"/><path d="M42 36h8v10h-12z" fill="#bfeaf5"/>`};
+ return `<svg viewBox="0 0 100 100" aria-hidden="true">${sh[n]}</svg>`}
+/* speech */
+const canSpeak="speechSynthesis" in window;
+function speak(t){if(!canSpeak)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="en-GB";u.rate=.85;speechSynthesis.speak(u)}catch(e){}}
+/* routing */
+const pages=["learn","grammar","song","games","interview"];
+function route(){const h=location.hash.slice(1),p=pages.includes(h)?h:"learn";pages.forEach(n=>$("p-"+n).classList.toggle("on",n===p));document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+addEventListener("hashchange",route);route();
+/* 1 learn */
+$("shelf").innerHTML=NAMES.map(n=>`<button class="mat" data-m="${n}">${pic(n)}<b>${n}</b><small>${M[n].ex}</small></button>`).join("");
+function showMat(n){document.querySelectorAll(".mat").forEach(b=>b.classList.toggle("sel",b.dataset.m===n));const m=M[n];$("detail").innerHTML=`${pic(n)}<div><p><b style="font:700 28px Fredoka,sans-serif">${cap(n)}</b></p><p>${cap(n)} <span class="hl">comes from</span> ${m.from}.</p><p>${cap(m.ex)} can be <span class="hl">made of</span> ${n}.</p></div>`}
+$("shelf").addEventListener("click",e=>{const b=e.target.closest(".mat");if(!b)return;const n=b.dataset.m;showMat(n);speak(`${n}. ${n} comes from ${M[n].from}.`)});
+showMat("wood");
+/* 2 grammar builder */
+const OBJ=[["chair","wood"],["book","paper"],["birthday card","card"],["scarf","wool"],["hat","fur"],["window","glass"],["spoon","metal"],["ring","gold"],["coin","silver"],["toy car","plastic"],["sweater","wool"],["pencil","wood"]];
+const OK={chair:["wood","metal","plastic"],book:["paper"],"birthday card":["card","paper"],scarf:["wool","fur"],hat:["fur","wool","paper"],window:["glass"],spoon:["metal","silver","wood","plastic"],ring:["gold","silver","metal","plastic"],coin:["silver","gold","metal"],"toy car":["plastic","metal","wood"],sweater:["wool"],pencil:["wood","plastic"]};
+let gO=null,gM=null;
+$("objChips").innerHTML=OBJ.map(o=>`<button data-o="${o[0]}">${o[0]}</button>`).join("");
+$("matChips").innerHTML=NAMES.map(n=>`<button data-n="${n}">${n}</button>`).join("");
+function gDraw(){$("s1").textContent=gO||"?";$("s2").textContent=gM||"?";$("s3").textContent=gM?cap(gM):"?";$("s4").textContent=gM?M[gM].from:"?";document.querySelectorAll("#objChips button").forEach(b=>b.classList.toggle("on",b.dataset.o===gO));document.querySelectorAll("#matChips button").forEach(b=>b.classList.toggle("on",b.dataset.n===gM));const f=$("sfb");if(gO&&gM){const ok=OK[gO].includes(gM);f.className="fb "+(ok?"ok":"no");f.textContent=ok?"Great sentence!":`Hmm, a ${gO} isn't usually made of ${gM}. Try again!`}else{f.className="fb";f.textContent=""}}
+$("objChips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){gO=b.dataset.o;gDraw()}});
+$("matChips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){gM=b.dataset.n;gDraw()}});
+$("say").addEventListener("click",()=>{if(gO&&gM)speak(`My ${gO} is made of ${gM}. ${cap(gM)} comes from ${M[gM].from}.`)});
+gDraw();
+/* 3 song: verses [material, from, object] */
+const SONG=[["wood","trees","My chair"],["wool","sheep","My scarf"],["glass","sand","My window"],["plastic","oil","My toy car"],["gold","rocks","My ring"]];
+const LINES=[];SONG.forEach(([m,f,o])=>{LINES.push(`${cap(m)} comes from ${f}, from ${f}, from ${f},`,`${cap(m)} comes from ${f}.`,`${o} is made of ${m}!`)});
+const FROMS=["trees","sheep","sand","oil","rocks","animals"];
+let lDone=0;
+function lyr(){lDone=0;$("lyrics").innerHTML=SONG.map(([m,f,o],i)=>{const opts=shuf([f,...shuf(FROMS.filter(x=>x!==f)).slice(0,2)]);const g=`<span class="gap" data-a="${f}">${opts.map(x=>`<button>${x}</button>`).join("")}</span>`;return `<div class="box" style="margin-bottom:10px"><p>${cap(m)} comes from ${g}, from ${f}, from ${f},</p><p>${cap(m)} comes from ${f}.</p><p><b>${o} is made of ${m}!</b></p></div>`}).join("");lStat()}
+function lStat(){$("lstat").textContent=`Gaps done: ${lDone}/${SONG.length}`}
+$("lyrics").addEventListener("click",e=>{const b=e.target.closest(".gap button");if(!b)return;const g=b.parentElement;if(g.dataset.done)return;if(b.textContent===g.dataset.a){b.classList.add("ok");g.dataset.done=1;[...g.children].forEach(x=>{if(x!==b)x.remove()});lDone++;lStat();if(lDone===SONG.length){$("lstat").textContent="All done! Now sing it in Sing mode."}}else b.classList.add("no")});
+$("lreset").addEventListener("click",lyr);lyr();
+let si=-1;
+function sDraw(){$("singLine").textContent=si<0?"Press Start to sing":si>=LINES.length?"Well done, everyone!":LINES[si];$("singLine").classList.remove("pop");void $("singLine").offsetWidth;$("singLine").classList.add("pop");$("singNext").textContent=si<0?"Start":si>=LINES.length?"Sing again":"Next line"}
+$("singNext").addEventListener("click",()=>{si=si>=LINES.length?0:si+1;sDraw()});
+$("singPrev").addEventListener("click",()=>{if(si>0){si--;sDraw()}});
+/* 4 games */
+$("gameTabs").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;document.querySelectorAll("#gameTabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".g").forEach(g=>g.classList.toggle("on",g.id==="g-"+b.dataset.g))});
+/* game A: made of */
+const MADE=[["a chair","wood"],["a pencil","wood"],["a book","paper"],["a comic","paper"],["a birthday card","card"],["a box","card"],["a scarf","wool"],["a sweater","wool"],["a fur hat","fur"],["a window","glass"],["a glass cup","glass"],["a spoon","metal"],["a bike","metal"],["a gold ring","gold"],["a gold medal","gold"],["a silver coin","silver"],["a silver necklace","silver"],["a toy car","plastic"],["a plastic ruler","plastic"],["a lunch box","plastic"]];
+let mList=shuf(MADE).slice(0,10),mi=0,ms=0,mLock=false;
+$("mbins").innerHTML=NAMES.map(n=>`<button data-n="${n}">${pic(n)}${n}</button>`).join("");
+function mShow(){if(mi>=mList.length){$("mitem").textContent=`Score: ${ms}/10`;$("mfb").className="fb ok";$("mfb").innerHTML='Finished! <button id="magain">Play again</button>';$("mstat").textContent="";$("magain").addEventListener("click",()=>{mList=shuf(MADE).slice(0,10);mi=0;ms=0;mShow()});return}mLock=false;$("mstat").textContent=`Object ${mi+1}/10 · Score ${ms}`;$("mitem").textContent=cap(mList[mi][0]);$("mfb").textContent=""}
+$("mbins").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||mLock||mi>=mList.length)return;mLock=true;const[o,a]=mList[mi];const ok=b.dataset.n===a;if(ok)ms++;$("mfb").className="fb "+(ok?"ok":"no");$("mfb").textContent=ok?`Yes! ${cap(o)} is made of ${a}.`:`Oops! ${cap(o)} is made of ${a}.`;speak(`${o} is made of ${a}`);setTimeout(()=>{mi++;mShow()},1500)});mShow();
+/* game B: comes from */
+let fList=shuf(NAMES),fi=0,fs=0,fLock=false;
+function fShow(){if(fi>=fList.length){$("fq").textContent=`Finished! You got ${fs} out of ${fList.length}.`;$("fopts").innerHTML="";$("ffb").textContent="";$("fstat").textContent="";$("fnext").hidden=false;$("fnext").textContent="Play again";return}const n=fList[fi],a=M[n].from;fLock=false;$("fstat").textContent=`Question ${fi+1}/${fList.length} · Score ${fs}`;$("fq").innerHTML=`Where does <span class="hl">${n}</span> come from?`;$("fopts").innerHTML=shuf([a,...shuf(FROMS.filter(x=>x!==a)).slice(0,3)]).map(x=>`<button data-v="${x}">${x}</button>`).join("");$("ffb").textContent="";$("fnext").hidden=true;$("fnext").textContent="Next"}
+$("fopts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||fLock)return;fLock=true;const n=fList[fi],a=M[n].from,ok=b.dataset.v===a;b.classList.add(ok?"ok":"no");if(!ok)[...$("fopts").children].forEach(x=>{if(x.dataset.v===a)x.classList.add("ok")});if(ok)fs++;$("ffb").className="fb "+(ok?"ok":"no");$("ffb").textContent=`${cap(n)} comes from ${a}.`;speak(`${n} comes from ${a}`);$("fnext").hidden=false});
+$("fnext").addEventListener("click",()=>{if(fi>=fList.length){fList=shuf(NAMES);fi=0;fs=0}else fi++;fShow()});fShow();
+/* game C: spell */
+let pList=shuf(NAMES),pi=0,pDone=0,pPicked=[],pLet=[];
+function pShow(){if(pi>=pList.length){pList=shuf(NAMES);pi=0}const w=pList[pi];$("ppic").innerHTML=pic(w);pPicked=[];pLet=shuf(w.split("").map((c,i)=>({c,i})));$("pfb").textContent="";$("pstat").textContent=`Words spelled: ${pDone}`;pDraw()}
+function pDraw(){$("pans").textContent=pPicked.map(x=>x.c).join("");$("plet").innerHTML=pLet.map((x,i)=>`<button data-i="${i}">${x.c}</button>`).join("")}
+$("plet").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;pPicked.push(pLet.splice(+b.dataset.i,1)[0]);pDraw();if(!pLet.length){const w=pList[pi],got=pPicked.map(x=>x.c).join("");if(got===w){pDone++;$("pfb").className="fb ok";$("pfb").textContent=`Great! ${w}`;speak(w);setTimeout(()=>{pi++;pShow()},1300)}else{$("pfb").className="fb no";$("pfb").textContent="Not quite. Press Undo and try again."}}});
+$("pundo").addEventListener("click",()=>{if(pPicked.length){pLet.push(pPicked.pop());$("pfb").textContent="";pDraw()}});
+$("phint").addEventListener("click",()=>{$("pfb").className="fb";$("pfb").textContent=`It starts with "${pList[pi][0]}" and has ${pList[pi].length} letters.`});pShow();
+/* 5 interview */
+const GIFTS=[["a wooden toy train","wood","My little brother"],["a gold necklace","gold","My mum"],["a glass vase","glass","My grandma"],["a wool scarf","wool","My dad"],["a silver bracelet","silver","My best friend"],["a plastic robot","plastic","My cousin"],["a birthday card","card","My teacher"],["a metal pencil case","metal","My sister"],["a paper kite","paper","My friend"],["a fur teddy bear","fur","My baby sister"]];
+const PEOPLE=["my mum","my dad","my best friend","my grandma","my brother","my sister","my teacher"];
+let gi=-1,who=null;
+$("shop").innerHTML=GIFTS.map((g,i)=>`<button class="gift" data-i="${i}">${pic(g[1])}<b>${cap(g[0].replace(/^an? /,""))}</b><small>${g[1]}</small></button>`).join("");
+$("forChips").innerHTML=PEOPLE.map(p=>`<button data-p="${p}">${p}</button>`).join("");
+function iDraw(){document.querySelectorAll(".gift").forEach(b=>b.classList.toggle("sel",+b.dataset.i===gi));document.querySelectorAll("#forChips button").forEach(b=>b.classList.toggle("on",b.dataset.p===who));if(gi<0)return;const[g,m]=GIFTS[gi];const w=who||GIFTS[gi][2].toLowerCase();$("a1").textContent=`I'd like to buy ${g}.`;$("a2").textContent=`It's for ${w}.`;$("a3").textContent=`It's made of ${m}.`;$("q4").textContent=`Where does ${m} come from?`;$("a4").textContent=`${cap(m)} comes from ${M[m].from}.`}
+$("shop").addEventListener("click",e=>{const b=e.target.closest(".gift");if(!b)return;gi=+b.dataset.i;iDraw()});
+$("forChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;who=b.dataset.p;iDraw()});
+$("playDlg").addEventListener("click",()=>{if(gi<0){$("a1").textContent="Choose a gift from the shop first!";return}speak(["What gift would you like to buy?",$("a1").textContent,"Who is it for?",$("a2").textContent,"What is it made of?",$("a3").textContent,$("q4").textContent,$("a4").textContent].join(" "))});
+if(!canSpeak){["say","playDlg"].forEach(id=>$(id).hidden=true)}
+let tLeft=45,tT=null;
+$("tgo").addEventListener("click",()=>{clearInterval(tT);tLeft=45;$("tval").textContent=tLeft;tT=setInterval(()=>{tLeft--;$("tval").textContent=tLeft>0?tLeft:"Time!";if(tLeft<=0)clearInterval(tT)},1000)});
+$("treset").addEventListener("click",()=>{clearInterval(tT);tLeft=45;$("tval").textContent=45});
+}
+</script>
+</body>
+</html>

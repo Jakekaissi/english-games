@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 3 Review Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: bright classroom game show, loud and friendly, built for a projector
+   IDEA: the alarm clock from the unit cover: every game sits inside a clock-face housing
+   PICTURE: each game's board is the picture: big clock, big cards, big buttons
+   COLOUR and TYPE: sunny star yellow ground, deep school-blue panels, coral accent; Fredoka rounded
+   LAYOUT: scoreboard band on top, game tabs, one large game stage */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd23f,#1b2350);--panel:light-dark(#fff,#262f66);--ink:light-dark(#14205a,#f3f5ff);
+--blue:light-dark(#1f4fd1,#7fa2ff);--coral:#ff5a5f;--green:#1fae6b;--soft:light-dark(#eef3ff,#323c7a);--line:light-dark(#14205a,#0d1336)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 Fredoka,"Comic Sans MS",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer;border:0}
+button:focus-visible{outline:4px solid var(--coral);outline-offset:3px}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px max(3vw,14px)}
+h1{margin:0;font-size:clamp(26px,4vw,44px);line-height:1.05;font-weight:700}
+h1 small{display:block;font-size:16px;font-weight:500;opacity:.8}
+.score{display:flex;gap:10px;flex-wrap:wrap}
+.team{display:flex;align-items:center;gap:8px;background:var(--panel);border:3px solid var(--line);border-radius:18px;padding:6px 10px;box-shadow:0 5px 0 var(--line)}
+.team b{font-size:34px;min-width:1.6ch;text-align:center}
+.team .nm{font-weight:600}
+.team.A .nm{color:var(--blue)}.team.B .nm{color:var(--coral)}
+.pm{width:44px;height:44px;border-radius:12px;background:var(--soft);font-size:24px;font-weight:700}
+.tool{height:44px;padding:0 14px;border-radius:12px;background:var(--panel);border:3px solid var(--line);font-weight:600}
+nav{display:flex;gap:8px;overflow-x:auto;padding:4px max(3vw,14px) 14px}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:999px;padding:8px 16px;font-weight:600;box-shadow:0 4px 0 var(--line)}
+nav a.on{background:var(--blue);color:#fff}
+main{padding:0 max(3vw,14px) 30px}
+.stage{background:var(--panel);border:4px solid var(--line);border-radius:28px;box-shadow:0 8px 0 var(--line);padding:clamp(16px,3vw,34px);min-height:520px;position:relative}
+.stage h2{margin:0 0 4px;font-size:clamp(24px,3vw,34px)}
+.hint{margin:0 0 18px;opacity:.75;font-size:17px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:center}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}}
+.q{font-size:clamp(26px,3.4vw,40px);font-weight:600;line-height:1.2;margin:0 0 18px}
+.opts{display:grid;gap:12px}
+.opt{text-align:left;padding:16px 20px;border-radius:18px;background:var(--soft);border:3px solid var(--line);font-size:clamp(20px,2.4vw,28px);box-shadow:0 5px 0 var(--line);transition:transform .1s}
+.opt:active{transform:translateY(3px);box-shadow:0 2px 0 var(--line)}
+.opt.ok{background:var(--green);color:#fff}.opt.no{background:var(--coral);color:#fff;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+@keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+.next{margin-top:18px;height:56px;padding:0 28px;border-radius:16px;background:var(--blue);color:#fff;font-size:22px;font-weight:600;box-shadow:0 5px 0 var(--line)}
+.fb{min-height:40px;font-size:24px;font-weight:600;margin-top:12px}
+.fb.good{color:var(--green)}.fb.bad{color:var(--coral)}
+.clock{width:min(100%,340px);aspect-ratio:1;display:block;margin:auto}
+.big{font-size:clamp(90px,14vw,160px);text-align:center;line-height:1;margin:6px 0;animation:pop .3s}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.card{background:var(--soft);border:3px solid var(--line);border-radius:18px;padding:12px 8px;text-align:center;box-shadow:0 5px 0 var(--line);font-size:19px}
+.card span{display:block;font-size:46px}
+.card.used{visibility:hidden}
+.line{display:flex;flex-wrap:wrap;gap:8px;min-height:92px;padding:10px;border:3px dashed var(--line);border-radius:18px;margin-bottom:18px;align-items:center}
+.line .card{padding:6px 10px;font-size:16px;box-shadow:none;background:var(--green);color:#fff;animation:pop .25s}
+.line .card span{font-size:30px}
+.ticks{font-size:clamp(40px,6vw,64px);letter-spacing:4px;text-align:center;font-weight:700}
+.ticks.y{color:var(--green)}.ticks.n{color:var(--coral)}
+.tag{display:inline-block;background:var(--bg);border:3px solid var(--line);border-radius:999px;padding:4px 16px;font-weight:600;font-size:22px}
+.sounds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:20px}
+.snd{height:clamp(90px,14vw,140px);border-radius:24px;font-size:clamp(34px,5vw,56px);font-weight:700;color:#fff;box-shadow:0 7px 0 var(--line);border:4px solid var(--line)}
+.snd:nth-child(1){background:#1f4fd1}.snd:nth-child(2){background:#9b4dca}.snd:nth-child(3){background:#ff5a5f}
+.word{font-size:clamp(56px,9vw,110px);font-weight:700;text-align:center;margin:10px 0;animation:pop .25s}
+.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:22px;font-weight:600}
+.days{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.tok{display:flex;flex-wrap:wrap;gap:10px;margin:10px 0 0}
+.tok button{padding:12px 16px;border-radius:14px;background:var(--soft);border:3px solid var(--line);font-size:clamp(22px,3vw,34px);box-shadow:0 4px 0 var(--line)}
+.tok button.ok{background:var(--green);color:#fff}.tok button.no{background:var(--coral);color:#fff;animation:shake .35s}
+.ttt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;max-width:640px;margin:auto}
+.cell{aspect-ratio:1.25;border-radius:20px;background:var(--soft);border:4px solid var(--line);box-shadow:0 6px 0 var(--line);font-size:clamp(16px,2.2vw,22px);font-weight:600;display:grid;place-items:center;padding:6px;text-align:center}
+.cell.X{background:var(--blue);color:#fff;font-size:clamp(48px,8vw,84px)}.cell.O{background:var(--coral);color:#fff;font-size:clamp(48px,8vw,84px)}
+.modal{position:fixed;inset:0;background:rgb(10 15 50/.6);display:none;place-items:center;padding:16px;z-index:5}
+.modal.on{display:grid}
+.box{background:var(--panel);border:4px solid var(--line);border-radius:26px;padding:26px;max-width:720px;width:100%;box-shadow:0 8px 0 var(--line);animation:pop .2s}
+.box .q{margin-bottom:12px}
+.ans{font-size:26px;color:var(--green);font-weight:600;min-height:36px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btns button{height:52px;padding:0 20px;border-radius:14px;font-weight:600;font-size:19px;border:3px solid var(--line)}
+.bx{background:var(--blue);color:#fff}.bo{background:var(--coral);color:#fff}.bn{background:var(--soft)}
+.win{text-align:center;font-size:clamp(30px,4vw,44px);font-weight:700;margin-top:16px;min-height:50px}
+footer{padding:0 max(3vw,14px) 24px;font-size:14px;opacity:.75}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* BOOK THEME overrides: navy header band, yellow star numbers, red key-button accents, dotted yellow boxes */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;
+--bg:#e6f4ff;--panel:#fff;--ink:#1d2a5c;--blue:#2457c5;--navy:#1d2f7a;--coral:#e8354a;--green:#6db33f;--soft:#f3f9ff;--line:#1d2a5c;--sun:#ffc928;--sunedge:#f39a1e}
+body{font-family:Andika,"Comic Sans MS",system-ui,sans-serif;background:var(--bg) radial-gradient(circle at 92% 40%,#d3e9fb 0 180px,transparent 181px) fixed}
+header{background:linear-gradient(120deg,#16245f,#2a4bb5);color:#fff;border-bottom:6px solid var(--sun);position:relative;overflow:hidden}
+header::after{content:"";position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;border:14px solid rgb(255 255 255/.08);pointer-events:none}
+.brand{display:flex;align-items:center;gap:12px}
+.bigstar,.stage::before{display:grid;place-items:center;flex:none;background:var(--sun);clip-path:polygon(50% 0,61% 34%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 34%);font-family:"Baloo 2",sans-serif;font-weight:800;color:#fff;-webkit-text-stroke:2px var(--sunedge);paint-order:stroke fill;filter:drop-shadow(0 3px 0 var(--sunedge))}
+.bigstar{width:76px;height:76px;font-size:38px;padding-top:8px}
+h1{font-family:"Baloo 2",sans-serif;font-weight:800}
+h1 .lt{display:block;font-size:clamp(34px,5vw,58px);color:var(--sun);background:linear-gradient(#ffe066,#ffb000);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;-webkit-text-stroke:2px var(--coral);paint-order:stroke fill;letter-spacing:.5px}
+h1 small{color:#cfe0ff;font-family:Andika,sans-serif;font-weight:700;opacity:1}
+.team,.tool{border:3px solid var(--sun);box-shadow:0 4px 0 var(--sunedge);color:var(--ink)}
+.team.A .nm{color:var(--blue)}.team.B .nm{color:var(--coral)}
+.pm{background:#eaf2ff;color:var(--navy)}
+nav{padding-top:14px}
+nav a{border:3px solid var(--navy);box-shadow:0 4px 0 var(--navy);font-family:"Baloo 2",sans-serif;font-size:18px;color:var(--navy);counter-increment:g}
+nav{counter-reset:g}
+nav a::before{content:counter(g);display:inline-grid;place-items:center;width:24px;height:24px;margin-right:6px;border-radius:50%;background:var(--sun);color:#fff;-webkit-text-stroke:1px var(--sunedge);font-weight:800}
+nav a.on{background:var(--sun);color:var(--navy);border-color:var(--sunedge);box-shadow:0 4px 0 var(--sunedge)}
+nav a.on::before{background:#fff;color:var(--sunedge);-webkit-text-stroke:0}
+.stage{border:5px dotted var(--sun);box-shadow:0 10px 30px rgb(29 47 122/.15);padding-top:clamp(28px,4vw,40px);margin-top:18px}
+.stage::before{content:attr(data-n);position:absolute;top:-30px;left:-14px;width:68px;height:68px;font-size:32px;padding-top:6px}
+.stage h2{font-family:"Baloo 2",sans-serif;font-weight:800;color:var(--navy);padding-left:42px}
+.hint{display:inline-block;background:#fff;border:2.5px solid #b9c6dd;border-radius:18px;padding:8px 16px;opacity:1;color:#3c4a77}
+.opt,.card,.cell,.days .opt,.tok button{background:#fff;border:3px solid var(--navy);box-shadow:0 5px 0 var(--navy);color:var(--ink)}
+.opt:hover,.card:hover,.cell:hover{background:#eef6ff}
+.opt.ok,.tok button.ok{background:var(--green);color:#fff;border-color:#3f7f1e;box-shadow:0 5px 0 #3f7f1e}
+.opt.no,.tok button.no{background:var(--coral);color:#fff}
+.next{background:var(--coral);border-radius:999px;box-shadow:0 5px 0 #a51d2f;font-family:"Baloo 2",sans-serif}
+.fb.good{color:#3f8f1f}.fb.bad{color:var(--coral)}
+.line{border-color:var(--sun);background:#fffbea}
+.line .card{background:var(--green);border-color:#3f7f1e;color:#fff}
+.tag{background:#eaf6d8;border-color:#8cc63f;color:#2f5f12}
+.ticks.y{color:var(--green)}
+.snd{border-color:var(--navy);box-shadow:0 7px 0 var(--navy);font-family:"Baloo 2",sans-serif}
+.snd:nth-child(1){background:var(--blue)}.snd:nth-child(2){background:#f39a1e}.snd:nth-child(3){background:var(--coral)}
+.cell.X{background:var(--blue);color:#fff}.cell.O{background:var(--coral);color:#fff}
+.box{border:5px dotted var(--sun);box-shadow:0 10px 30px rgb(0 0 0/.25)}
+.bx{background:var(--blue)}.bo{background:var(--coral)}
+.word,.q{color:var(--navy)}
+footer{color:var(--navy);opacity:.85}
+@media(max-width:600px){.bigstar{width:58px;height:58px;font-size:28px}.stage::before{width:54px;height:54px;font-size:26px;top:-22px;left:-8px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><span class="bigstar">3</span><h1><span class="lt">A day in the life</span><small>Unit 3 review games · ages 7–9</small></h1></div>
+  <div class="score">
+    <div class="team A"><span class="nm">Team A</span><button class="pm" data-t="A" data-d="-1" aria-label="Team A minus one">−</button><b id="sA">0</b><button class="pm" data-t="A" data-d="1" aria-label="Team A plus one">+</button></div>
+    <div class="team B"><span class="nm">Team B</span><button class="pm" data-t="B" data-d="-1" aria-label="Team B minus one">−</button><b id="sB">0</b><button class="pm" data-t="B" data-d="1" aria-label="Team B plus one">+</button></div>
+    <button class="tool" id="reset">Reset scores</button>
+    <button class="tool" id="fs">Full screen</button>
+  </div>
+</header>
+<nav id="nav"></nav>
+<main><section class="stage" id="stage" aria-live="polite"></section></main>
+<footer>Tip: put this on the projector. Students answer out loud in full sentences, then you click their answer and give their team a point with + or −.</footer>
+<div class="modal" id="modal"><div class="box" id="box"></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const NUM=["","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+let actx=null;
+function beep(good){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const o=actx.createOscillator(),g=actx.createGain();o.connect(g);g.connect(actx.destination);const t=actx.currentTime;o.type="triangle";o.frequency.setValueAtTime(good?660:220,t);if(good)o.frequency.setValueAtTime(880,t+.12);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.35);o.start(t);o.stop(t+.36)}catch(e){}}
+
+/* scores */
+const score={A:0,B:0};
+function drawScore(){$("#sA").textContent=score.A;$("#sB").textContent=score.B}
+document.querySelectorAll(".pm").forEach(b=>b.onclick=()=>{score[b.dataset.t]=Math.max(0,score[b.dataset.t]+ +b.dataset.d);drawScore();if(+b.dataset.d>0)beep(true)});
+$("#reset").onclick=()=>{score.A=0;score.B=0;drawScore()};
+$("#fs").onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+/* data */
+const ROUT=[["wake up","wakes up","⏰",[6,7]],["get dressed","gets dressed","👕",[7]],["have breakfast","has breakfast","🥣",[7]],["have a shower","has a shower","🚿",[6,7]],["catch the bus","catches the bus","🚌",[7,8]],["go to school","goes to school","🏫",[8]],["do her homework","does her homework","📚",[4,5,6]],["have dinner","has dinner","🍽️",[6,7]],["go to bed","goes to bed","🛏️",[8,9]]];
+const DAY=[["⏰","wakes up"],["🙋","gets up"],["🚿","has a shower"],["👕","gets dressed"],["🚌","catches the bus"],["📚","does homework"],["🧼","washes her hands"],["👚","gets undressed"],["🛏️","goes to bed"]];
+const OFTEN=[["🏸","plays badminton"],["📺","watches TV"],["📖","reads a book"],["🍫","eats chocolate"],["🧃","drinks orange juice"],["🚲","rides his bike"],["🎧","listens to music"],["🐴","rides a horse"],["⚽","plays football"],["🏊","goes swimming"]];
+const WHEN=["on Mondays","on Tuesdays","on Wednesdays","on Thursdays","on Fridays","on Saturdays","on Sundays","after school","in the morning","before bed"];
+const ADV=[["always","✓✓✓","y"],["sometimes","✓","y"],["never","✗","n"]];
+const SND={"/s/":["gets","eats","wakes","takes","puts","sleeps","walks","drinks","likes","starts"],"/z/":["plays","flies","sings","goes","does","reads","rides","swims","comes","sees"],"/iz/":["washes","dances","catches","brushes","watches","finishes","fixes","kisses"]};
+const DAYS=["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+const FIX=[["She wake up at seven o'clock.",1,"wakes"],["He go to bed at nine o'clock.",1,"goes"],["Stella catchs the bus at eight o'clock.",1,"catches"],["I never rides my bike on Mondays.",2,"ride"],["He always play football on Saturdays.",2,"plays"],["She washs her hands before dinner.",1,"washes"],["We goes swimming on Wednesdays.",1,"go"],["Simon do his homework after school.",1,"does"],["I always has a shower before breakfast.",2,"have"],["She get dressed after breakfast.",1,"gets"],["They sometimes watches TV on Sundays.",2,"watch"],["My dad have dinner at seven o'clock.",2,"has"]];
+const TTT={"Routines":[["What do you do with a towel and water?","I have a shower."],["What do you do before you go to bed?","I get undressed."],["What do you put on in the morning?","I put on my clothes / T-shirt."],["How do you go to school?","I catch the bus / walk."]],
+"Time":[["What time do you wake up?","I wake up at … o'clock."],["What time does Stella catch the bus?","She catches the bus at eight o'clock."],["What time do you go to bed?","I go to bed at … o'clock."]],
+"Before / After":[["What do you do before breakfast?","I have a shower / get dressed."],["What do you do after school?","I do my homework."],["What do you do before dinner?","I wash my hands."]],
+"Days":[["What day comes after Wednesday?","Thursday."],["Spell “Saturday”.","S-A-T-U-R-D-A-Y"],["What day comes before Monday?","Sunday."],["Say the days of the week backwards!","Sunday, Saturday, Friday…"]],
+"How often?":[["How often do you ride your bike?","I always / sometimes / never ride my bike."],["Make a sentence: never + TV + in the morning.","I never watch TV in the morning."],["How often do you eat chocolate?","I sometimes eat chocolate."]],
+"Fix it!":[["“She wake up at seven o'clock.”","She wakes up at seven o'clock."],["“He always plays football on monday.”","on Monday — capital M!"],["“I goes to bed at nine.”","I go to bed at nine."]],
+"Sounds":[["Is “washes” /s/, /z/ or /iz/?","/iz/"],["Say the -s form of “fly”.","flies — /z/"],["Is “gets” /s/, /z/ or /iz/?","/s/"]],
+"Mime it":[["Mime “take off” — your team guesses!","You take off your jacket."],["Mime “catch the bus”!","You catch the bus."],["Mime “brush your teeth”!","You brush your teeth."]],
+"Stella":[["Before breakfast Stella …","has a shower."],["Stella goes to bed at …","nine o'clock."],["Stella wakes up at …","seven o'clock."]]};
+
+/* games */
+const G=[
+{id:"time",name:"What's the time?",run:gTime},
+{id:"day",name:"Stella's day",run:gDay},
+{id:"often",name:"How often?",run:gOften},
+{id:"sounds",name:"Sound swat",run:gSound},
+{id:"days",name:"Days of the week",run:gDays},
+{id:"fix",name:"Fix it!",run:gFix},
+{id:"ttt",name:"Tic-tac-toe quiz",run:gTTT}];
+const stage=$("#stage");
+let timer=null;
+function nav(){const cur=(location.hash||"#time").slice(1);$("#nav").innerHTML=G.map(g=>`<a href="#${g.id}" class="${g.id===cur?"on":""}">${g.name}</a>`).join("");clearInterval(timer);{const gi=Math.max(0,G.findIndex(g=>g.id===cur));stage.dataset.n=gi+1;G[gi].run()}}
+window.addEventListener("hashchange",nav);
+
+function clockSVG(h){const a=h*30*Math.PI/180;const hx=100+48*Math.sin(a),hy=100-48*Math.cos(a);
+let t="";for(let i=1;i<=12;i++){const b=i*30*Math.PI/180;t+=`<text x="${100+72*Math.sin(b)}" y="${100-72*Math.cos(b)+7}" text-anchor="middle" font-size="19" font-weight="700" fill="#14205a">${i}</text>`}
+return `<svg class="clock" viewBox="0 0 200 200" role="img" aria-label="${NUM[h]} o'clock"><circle cx="40" cy="22" r="18" fill="#ff5a5f" stroke="#14205a" stroke-width="4"/><circle cx="160" cy="22" r="18" fill="#ff5a5f" stroke="#14205a" stroke-width="4"/><circle cx="100" cy="104" r="92" fill="#14205a"/><circle cx="100" cy="100" r="90" fill="#ff5a5f" stroke="#14205a" stroke-width="4"/><circle cx="100" cy="100" r="80" fill="#fff"/>${t}<line x1="100" y1="100" x2="100" y2="38" stroke="#1f4fd1" stroke-width="6" stroke-linecap="round"/><line x1="100" y1="100" x2="${hx}" y2="${hy}" stroke="#14205a" stroke-width="9" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#ff5a5f" stroke="#14205a" stroke-width="3"/></svg>`}
+
+function answer(btns,correctEl,fbEl,goodMsg){btns.forEach(b=>b.onclick=()=>{if(b===correctEl){b.classList.add("ok");fbEl.className="fb good";fbEl.textContent=goodMsg||"Great job! Give your team a point!";beep(true);btns.forEach(x=>x.onclick=null)}else{b.classList.remove("no");void b.offsetWidth;b.classList.add("no");fbEl.className="fb bad";fbEl.textContent="Oops! Try again.";beep(false)}})}
+
+function gTime(){const r=pick(ROUT),h=pick(r[3]);let o=h;while(o===h)o=pick([4,5,6,7,8,9,10]);
+const right=`She ${r[1]} at ${NUM[h]} o'clock.`;
+const opts=shuffle([right,`She ${r[0]} at ${NUM[h]} o'clock.`,`She ${r[1]} at ${NUM[o]} o'clock.`]);
+stage.innerHTML=`<h2>What's the time?</h2><p class="hint">Look at the clock and the picture. Choose the right sentence and say it out loud.</p>
+<div class="row"><div>${clockSVG(h)}<div class="big" style="font-size:70px">${r[2]}</div></div>
+<div><p class="q">What time does Stella ${r[0]}?</p><div class="opts">${opts.map(t=>`<button class="opt">${t}</button>`).join("")}</div><div class="fb" id="fb"></div><button class="next" id="nx">Next question →</button></div></div>`;
+const bs=[...stage.querySelectorAll(".opt")];answer(bs,bs.find(b=>b.textContent===right),$("#fb"));$("#nx").onclick=gTime}
+
+function gDay(){let step=0;const deck=shuffle(DAY.map((d,i)=>({d,i})));
+stage.innerHTML=`<h2>Stella's day</h2><p class="hint">Put Stella's day in order, from morning to night. Click the card that comes next and say: “First she wakes up. Then she…”</p>
+<div class="line" id="ln"><span style="opacity:.6">Morning →</span></div><div class="cards">${deck.map(c=>`<button class="card" data-i="${c.i}"><span>${c.d[0]}</span>${c.d[1]}</button>`).join("")}</div><div class="fb" id="fb"></div><button class="next" id="nx">Shuffle again ↺</button>`;
+const fb=$("#fb");
+stage.querySelectorAll(".cards .card").forEach(b=>b.onclick=()=>{if(+b.dataset.i===step){const c=b.cloneNode(true);c.disabled=true;$("#ln").appendChild(c);b.classList.add("used");step++;beep(true);fb.className="fb good";
+fb.textContent=step===DAY.length?"Well done! Now read Stella's whole day out loud.":`${step===1?"First":"Then"} she ${DAY[step-1][1]}.`}
+else{b.classList.remove("no");void b.offsetWidth;b.style.animation="shake .35s";setTimeout(()=>b.style.animation="",360);fb.className="fb bad";fb.textContent=`Not yet! What does she do after she ${step?DAY[step-1][1]:"…"}?`;if(!step)fb.textContent="Not yet! What does she do first in the morning?";beep(false)}});
+$("#nx").onclick=gDay}
+
+function gOften(){const it=pick(OFTEN),w=pick(WHEN),a=pick(ADV);const right=a[0];
+stage.innerHTML=`<h2>How often?</h2><p class="hint">Look at the ticks. ✓✓✓ = always · ✓ = sometimes · ✗ = never. Choose the word, then say the sentence.</p>
+<div class="row"><div><div class="big">${it[0]}</div><div class="ticks ${a[2]}">${a[1]}</div><p style="text-align:center"><span class="tag">${w}</span></p></div>
+<div><p class="q">Simon ______ ${it[1]} ${w}.</p><div class="opts">${ADV.map(x=>`<button class="opt">${x[0]}</button>`).join("")}</div><div class="fb" id="fb"></div><button class="next" id="nx">Next picture →</button></div></div>`;
+const bs=[...stage.querySelectorAll(".opt")];answer(bs,bs.find(b=>b.textContent===right),$("#fb"),`Yes! “Simon ${right} ${it[1]} ${w}.” Now: how often do YOU do it?`);$("#nx").onclick=gOften}
+
+function gSound(){let pts=0,left=45,cur=null,running=false;
+const all=Object.entries(SND).flatMap(([s,ws])=>ws.map(w=>[w,s]));
+stage.innerHTML=`<h2>Sound swat</h2><p class="hint">Say the word out loud. Is the end /s/, /z/ or /iz/? Swat it fast! Each team plays one 45-second round.</p>
+<div class="bar"><span>Score: <b id="pt">0</b></span><span>Time: <b id="tm">45</b>s</span></div>
+<div class="word" id="wd">Ready?</div><div class="fb" id="fb" style="text-align:center"></div>
+<div class="sounds">${Object.keys(SND).map(s=>`<button class="snd" data-s="${s}">${s}</button>`).join("")}</div><button class="next" id="go">Start round ▶</button>`;
+const wd=$("#wd"),fb=$("#fb");
+function nextW(){cur=pick(all);wd.textContent=cur[0];wd.style.animation="none";void wd.offsetWidth;wd.style.animation=""}
+stage.querySelectorAll(".snd").forEach(b=>b.onclick=()=>{if(!running)return;if(b.dataset.s===cur[1]){pts++;$("#pt").textContent=pts;beep(true);fb.className="fb good";fb.textContent=`${cur[0]} → ${cur[1]}`;nextW()}else{beep(false);fb.className="fb bad";fb.textContent="Listen again! Say it slowly."}});
+$("#go").onclick=()=>{pts=0;left=45;running=true;$("#pt").textContent=0;$("#tm").textContent=left;fb.textContent="";nextW();clearInterval(timer);
+timer=setInterval(()=>{left--;$("#tm").textContent=left;if(left<=0){clearInterval(timer);running=false;wd.textContent="Time's up!";fb.className="fb good";fb.textContent=`${pts} points! Add them to the team score.`;beep(true)}},1000)}}
+
+function gDays(){const i=Math.floor(Math.random()*7),type=pick(["after","before","missing"]);let q,right;
+if(type==="after"){q=`What day comes after ${DAYS[i]}?`;right=DAYS[(i+1)%7]}
+else if(type==="before"){q=`What day comes before ${DAYS[i]}?`;right=DAYS[(i+6)%7]}
+else{const s=Math.floor(Math.random()*5);const seq=DAYS.slice(s,s+3);right=seq[1];q=`${seq[0]}, ______, ${seq[2]}`}
+stage.innerHTML=`<h2>Days of the week</h2><p class="hint">Read the question. Click the right day. Then ask a friend: “What do you do on ${right}s?”</p>
+<p class="q" style="font-size:clamp(30px,4.4vw,52px)">${q}</p><div class="days">${DAYS.map(d=>`<button class="opt">${d}</button>`).join("")}</div><div class="fb" id="fb"></div><button class="next" id="nx">Next question →</button>`;
+const bs=[...stage.querySelectorAll(".opt")];answer(bs,bs.find(b=>b.textContent===right),$("#fb"),`Yes, ${right}! What do you do on ${right}s?`);$("#nx").onclick=gDays}
+
+function gFix(){const f=pick(FIX);const w=f[0].split(" ");
+stage.innerHTML=`<h2>Fix it!</h2><p class="hint">One word is wrong. Find it and click it, then say the correct sentence.</p>
+<div class="tok">${w.map((t,i)=>`<button data-i="${i}">${t}</button>`).join("")}</div><div class="fb" id="fb"></div><button class="next" id="nx">Next sentence →</button>`;
+const bs=[...stage.querySelectorAll(".tok button")];
+answer(bs,bs[f[1]],$("#fb"),"");
+bs[f[1]].addEventListener("click",()=>{bs[f[1]].textContent=f[2]+(f[1]===w.length-1?".":"");$("#fb").textContent=`Correct: “${w.map((t,i)=>i===f[1]?f[2]:t).join(" ")}”`});
+$("#nx").onclick=gFix}
+
+function gTTT(){const cats=shuffle(Object.keys(TTT));const own=Array(9).fill("");
+stage.innerHTML=`<h2>Tic-tac-toe quiz</h2><p class="hint">Team A is X, Team B is O. Choose a square and answer the question. Get three in a row to win!</p>
+<div class="ttt">${cats.map((c,i)=>`<button class="cell" data-i="${i}">${c}</button>`).join("")}</div><div class="win" id="win"></div><button class="next" id="nx">New game ↺</button>`;
+const cells=[...stage.querySelectorAll(".cell")];
+const L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function check(){for(const l of L){const v=own[l[0]];if(v&&l.every(k=>own[k]===v)){$("#win").textContent=`${v==="X"?"Team A":"Team B"} wins! 🎉`;score[v==="X"?"A":"B"]+=3;drawScore();beep(true);cells.forEach(c=>c.disabled=true);return}}if(own.every(Boolean))$("#win").textContent="It's a draw!"}
+cells.forEach(c=>c.onclick=()=>{if(own[c.dataset.i])return;const qa=pick(TTT[cats[c.dataset.i]]);
+$("#box").innerHTML=`<p class="tag" style="margin:0 0 12px">${cats[c.dataset.i]}</p><p class="q"></p><div class="ans" id="an"></div><div class="btns"><button class="bn" id="sh">Show answer</button><button class="bx" id="mx">Team A gets it (X)</button><button class="bo" id="mo">Team B gets it (O)</button><button class="bn" id="mc">Nobody</button></div>`;
+$("#box .q").textContent=qa[0];$("#modal").classList.add("on");
+$("#sh").onclick=()=>$("#an").textContent=qa[1];
+const close=v=>{$("#modal").classList.remove("on");if(v){own[c.dataset.i]=v;c.textContent=v;c.classList.add(v);beep(true);check()}};
+$("#mx").onclick=()=>close("X");$("#mo").onclick=()=>close("O");$("#mc").onclick=()=>close("")});
+$("#nx").onclick=gTTT}
+
+nav();
+}
+</script>
+</body>
+</html>

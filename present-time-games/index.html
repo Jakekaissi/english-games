@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Present Time Games</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Domine:wght@400..700&family=Nunito+Sans:wght@400;700;800&display=swap">
+<style>
+/* VOICE: lively classroom game show, readable from the back row
+   IDEA: a coursebook's green cover turned into a quiz-show console
+   PICTURE: the active game card itself, big sentence, big buttons
+   COLOUR and TYPE: forest green console, cream cards, amber accent; Domine + Nunito Sans
+   LAYOUT: modest title, tab row, one large game card; board grid for team play */
+:root{color-scheme:light dark;--bg:light-dark(#F3F0E6,#0B1A12);--ink:light-dark(#14301F,#ECF2EA);--soft:light-dark(#4A5A50,#A9BFAF);
+--con:#163F2A;--con2:#1F5238;--cream:#FAF8F2;--amber:#F2B544;--ok:#2E8B4A;--bad:#C2452D;--line:light-dark(#D6DCCF,#24402F)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 'Nunito Sans',Arial,sans-serif;overflow-x:clip}
+.band{padding:clamp(20px,3vw,40px) max(4vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:'Domine',Georgia,serif;margin:0;line-height:1.1;text-wrap:balance}
+h1{font-size:clamp(28px,4vw,44px)}
+.sub{color:var(--soft);margin:6px 0 0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 18px}
+nav a{flex:none;text-decoration:none;color:var(--ink);font-weight:800;padding:11px 18px;border-radius:999px;border:2px solid var(--line);min-height:44px}
+nav a[aria-current=page]{background:var(--con);border-color:var(--con);color:var(--cream)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.console{background:var(--con);color:var(--cream);border-radius:28px;padding:clamp(20px,4vw,48px);box-shadow:0 18px 40px -20px #0B1A1288}
+.bar{display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-weight:800;color:#CFE3D4;margin-bottom:22px}
+.bar .pts{color:var(--amber)}
+.meter{height:8px;background:#0E2C1D;border-radius:8px;overflow:hidden;margin-bottom:28px}
+.meter i{display:block;height:100%;background:var(--amber);transition:width .3s}
+.prompt{font-family:'Domine',Georgia,serif;font-size:clamp(24px,3.4vw,38px);line-height:1.3;margin:0 0 30px}
+.how{color:#CFE3D4;margin:0 0 14px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+button{font:inherit;cursor:pointer;min-height:48px;border-radius:16px;border:0}
+.opt{background:var(--cream);color:#14301F;font-weight:800;font-size:19px;padding:14px 18px;text-align:left;transition:transform .12s}
+.opt:hover:not(:disabled){transform:translateY(-2px)}
+.opt.ok{background:var(--ok);color:#fff}
+.opt.bad{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.fb{min-height:30px;margin:20px 0 0;font-size:19px;font-weight:700}
+.fb .y{color:#8FE0A6}.fb .n{color:#FFB4A3}
+.go{background:var(--amber);color:#14301F;font-weight:800;padding:12px 26px;margin-top:18px}
+.ghost{background:transparent;color:inherit;border:2px solid currentColor;font-weight:700;padding:8px 16px}
+.gap{display:inline-block;width:min(100%,11em);font:inherit;font-size:.9em;padding:4px 10px;border:0;border-bottom:4px solid var(--amber);background:#0E2C1D;color:var(--cream);border-radius:8px 8px 0 0}
+.gap.ok{border-color:#8FE0A6}.gap.bad{border-color:#FFB4A3}
+.hint{color:var(--amber);font-style:italic}
+.end{text-align:center;padding:20px 0}
+.end .big{font-family:'Domine',Georgia,serif;font-size:clamp(56px,10vw,110px);color:var(--amber);line-height:1}
+.teams{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:22px}
+.team{flex:1 1 200px;background:var(--con2);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.team input{font:inherit;font-weight:800;font-size:18px;background:transparent;border:0;border-bottom:2px dashed #5E8A6E;color:var(--cream);padding:2px 0;width:100%}
+.team .sc{font-family:'Domine',Georgia,serif;font-size:40px;color:var(--amber);line-height:1.1}
+.team .adj{display:flex;gap:8px}.team .adj button{min-height:44px;flex:1;background:#0E2C1D;color:var(--cream);font-weight:800}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.board .cat{font-weight:800;text-align:center;font-size:15px;color:#CFE3D4;padding:6px 2px;display:flex;align-items:end;justify-content:center;line-height:1.25}
+.tile{background:var(--amber);color:#14301F;font-family:'Domine',Georgia,serif;font-weight:700;font-size:clamp(20px,3vw,32px);min-height:72px}
+.tile:disabled{background:#0E2C1D;color:#3F6A50;cursor:default}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.modal{position:fixed;inset:0;background:#06120BCC;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.modal[hidden]{display:none}
+.card{background:var(--cream);color:#14301F;border-radius:26px;padding:clamp(22px,4vw,44px);width:min(860px,100%);max-height:92vh;overflow:auto}
+.card .tag{font-weight:800;color:#2E7D3A}
+.card .prompt{margin:10px 0 22px}
+.card .ans{font-family:'Domine',Georgia,serif;font-size:clamp(22px,3vw,32px);color:#1F6B2E;background:#EAF1E6;border-radius:16px;padding:16px 20px;margin:0 0 20px}
+.award{display:flex;flex-wrap:wrap;gap:10px}
+.award button{background:var(--con);color:var(--cream);font-weight:800;padding:10px 18px}
+.award .none{background:#D6DCCF;color:#14301F}
+.note{color:var(--soft);font-size:14px;margin-top:18px}
+@media(max-width:600px){.board{gap:6px}.board .cat{font-size:12px}.tile{min-height:56px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="band">
+<h1>Present time: practice games</h1>
+<p class="sub">Unit 1 Grammar · present simple, emphatic present simple and present continuous</p>
+<nav>
+<a href="#sorter" data-tab="sorter">Name the use</a>
+<a href="#gapfill" data-tab="gapfill">Gap fill</a>
+<a href="#mistake" data-tab="mistake">Spot the mistake</a>
+<a href="#showdown" data-tab="showdown">Team showdown</a>
+</nav>
+<section id="sorter" class="console"></section>
+<section id="gapfill" class="console" hidden></section>
+<section id="mistake" class="console" hidden></section>
+<section id="showdown" class="console" hidden>
+<div class="teams" id="teams"></div>
+<div class="board" id="board"></div>
+<div class="tools"><button class="ghost" id="addT">Add team</button><button class="ghost" id="remT">Remove team</button><button class="ghost" id="resetB">New game</button></div>
+<p class="note" style="color:#A9BFAF">Teacher-led: click a tile, read the question aloud, reveal the answer, then award the points. Use + and − to adjust scores by 100.</p>
+</section>
+</div>
+<div class="modal" id="modal" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="mq"><p class="tag" id="mt"></p><p class="prompt" id="mq"></p><p class="ans" id="ma" hidden></p><button class="go" id="reveal">Show answer</button><div class="award" id="aw" hidden></div></div></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+
+const USES=['General truth','Current habit','Permanent situation or state','Joke or informal story','Live sports commentary','Newspaper headline','Review or summary','Instructions or directions','Proverb or saying','Future: fixed event','Future: time clause','Emphatic: contrast','Emphatic: strong feeling','Action happening now','Action happening around now','Temporary situation','Changing situation','Annoying or amusing habit','Background in a story','Future: arrangement'];
+const SORT=[
+['The sun rises in the east.','General truth'],
+['Light travels faster than sound.','General truth'],
+['I check my phone the moment I wake up.','Current habit'],
+['We rarely eat out during the week.','Current habit'],
+['My parents own a small café in Da Nang.','Permanent situation or state'],
+['She speaks three languages fluently.','Permanent situation or state'],
+['So, this penguin walks into a library and asks for a book about fish …','Joke or informal story'],
+['Nguyen shoots from distance … and it hits the post!','Live sports commentary'],
+['PRIME MINISTER OPENS NEW BRIDGE','Newspaper headline'],
+['In the final chapter, the detective finally reveals the killer.','Review or summary'],
+['First you mix the flour and the eggs, then you add the milk.','Instructions or directions'],
+['Every cloud has a silver lining.','Proverb or saying'],
+['The flight leaves at 6.40 on Friday morning.','Future: fixed event'],
+['Call me as soon as you get to the station.','Future: time clause'],
+['I didn’t enjoy the lecture, but I do understand the topic now.','Emphatic: contrast'],
+['I do wish you’d listen to me!','Emphatic: strong feeling'],
+['Quiet, please. I’m trying to concentrate.','Action happening now'],
+['I’m reading a fascinating book about memory at the moment.','Action happening around now'],
+['My sister’s working in a hotel until she finds a teaching job.','Temporary situation'],
+['The climate is getting warmer every year.','Changing situation'],
+['You’re always interrupting me!','Annoying or amusing habit'],
+['A woman walks into a bank. She’s wearing a huge yellow hat …','Background in a story'],
+['We’re having a party on Saturday. Can you come?','Future: arrangement']];
+
+const GAPS=[
+['Most students','find','the first week of university exhausting.',['find']],
+['Be quiet! I','try','to listen to the lecture.',['\'m trying','am trying']],
+['Our professor','not / usually / give','homework on Fridays.',['doesn\'t usually give','does not usually give']],
+['More and more young people','choose','to study abroad.',['are choosing','\'re choosing']],
+['Kim','always / lose','her keys! It drives me mad.',['\'s always losing','is always losing']],
+['The lecture','start','at 9.00 tomorrow, so don’t be late.',['starts']],
+['I’ll text you as soon as I','get','my results.',['get']],
+['She','stay','with friends while her flat is being repainted.',['\'s staying','is staying']],
+['“You never help me.” “That’s not true. I','help','you!”',['do help']],
+['What','you / do','this evening? Want to see a film?',['are you doing']],
+['Water','freeze','at 0°C.',['freezes']],
+['Look, the sun','come','out!',['\'s coming','is coming']],
+['I','not / believe','a word he says.',['don\'t believe','do not believe']],
+['Ronaldo','take','the penalty … and he scores!',['takes']],
+['The novel','tell','the story of two brothers in post-war Hanoi.',['tells']]];
+
+const MIST=[
+['When I will finish this essay, I’ll go to bed.',false,'When I <b>finish</b> this essay … (no will in time clauses)'],
+['Term ends on 21st December.',true,'Correct: a fixed event in the calendar.'],
+['Look! It snows!',false,'Look! It<b>’s snowing</b>! (happening now)'],
+['She’s always forgetting my birthday!',true,'Correct: an annoying habit with always.'],
+['He does knows a lot about psychology.',false,'He does <b>know</b> … (base form after does)'],
+['I’m usually walking to work, but today I take the bus.',false,'I usually <b>walk</b> … but today I<b>’m taking</b> the bus.'],
+['The film ends with the hero leaving town.',true,'Correct: a summary of a film.'],
+['Are you meeting Tom tonight?',true,'Correct: a future arrangement.'],
+['Water is boiling at 100°C.',false,'Water <b>boils</b> at 100°C. (general truth)'],
+['I do like your new haircut!',true,'Correct: emphatic, strong feeling.'],
+['My cousin lives with us for the time being.',false,'My cousin<b>’s living</b> with us for the time being. (temporary)'],
+['You turn left at the bank and the café is on your right.',true,'Correct: directions.'],
+['I don’t go usually to early lectures.',false,'I don’t <b>usually go</b> … (adverb before the main verb)'],
+['More and more people are recognising the value of languages.',true,'Correct: a changing situation.']];
+
+const CATS=['Name that use','Fix it','Simple or continuous?','Emphatic!','Signal words'];
+const BQ=[
+[['“HAWKING WINS NOBEL PRIZE”: which use?','Newspaper headline'],['“Too many cooks spoil the broth.”: which use?','Proverb or saying'],['“Dan’s always coming up with the craziest ideas!”: which use?','Annoying or amusing habit (always + continuous)'],['“I’ll be so relieved when I finish this crossword.”: which use of finish?','The future in a time clause']],
+[['Listen! Somebody sings next door.','Somebody <b>is singing</b> next door.'],['She does speaks French very well.','She does <b>speak</b> French …'],['I’ll call you when I will arrive.','I’ll call you when I <b>arrive</b>.'],['My cousin lives with us until his flat is ready.','My cousin <b>is living</b> with us … (temporary)']],
+[['The boys ___ (do) their homework right now.','are doing'],['Angie ___ (teach) French at a local adult education centre.','teaches'],['When ___ you ___ (take) your driving test?','are … taking'],['So, a man ___ (go) to see his psychiatrist. He ___ (carry) a bag full of honey …','goes … ’s carrying']],
+[['Make it emphatic: “I like playing word games!”','I <b>do like</b> playing word games!'],['Disagree emphatically: “You don’t know anything about psychology.”','I <b>do know</b> something about psychology!'],['Which word is stressed? “He does know the answer.”','<b>does</b>'],['Complete: “She doesn’t enjoy lectures, but she ___ (enjoy) seminars.”','<b>does enjoy</b>']],
+[['Simple or continuous? “nowadays”','Present simple'],['Simple or continuous? “for the time being”','Present continuous'],['Name three phrases from the unit that mean “not often”.','rarely, seldom, from time to time, every now and then'],['Which phrase appears in BOTH signal-word lists?','It’s / That’s the last time']]];
+
+/* routing */
+const VIEWS=['sorter','gapfill','mistake','showdown'];
+function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'sorter';VIEWS.forEach(x=>{$('#'+x).hidden=x!==v;$('[data-tab='+x+']').setAttribute('aria-current',x===v?'page':'false')})}
+addEventListener('hashchange',route);
+
+function head(i,n,score){return `<div class="bar"><span>Question ${i+1} of ${n}</span><span class="pts">Score ${score}</span></div><div class="meter"><i style="width:${i/n*100}%"></i></div>`}
+function endScreen(el,score,n,again){el.innerHTML=`<div class="end"><p class="big">${score}/${n}</p><p class="prompt" style="margin:16px 0 0">${score===n?'Perfect round!':score>=n*.7?'Great work!':'Keep practising!'}</p><button class="go" id="${el.id}-again">Play again</button></div>`;$('#'+el.id+'-again').onclick=again}
+
+/* 1. name the use */
+const S={};
+function sorterStart(){S.list=shuffle(SORT).slice(0,12);S.i=0;S.score=0;sorterQ()}
+function sorterQ(){const el=$('#sorter');if(S.i>=S.list.length)return endScreen(el,S.score,S.list.length,sorterStart);
+const [sent,use]=S.list[S.i];const opts=shuffle([use,...shuffle(USES.filter(u=>u!==use)).slice(0,3)]);
+el.innerHTML=head(S.i,S.list.length,S.score)+`<p class="how">Which use of the present tense is this?</p><p class="prompt">${esc(sent)}</p><div class="opts">${opts.map(o=>`<button class="opt">${esc(o)}</button>`).join('')}</div><p class="fb" id="sfb"></p>`;
+el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=b.textContent===use;if(right)S.score++;
+el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if(x.textContent===use)x.classList.add('ok')});if(!right)b.classList.add('bad');
+$('#sfb').innerHTML=(right?'<span class="y">Correct!</span>':`<span class="n">Not quite.</span> It’s <b>${esc(use)}</b>.`)+'<br><button class="go" id="snext">Next</button>';
+const n=$('#snext');n.onclick=()=>{S.i++;sorterQ()};n.focus()})}
+
+/* 2. gap fill */
+const G={};
+const norm=s=>s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?,]+$/,'').replace(/\s+/g,' ').trim();
+function gapStart(){G.list=shuffle(GAPS).slice(0,10);G.i=0;G.score=0;gapQ()}
+function gapQ(){const el=$('#gapfill');if(G.i>=G.list.length)return endScreen(el,G.score,G.list.length,gapStart);
+const [a,hint,b,ans]=G.list[G.i];
+el.innerHTML=head(G.i,G.list.length,G.score)+`<p class="how">Type the correct form of the verb. Press Enter to check.</p><p class="prompt">${esc(a)} <input class="gap" id="gin" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your answer"> <span class="hint">(${esc(hint)})</span> ${esc(b)}</p><button class="go" id="gchk">Check</button><p class="fb" id="gfb"></p>`;
+const inp=$('#gin');inp.focus();let done=false;
+const check=()=>{if(done){G.i++;return gapQ()}const v=norm(inp.value);if(!v)return;done=true;const right=ans.some(x=>norm(x)===v||norm(x).replace(/^'/,'')===v);
+if(right)G.score++;inp.classList.add(right?'ok':'bad');inp.readOnly=true;
+$('#gfb').innerHTML=right?'<span class="y">Correct!</span>':`<span class="n">Not quite.</span> Answer: <b>${esc(ans.join(' / '))}</b>`;$('#gchk').textContent='Next';$('#gchk').focus()};
+$('#gchk').onclick=check;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();check()}}}
+
+/* 3. spot the mistake */
+const M={};
+function mStart(){M.list=shuffle(MIST).slice(0,10);M.i=0;M.score=0;M.streak=0;mQ()}
+function mQ(){const el=$('#mistake');if(M.i>=M.list.length)return endScreen(el,M.score,M.list.length,mStart);
+const [sent,ok,fix]=M.list[M.i];
+el.innerHTML=head(M.i,M.list.length,M.score)+`<p class="how">Is this sentence correct? Streak: <b class="hint" style="font-style:normal">${M.streak}</b></p><p class="prompt">${esc(sent)}</p><div class="opts"><button class="opt" data-v="1">Correct</button><button class="opt" data-v="0">Has a mistake</button></div><p class="fb" id="mfb"></p>`;
+el.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const right=(b.dataset.v==='1')===ok;if(right){M.score++;M.streak++}else M.streak=0;
+el.querySelectorAll('.opt').forEach(x=>{x.disabled=true;if((x.dataset.v==='1')===ok)x.classList.add('ok')});if(!right)b.classList.add('bad');
+$('#mfb').innerHTML=(right?'<span class="y">Yes!</span> ':'<span class="n">Not quite.</span> ')+fix+'<br><button class="go" id="mnext">Next</button>';
+const n=$('#mnext');n.onclick=()=>{M.i++;mQ()};n.focus()})}
+
+/* 4. team showdown */
+let teams=[{n:'Team A',s:0},{n:'Team B',s:0}],used=new Set(),cur=null;
+function drawTeams(){$('#teams').innerHTML=teams.map((t,i)=>`<div class="team"><input value="${esc(t.n)}" data-i="${i}" aria-label="Team name"><span class="sc">${t.s}</span><div class="adj"><button data-i="${i}" data-d="-100" aria-label="Subtract 100">−</button><button data-i="${i}" data-d="100" aria-label="Add 100">+</button></div></div>`).join('');
+$('#teams').querySelectorAll('input').forEach(x=>x.oninput=()=>{teams[x.dataset.i].n=x.value||'Team'});
+$('#teams').querySelectorAll('.adj button').forEach(b=>b.onclick=()=>{teams[b.dataset.i].s+=+b.dataset.d;drawTeams()})}
+function drawBoard(){let h=CATS.map(c=>`<div class="cat">${esc(c)}</div>`).join('');
+for(let r=0;r<4;r++)for(let c=0;c<5;c++){const k=c+'-'+r;h+=`<button class="tile" data-k="${k}" ${used.has(k)?'disabled':''} aria-label="${esc(CATS[c])} for ${(r+1)*100}">${used.has(k)?'':(r+1)*100}</button>`}
+$('#board').innerHTML=h;$('#board').querySelectorAll('.tile').forEach(b=>b.onclick=()=>openQ(b.dataset.k))}
+function openQ(k){const [c,r]=k.split('-').map(Number);const [q,a]=BQ[c][r];cur={k,v:(r+1)*100};
+$('#mt').textContent=CATS[c]+' · '+cur.v;$('#mq').textContent=q;$('#ma').innerHTML=a;$('#ma').hidden=true;$('#aw').hidden=true;$('#reveal').hidden=false;
+$('#aw').innerHTML=teams.map((t,i)=>`<button data-i="${i}">+${cur.v} to ${esc(t.n)}</button>`).join('')+'<button class="none" data-i="-1">No points</button>';
+$('#aw').querySelectorAll('button').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(i>=0)teams[i].s+=cur.v;used.add(cur.k);closeQ()});
+$('#modal').hidden=false;$('#reveal').focus()}
+function closeQ(){$('#modal').hidden=true;cur=null;drawTeams();drawBoard()}
+$('#reveal').onclick=()=>{$('#ma').hidden=false;$('#aw').hidden=false;$('#reveal').hidden=true;$('#aw button').focus()};
+$('#modal').onclick=e=>{if(e.target.id==='modal'){$('#modal').hidden=true;cur=null}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#modal').hidden){$('#modal').hidden=true;cur=null}});
+$('#addT').onclick=()=>{if(teams.length<4){teams.push({n:'Team '+'ABCD'[teams.length],s:0});drawTeams()}};
+$('#remT').onclick=()=>{if(teams.length>1){teams.pop();drawTeams()}};
+$('#resetB').onclick=()=>{used=new Set();teams.forEach(t=>t.s=0);drawTeams();drawBoard()};
+
+route();sorterStart();gapStart();mStart();drawTeams();drawBoard();
+document.querySelector('[data-tab=sorter]').blur();
+}
+</script>
+</body>
+</html>

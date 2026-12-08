@@ -1,0 +1,532 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>At Home Toy House</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: a toy house cut open like a doll's house. Every level plays on the same house: rooms are big tap targets, furniture lives in a tray below. Single bright look on purpose (classroom board). */
+:root{
+  --floor:#FFE7A3; --paper:#FFFFFF; --ink:#2B2A4C; --ink2:#5D5B7A;
+  --roof:#E8577A; --teal:#1E9E9A; --sun:#FFC23D; --sky:#DDF1F0;
+  --ok:#23885B; --okbg:#DCF5E7; --bad:#C63B4A; --badbg:#FCE0E4;
+  --r-bath:#BFE9DC; --r-bed:#E7D6F5; --r-living:#FFD6BF; --r-kitchen:#FFF0A6; --r-hall:#CDE3F8;
+  --display:"Fredoka","Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:18px 40px}
+.wrap{max-width:980px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:4px solid var(--teal);outline-offset:3px}
+
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.badge{flex:none;width:56px;height:56px;display:grid;place-items:center;background:var(--sun);font-family:var(--display);font-weight:700;font-size:32px;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+h1{font-size:clamp(30px,6vw,50px);font-weight:700;color:var(--teal)}
+.sub{margin:0;color:var(--ink2);font-weight:700;font-size:15px}
+.pill{display:flex;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.pill[aria-pressed="false"]{opacity:.6}
+
+/* level picker */
+.levels{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:22px}
+@media (max-width:760px){.levels{grid-template-columns:1fr}}
+.level{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:16px;text-align:left;display:flex;flex-direction:column;gap:6px;box-shadow:0 6px 0 var(--ink);transition:transform .15s}
+.level:hover{transform:translateY(-4px)}
+.level .n{align-self:flex-start;background:var(--roof);color:var(--paper);font-family:var(--display);font-weight:700;padding:0 10px;border-radius:8px;font-size:15px}
+.level h3{font-size:26px;font-weight:700}
+.level .lang{font-weight:800;color:var(--teal);font-size:16px}
+.level p{margin:0;color:var(--ink2);font-weight:700;font-size:15px;flex:1}
+.level .best{font-size:22px;letter-spacing:3px;color:#DAD8E6}
+.best b,.stars b{color:var(--sun);font-weight:400}
+.words{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--paper);border:3px dashed var(--ink2);border-radius:16px;padding:12px 14px}
+.words .w{display:flex;align-items:center;gap:6px;font-weight:800;background:var(--sky);border-radius:12px;padding:4px 12px 4px 6px;border:0}
+.words .w svg{width:36px;height:36px}
+.words strong{font-family:var(--display);font-size:18px;margin-right:4px}
+
+/* game card */
+.game{background:var(--paper);border:3px solid var(--ink);border-radius:20px;padding:16px clamp(12px,3vw,26px) 22px;box-shadow:0 8px 0 var(--ink)}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin-bottom:4px}
+.gbar h2{font-size:clamp(24px,4.4vw,34px);font-weight:700;flex:1;min-width:0}
+.btn{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 16px;font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--sun)}
+.meta{display:flex;gap:8px;font-weight:800;font-variant-numeric:tabular-nums}
+.meta span{background:var(--sky);border-radius:999px;padding:4px 12px}
+.howto{margin:0 0 14px;color:var(--ink2);font-weight:700}
+.say{flex:none;width:50px;height:50px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
+.say svg{width:24px;height:24px}
+.speech{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;margin:4px 0 16px}
+.bubble{border:3px solid var(--ink);border-radius:18px;padding:8px 18px;font-family:var(--display);font-weight:600;font-size:clamp(20px,4vw,30px);background:var(--sky);max-width:100%;text-align:center}
+.bubble em{font-style:normal;color:var(--roof)}
+.feedback{min-height:56px;margin-top:16px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 14px;text-align:center;font-weight:800;font-size:18px}
+.feedback .msg{padding:8px 16px;border-radius:12px}
+.feedback .ok{background:var(--okbg);color:var(--ok)}
+.feedback .no{background:var(--badbg);color:var(--bad)}
+
+/* level 1: mystery box */
+.mystery{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;align-items:center}
+@media (max-width:640px){.mystery{grid-template-columns:1fr}}
+.box{position:relative;width:min(300px,100%);aspect-ratio:1;margin:0 auto;border:4px solid var(--ink);border-radius:18px;background:var(--floor);overflow:hidden}
+.box > svg{position:absolute;inset:8%;width:84%;height:84%}
+.cover{position:absolute;inset:0;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.cover i{background:var(--roof);border:2px solid var(--paper);transition:opacity .35s,transform .35s;display:grid;place-items:center;color:var(--paper);font-family:var(--display);font-size:28px;font-style:normal;font-weight:700}
+.cover i:nth-child(even){background:var(--teal)}
+.cover i.gone{opacity:0;transform:scale(.6)}
+.answers{display:flex;flex-direction:column;gap:12px}
+.choice{background:var(--sky);border:3px solid var(--ink);border-radius:14px;padding:12px 20px;font-weight:800;font-size:21px;box-shadow:0 4px 0 var(--ink);text-align:center}
+.right{background:var(--okbg)!important;border-color:var(--ok)!important;box-shadow:0 0 0 4px var(--ok)!important}
+.wrong{background:var(--badbg)!important;border-color:var(--bad)!important;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+/* the house */
+.house{max-width:720px;margin:0 auto}
+.roof{height:clamp(56px,10vw,90px);background:var(--roof);clip-path:polygon(50% 0,100% 100%,0 100%);margin:0 -10px;position:relative}
+.rooms{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;background:var(--ink);border:6px solid var(--ink);border-top:0;border-radius:0 0 10px 10px}
+.room{grid-column:span 3;position:relative;min-height:clamp(120px,20vw,160px);border:0;border-radius:4px;padding:6px 6px 0;display:flex;flex-direction:column;align-items:stretch;text-align:left;background:var(--rc)}
+.room.down{grid-column:span 2}
+.room .lab{font-family:var(--display);font-weight:600;font-size:clamp(14px,2.6vw,18px);background:rgba(255,255,255,.75);border-radius:8px;padding:0 8px;align-self:flex-start}
+.room .fix{position:absolute;left:6px;bottom:0;width:clamp(56px,11vw,90px);opacity:.9;pointer-events:none}
+.room .things{flex:1;display:flex;flex-wrap:wrap;align-content:flex-start;justify-content:flex-end;gap:2px;padding-top:4px}
+.room .things svg{width:clamp(38px,7.5vw,56px);height:clamp(38px,7.5vw,56px);animation:drop .35s ease-out}
+@keyframes drop{from{transform:translateY(-14px);opacity:0}}
+.room.pickme{outline:4px dashed var(--sun);outline-offset:-6px}
+.room:hover{filter:brightness(1.04)}
+.room.right{box-shadow:inset 0 0 0 5px var(--ok)!important}
+.room.wrong{box-shadow:inset 0 0 0 5px var(--bad)!important}
+.ground{height:14px;background:var(--teal);border-radius:8px;margin:0 -10px}
+.tray{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin:16px 0 0}
+.thing{background:var(--floor);border:3px solid var(--ink);border-radius:14px;padding:4px 10px 6px;display:flex;flex-direction:column;align-items:center;font-weight:800;font-size:15px}
+.thing svg{width:56px;height:56px}
+.thing[aria-pressed="true"]{background:var(--sun);transform:translateY(-4px);box-shadow:0 4px 0 var(--ink)}
+.thing:disabled{opacity:.3;cursor:default}
+.tf{display:flex;justify-content:center;gap:14px;margin-top:14px}
+.tf .choice{min-width:9em}
+
+.result{text-align:center;padding:16px 0 4px}
+.stars{font-size:clamp(52px,12vw,84px);letter-spacing:8px;color:#DAD8E6;line-height:1.1}
+.result .big{font-size:clamp(32px,7vw,52px);font-weight:700}
+.result p{font-size:20px;font-weight:800;margin:8px 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.sect{font-size:clamp(26px,5vw,34px);font-weight:700;color:var(--roof);margin:0 0 12px}
+.level.fun .n{background:var(--teal)}
+.startcard{text-align:center;padding:26px 10px}
+.startcard .big{font-family:var(--display);font-weight:700;font-size:clamp(28px,6vw,44px);margin:0 0 8px}
+.startcard p{font-weight:700;color:var(--ink2)}
+.modes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+
+/* torch hunt */
+.scene{position:relative;width:100%;max-width:760px;margin:0 auto;aspect-ratio:16/10;border:4px solid var(--ink);border-radius:16px;overflow:hidden;
+  background:linear-gradient(var(--r-living) 0 70%,var(--floor) 70% 100%);touch-action:none;cursor:crosshair}
+.hid{position:absolute;width:15%;aspect-ratio:1;border:0;background:none;padding:0;border-radius:12px}
+.hid svg{width:100%;height:100%;display:block}
+.dark{position:absolute;inset:0;pointer-events:none;z-index:2;transition:opacity .4s;
+  background:radial-gradient(circle at var(--x,50%) var(--y,50%),transparent 0,transparent clamp(46px,8vw,84px),rgba(22,20,46,.97) clamp(80px,14vw,140px))}
+.scene.lit .dark{opacity:0}
+
+/* memory match */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}
+@media (max-width:520px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{position:relative;aspect-ratio:1;border:0;padding:0;background:none;perspective:700px}
+.card .face{position:absolute;inset:0;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .4s}
+.card .back{background:var(--teal) repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 10px,transparent 10px 20px);color:var(--paper);font-family:var(--display);font-weight:700;font-size:clamp(30px,6vw,44px)}
+.card .front{background:var(--paper);transform:rotateY(180deg);font-family:var(--display);font-weight:600;font-size:clamp(16px,3.6vw,26px);padding:6px;text-align:center;line-height:1.1;overflow-wrap:anywhere}
+.card .front svg{width:82%;height:82%}
+.card.up .back{transform:rotateY(-180deg)}
+.card.up .front{transform:rotateY(0)}
+.card.done .front{background:var(--okbg);border-color:var(--ok)}
+
+/* tug of war */
+.rope{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.team{font-family:var(--display);font-weight:700;font-size:20px;padding:2px 12px;border-radius:10px;color:#fff;border:3px solid var(--ink)}
+.team.red{background:#D9473B}.team.blue{background:#3D7FC1}
+.track{position:relative;flex:1;height:44px;min-width:0}
+.track::before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;background:#B98558;border-radius:3px}
+.mid{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.knot{position:absolute;left:50%;top:7px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);transition:left .5s cubic-bezier(.3,1.6,.5,1)}
+.tq{text-align:center;margin-bottom:14px;display:flex;flex-direction:column;align-items:center;gap:6px}
+.tq .tpic{width:min(140px,38vw)}
+.tq .tpic.wide{width:min(220px,60vw)}
+.tq .tpic svg{width:100%;display:block}
+.tqq{font-family:var(--display);font-weight:600;font-size:clamp(22px,4.4vw,30px)}
+.miniroom{position:relative;width:min(280px,72vw);height:150px;background:var(--rc);border:4px solid var(--ink);border-radius:10px}
+.miniroom .mr-thing{position:absolute;right:16px;top:12px;width:84px}
+.miniroom .mr-fix{position:absolute;left:8px;bottom:0;width:120px}
+.miniroom svg{width:100%;display:block}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:16px;border:3px solid var(--ink);min-width:0}
+.side.red{background:#FBE1DC}.side.blue{background:#DCEBFA}
+.side.out{opacity:.45}
+.tbtn{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font-weight:800;font-size:clamp(14px,2.8vw,19px);box-shadow:0 4px 0 var(--ink);overflow-wrap:anywhere}
+.winner{text-align:center;padding:20px 0}
+.winner .team{display:inline-block;font-size:clamp(30px,7vw,52px);padding:6px 20px}
+/* ===== Book theme: matches the Unit 4 pages (yellow unit star, white title outlined in blue, blue activity stars, pale-blue page tags) ===== */
+:root{--bk-blue:#1F74C8;--bk-yellow:#FFC72C;--bk-navy:#22305A;--bk-pale:#E1EEFA;--bk-page:#EDF5FB;--ink:#22305A;
+  --star:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+body{background:var(--bk-page);color:var(--bk-navy)}
+.badge{width:70px;height:70px;background:var(--bk-yellow);clip-path:var(--star)}
+.badge span{color:#fff;font-size:38px;margin-top:6px;
+  text-shadow:2px 0 var(--bk-blue),-2px 0 var(--bk-blue),0 2px var(--bk-blue),0 -2px var(--bk-blue),2px 2px var(--bk-blue),-2px -2px var(--bk-blue),2px -2px var(--bk-blue),-2px 2px var(--bk-blue)}
+h1{color:#fff;
+  text-shadow:3px 0 var(--bk-blue),-3px 0 var(--bk-blue),0 3px var(--bk-blue),0 -3px var(--bk-blue),2px 2px var(--bk-blue),-2px -2px var(--bk-blue),2px -2px var(--bk-blue),-2px 2px var(--bk-blue),0 7px 0 rgba(34,48,90,.16)}
+.game,.level{border:0;border-radius:24px;box-shadow:0 2px 0 rgba(34,48,90,.06),0 12px 30px rgba(34,48,90,.13)}
+.level .n{background:var(--bk-blue)}
+.level.fun .n{background:var(--roof)}
+.level .lang{color:var(--bk-blue)}
+.lvtop{display:flex;align-items:center;gap:8px}
+.bstar{flex:none;width:50px;height:50px;position:relative;display:grid;place-items:center;background:#fff;clip-path:var(--star)}
+.bstar::before{content:"";position:absolute;inset:4px;background:var(--bk-blue);clip-path:var(--star)}
+.bstar span{position:relative;color:#fff;font-family:var(--display);font-weight:700;font-size:22px;margin-top:5px}
+.gbar h2{color:var(--bk-navy)}
+.howto{display:flex;align-items:center;gap:10px;font-size:clamp(17px,2.6vw,20px);font-weight:800;color:var(--bk-navy)}
+.howto::before{content:"";flex:none;width:36px;height:36px;background:var(--bk-blue);clip-path:var(--star)}
+.bubble{position:relative;background:#fff;border-color:var(--teal);border-radius:22px}
+.bubble::after{content:"";position:absolute;left:30px;bottom:-9px;width:14px;height:14px;background:#fff;border-left:3px solid var(--teal);border-bottom:3px solid var(--teal);transform:rotate(-45deg)}
+.words{border:0;background:#fff;box-shadow:0 8px 22px rgba(34,48,90,.1)}
+.words .w{background:var(--bk-pale)}
+.booktag{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:fit-content;max-width:100%;margin:22px 0 -22px;background:var(--bk-pale);border-radius:14px 14px 0 0;padding:8px 16px;font-size:14.5px;font-weight:600;color:var(--bk-navy)}
+.booktag b{font-weight:800}
+.booktag .pg{font-weight:800;margin-left:6px}
+.hubtag{margin:0 0 18px;border-radius:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.voicepick select{font:inherit;font-weight:700;color:inherit;border:0;background:transparent;max-width:min(50vw,230px);cursor:pointer}
+/* ===== Cover theme: blue Level 2 cover (layered blue background, white title with blue outline, yellow-rimmed number) ===== */
+body{background-color:#3A86CF;
+  background-image:repeating-radial-gradient(circle at 35% 30%,rgba(255,255,255,.07) 0 80px,rgba(0,30,90,.06) 80px 160px);background-attachment:fixed}
+h1{color:#fff;
+  text-shadow:3px 0 #17549A,-3px 0 #17549A,0 3px #17549A,0 -3px #17549A,2px 2px #17549A,-2px -2px #17549A,2px -2px #17549A,-2px 2px #17549A,
+    6px 0 #6FB2EC,-6px 0 #6FB2EC,0 6px #6FB2EC,0 -6px #6FB2EC,4px 4px #6FB2EC,-4px -4px #6FB2EC,4px -4px #6FB2EC,-4px 4px #6FB2EC,0 10px 0 rgba(0,30,90,.25)}
+.sub{color:#fff;opacity:.95}
+.badge{background:#fff;position:relative}
+.badge::before{content:"";position:absolute;inset:5px;background:var(--bk-yellow);clip-path:var(--star)}
+.badge span{position:relative;color:var(--bk-blue);text-shadow:2px 0 #fff,-2px 0 #fff,0 2px #fff,0 -2px #fff,2px 2px #fff,-2px -2px #fff,2px -2px #fff,-2px 2px #fff}
+.sect{color:#fff;text-shadow:2px 0 #17549A,-2px 0 #17549A,0 2px #17549A,0 -2px #17549A,0 5px 0 rgba(0,30,90,.2)}
+.game,.level,.words,.hubtag{box-shadow:0 10px 0 rgba(0,30,90,.22)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand"><div class="badge" aria-hidden="true"><span>4</span></div>
+      <div><h1>At home: Toy House</h1><p class="sub">Unit 4 · Lesson 16 · mirror, mat, sofa, phone, lamp, clock</p></div></div>
+    <div class="tools"><label class="pill voicepick" for="voiceSel">Voice <select id="voiceSel"><option>Device voice</option></select></label>
+    <button class="pill" id="soundBtn" aria-pressed="true" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span>Sound on</span></button></div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+const C={ink:'#2B2A4C',roof:'#E8577A',teal:'#1E9E9A',sun:'#FFC23D',wood:'#C98B4E',glass:'#CDEFFB',paper:'#FFFFFF',grey:'#C9CEDB',plum:'#8C63D9',blue:'#4C8FD6',green:'#4E9F5A',cream:'#FFF4DA'};
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rand=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fb=html=>{$('#fb').innerHTML=html};
+
+/* sound */
+let soundOn=true,actx=null;
+$('#soundBtn').onclick=e=>{soundOn=!soundOn;const b=e.currentTarget;b.setAttribute('aria-pressed',soundOn);b.querySelector('span').textContent=soundOn?'Sound on':'Sound off';if(!soundOn)try{speechSynthesis.cancel()}catch(_){}};
+/* voice: picks a clear English voice by default; the teacher can change it in the header */
+const NOVELTY=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox/i;
+const PREF=[/Google UK English Female/i,/Serena/i,/Kate/i,/Martha/i,/Stephanie/i,/Sonia|Libby|Maisie|Hazel/i,/Samantha/i,/Karen/i,/Moira/i,/Google UK English Male/i,/Daniel/i];
+let voiceName=null;try{voiceName=localStorage.getItem('toyhouse-voice')}catch(e){}
+function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!NOVELTY.test(v.name))}catch(e){return[]}}
+function pickVoice(){
+  const vs=enVoices();if(!vs.length)return null;
+  if(voiceName){const v=vs.find(v=>v.name===voiceName);if(v)return v}
+  const hq=vs.filter(v=>/premium|enhanced|natural|neural|online/i.test(v.name));
+  for(const re of PREF){const v=hq.find(v=>re.test(v.name))||vs.find(v=>re.test(v.name));if(v)return v}
+  return hq[0]||vs.find(v=>v.lang==='en-GB')||vs[0];
+}
+function fillVoices(){
+  const sel=$('#voiceSel');if(!sel)return;const vs=enVoices(),cur=pickVoice();
+  sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?' selected':''}>${esc(v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*\(.*\)$/,''))} · ${esc(v.lang)}</option>`).join(''):'<option>Device voice</option>';
+}
+function say(t){if(!soundOn)return;try{const s=speechSynthesis;s.cancel();const u=new SpeechSynthesisUtterance(t);const v=pickVoice();if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=.9;u.pitch=1.05;s.speak(u)}catch(e){}}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
+fillVoices();
+$('#voiceSel').onchange=e=>{voiceName=e.target.value;try{localStorage.setItem('toyhouse-voice',voiceName)}catch(_){}say("Hello! What is it? It's a mirror.")};
+function beep(ok){if(!soundOn)return;try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();o.type=ok?'triangle':'square';o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);g.gain.setValueAtTime(ok?.18:.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.34)}catch(e){}}
+const SPK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#2B2A4C"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#2B2A4C" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+
+/* furniture pictures */
+const S3=`stroke="${C.ink}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+const ART={
+  mirror:`<ellipse cx="50" cy="48" rx="29" ry="39" fill="${C.wood}" ${S3}/><ellipse cx="50" cy="48" rx="21" ry="31" fill="${C.glass}" ${S3}/><path d="M38 32 L46 24 M37 46 L56 27" stroke="#fff" stroke-width="5" stroke-linecap="round"/><path d="M50 9 V4" ${S3}/>`,
+  mat:`<path d="M8 74 L26 42 H92 L74 74 Z" fill="${C.roof}" ${S3}/><path d="M22 66 L35 46 M40 66 L51 46 M58 66 L67 46" stroke="${C.sun}" stroke-width="5"/>`+[14,24,34,44,54,64].map(x=>`<path d="M${x} 74 V82" stroke="${C.ink}" stroke-width="2.5"/>`).join(''),
+  sofa:`<rect x="16" y="28" width="68" height="30" rx="9" fill="${C.blue}" ${S3}/><rect x="8" y="44" width="18" height="32" rx="7" fill="${C.blue}" ${S3}/><rect x="74" y="44" width="18" height="32" rx="7" fill="${C.blue}" ${S3}/><rect x="24" y="52" width="52" height="20" rx="5" fill="#7CB2EA" ${S3}/><path d="M50 52 V72" stroke="${C.ink}" stroke-width="2.5"/><path d="M16 76 V86 M84 76 V86" ${S3}/>`,
+  phone:`<path d="M24 84 L32 54 H68 L76 84 Z" fill="${C.roof}" ${S3}/><circle cx="50" cy="70" r="9" fill="${C.cream}" ${S3}/><path d="M14 48 Q14 32 30 34 H70 Q86 32 86 48 L74 52 Q72 44 64 44 H36 Q28 44 26 52 Z" fill="${C.roof}" ${S3}/><path d="M78 84 Q92 84 88 70" fill="none" stroke="${C.ink}" stroke-width="2.5"/>`,
+  lamp:`<path d="M30 16 H70 L82 48 H18 Z" fill="${C.sun}" ${S3}/><path d="M50 48 V80" stroke="${C.ink}" stroke-width="5"/><ellipse cx="50" cy="84" rx="20" ry="6" fill="${C.wood}" ${S3}/><path d="M26 30 H74" stroke="#fff" stroke-width="3" opacity=".7"/>`,
+  clock:`<circle cx="50" cy="50" r="38" fill="${C.teal}" ${S3}/><circle cx="50" cy="50" r="29" fill="#fff" ${S3}/>`+[0,1,2,3,4,5,6,7,8,9,10,11].map(i=>{const a=i*Math.PI/6,x1=50+Math.sin(a)*24,y1=50-Math.cos(a)*24,x2=50+Math.sin(a)*27,y2=50-Math.cos(a)*27;return `<path d="M${x1.toFixed(1)} ${y1.toFixed(1)} L${x2.toFixed(1)} ${y2.toFixed(1)}" stroke="${C.ink}" stroke-width="2.5"/>`}).join('')+`<path d="M50 50 V30 M50 50 L64 56" stroke="${C.ink}" stroke-width="4" stroke-linecap="round"/><circle cx="50" cy="50" r="3" fill="${C.ink}"/>`
+};
+const THINGS=Object.keys(ART);
+const art=(k,lab)=>`<svg viewBox="0 0 100 100" ${lab?`role="img" aria-label="${k}"`:'aria-hidden="true"'}>${ART[k]}</svg>`;
+
+/* rooms */
+const ROOMS=[
+  {id:'bathroom',name:'bathroom',up:true,col:'var(--r-bath)',fix:`<svg viewBox="0 0 100 60"><path d="M6 24 H94 V34 Q94 54 72 54 H28 Q6 54 6 34 Z" fill="#fff" ${S3}/><path d="M20 54 V60 M80 54 V60" ${S3}/><path d="M86 24 V8 H76" fill="none" ${S3}/></svg>`},
+  {id:'bedroom',name:'bedroom',up:true,col:'var(--r-bed)',fix:`<svg viewBox="0 0 100 60"><rect x="4" y="14" width="10" height="46" fill="${C.wood}" ${S3}/><rect x="14" y="32" width="82" height="18" fill="${C.plum}" ${S3}/><rect x="18" y="24" width="22" height="10" rx="4" fill="#fff" ${S3}/><path d="M94 50 V60" ${S3}/></svg>`},
+  {id:'living room',name:'living room',up:false,col:'var(--r-living)',fix:`<svg viewBox="0 0 100 60"><rect x="16" y="6" width="58" height="36" rx="3" fill="#3B3A5C" ${S3}/><rect x="8" y="44" width="76" height="14" fill="${C.wood}" ${S3}/></svg>`},
+  {id:'kitchen',name:'kitchen',up:false,col:'var(--r-kitchen)',fix:`<svg viewBox="0 0 100 60"><rect x="4" y="16" width="44" height="44" fill="#fff" ${S3}/><rect x="10" y="30" width="32" height="22" fill="${C.grey}" ${S3}/><circle cx="16" cy="22" r="3" fill="${C.ink}"/><circle cx="26" cy="22" r="3" fill="${C.ink}"/><rect x="48" y="16" width="44" height="44" fill="${C.teal}" ${S3}/><path d="M70 16 V60" stroke="${C.ink}" stroke-width="3"/></svg>`},
+  {id:'hall',name:'hall',up:false,col:'var(--r-hall)',fix:`<svg viewBox="0 0 100 60"><path d="M4 60 V48 H20 V36 H36 V24 H52 V12 H68 V60 Z" fill="${C.wood}" ${S3}/></svg>`}
+];
+const OK_ROOMS={mirror:['bathroom','bedroom','hall'],mat:['bathroom','bedroom','hall','kitchen','living room'],sofa:['living room','bedroom'],phone:['hall','living room','kitchen'],lamp:['bedroom','living room','hall'],clock:['kitchen','living room','hall','bedroom']};
+const an=w=>/^[aeiou]/.test(w)?'an':'a';
+
+function houseHTML(){
+  return `<div class="house"><div class="roof"></div><div class="rooms">${ROOMS.map(r=>`
+    <button class="room${r.up?'':' down'}" type="button" data-room="${r.id}" style="--rc:${r.col}">
+      <span class="lab">${r.name}</span><span class="things"></span><span class="fix" aria-hidden="true">${r.fix}</span></button>`).join('')}</div><div class="ground"></div></div>`;
+}
+function putIn(room,thing){const t=$(`.room[data-room="${room}"] .things`);t.insertAdjacentHTML('beforeend',art(thing,true))}
+
+/* shell */
+let S=null,timers=[];
+const later=(f,ms)=>{const t=setTimeout(f,ms);timers.push(t);return t};
+const clearTimers=()=>{timers.forEach(clearTimeout);timers=[];if(S&&S.int)clearInterval(S.int)};
+const store={get(k){try{return JSON.parse(localStorage.getItem('toyhouse-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('toyhouse-'+k,JSON.stringify(v))}catch(e){}}};
+const starRow=n=>'<b>★</b>'.repeat(n)+'★'.repeat(3-n);
+
+const LEVELS={
+  what:{n:'Level 1',title:'What is it?',lang:'What is it? It\'s a lamp.',desc:'The picture hides behind little doors that open one by one. Guess early!',rounds:6,how:'Doors open one at a time. Say the answer out loud, then tap it.'},
+  build:{n:'Level 2',title:'Fill the house',lang:'There\'s a sofa in the living room.',desc:'Read the sentence, pick the thing, then tap the right room.',rounds:6,how:'Read (or listen to) the sentence. Tap the thing in the tray, then tap the room.'},
+  check:{n:'Level 3',title:'True or false?',lang:'There\'s a clock in the kitchen.',desc:'Look at the house. Is the sentence true? If not, find the right room.',rounds:8,how:'Look at the house. Is the sentence true or false?'},
+  torch:{fun:true,n:'Fun game',title:'Torch Hunt',lang:'Where\'s the clock? It\'s here!',desc:'The lights are off! Move the torch around the dark room and find each thing. Be quick!',how:'Move your finger or mouse to shine the torch. Tap the thing you hear. A wrong tap adds 3 seconds.'},
+  memory:{fun:true,n:'Fun game',title:'Memory Match',lang:'It\'s a mirror!',desc:'Turn over the cards and find the pairs: a picture and its word, or a room and its name.',how:'Turn over two cards. Find the pairs in as few turns as you can.'},
+  tug:{fun:true,n:'Team game',title:'Tug of War',lang:'Red team against Blue team',desc:'Two teams at the board. Answer first to pull the rope to your side!',how:'Red answers on the left, Blue on the right. The first right answer pulls the rope. A wrong answer means you are out for that question!'}
+};
+
+Object.assign(LEVELS.what,{num:1,book:['Vocabulary presentation:','furniture',24]});
+Object.assign(LEVELS.build,{num:2,book:['Vocabulary practice:','furniture',25]});
+Object.assign(LEVELS.check,{num:3,book:['Vocabulary practice:','furniture · Listen and correct',25]});
+LEVELS.torch.book=['Vocabulary:','furniture',24];
+LEVELS.memory.book=['Vocabulary:','furniture and rooms',24];
+LEVELS.tug.book=['Review:','Unit 4, Lesson 16',null];
+
+function renderHub(){
+  clearTimers();S=null;
+  const card=([id,l])=>`<button class="level${l.fun?' fun':''}" type="button" data-go="${id}"><span class="lvtop">${l.num?`<span class="bstar" aria-hidden="true"><span>${l.num}</span></span>`:''}<span class="n">${l.n}</span></span><h3>${l.title}</h3><span class="lang">“${l.lang}”</span><p>${l.desc}</p>${id==='tug'?'':`<span class="best" aria-label="Best score">${starRow(store.get(id)||0)}</span>`}</button>`;
+  const all=Object.entries(LEVELS);
+  $('#app').innerHTML=`<section class="levels">${all.filter(([,l])=>!l.fun).map(card).join('')}</section>
+    <h2 class="sect">Fun games</h2><section class="levels">${all.filter(([,l])=>l.fun).map(card).join('')}</section>
+    <div class="booktag hubtag"><b>Unit 4</b> At home · Lesson 16 <span class="pg">Student's Book pages 24–25</span></div><div class="words"><strong>Our words:</strong>${THINGS.map(t=>`<button class="w" type="button" data-say="${t}">${art(t)}${t}</button>`).join('')}</div>`;
+  $$('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+  $$('[data-say]').forEach(b=>b.onclick=()=>say(`It's ${an(b.dataset.say)} ${b.dataset.say}.`));
+}
+
+function start(id){
+  clearTimers();
+  const L=LEVELS[id];S={id,L,i:0,score:0,total:L.rounds,locked:false};
+  $('#app').innerHTML=`<section class="game"><div class="gbar"><button class="btn" id="back" type="button">← Levels</button>${L.num?`<span class="bstar" aria-hidden="true"><span>${L.num}</span></span>`:''}<h2>${L.title}</h2>
+    <div class="meta"><span id="prog"></span><span id="pts"></span></div></div><p class="howto">${L.how}</p><div id="play"></div><div class="feedback" id="fb" aria-live="polite"></div>${L.book?`<div class="booktag"><b>${L.book[0]}</b> ${L.book[1]}${L.book[2]?`<span class="pg">page ${L.book[2]}</span>`:''}</div>`:''}</section>`;
+  $('#back').onclick=()=>{location.hash='levels'};
+  if(GAME[id].custom){$('#prog').hidden=true;$('#pts').textContent='';GAME[id].custom()}
+  else{GAME[id].init();next()}
+}
+function meta(){$('#prog').textContent=`${Math.min(S.i+1,S.total)} / ${S.total}`;$('#pts').textContent=`★ ${S.score}`}
+function next(){if(S.i>=S.total)return finish();S.locked=false;$('#fb').innerHTML='';meta();GAME[S.id].round()}
+function answer(ok,msg,speak){
+  if(S.locked)return;S.locked=true;clearTimers();if(ok)S.score++;beep(ok);meta();if(speak)later(()=>say(speak),250);
+  $('#fb').innerHTML=`<span class="msg ${ok?'ok':'no'}">${msg}</span><button class="btn primary" id="nextBtn" type="button">${S.i+1>=S.total?'See my stars':'Next →'}</button>`;
+  const go=()=>{clearTimers();S.i++;next()};$('#nextBtn').onclick=go;
+  if(ok)later(go,2200);
+}
+function finish(stars,line){
+  clearTimers();
+  if(stars==null){const r=S.score/S.total;stars=S.score===0?0:r>=.85?3:r>=.6?2:1;line=`You got ${S.score} out of ${S.total}.`}
+  if(stars>(store.get(S.id)||0))store.set(S.id,stars);
+  $('#prog').textContent='Done';$('#fb').innerHTML='';
+  const order=Object.keys(LEVELS).filter(k=>!LEVELS[k].fun),nx=LEVELS[S.id].fun?null:order[order.indexOf(S.id)+1];
+  $('#play').innerHTML=`<div class="result"><div class="stars" aria-label="${stars} of 3 stars">${starRow(stars)}</div><h3 class="big">${['Keep trying!','Good try!','Well done!','Brilliant!'][stars]}</h3><p>${line}</p>
+    <div class="row"><button class="btn primary" id="again" type="button">Play again</button>${nx?`<button class="btn" id="nx" type="button">Next level →</button>`:''}<button class="btn" id="home" type="button">All levels</button></div></div>`;
+  $('#again').onclick=()=>start(S.id);$('#home').onclick=()=>{location.hash='levels'};if(nx)$('#nx').onclick=()=>{location.hash=nx};
+  if(stars>=2)beep(true);
+}
+
+const GAME={
+  /* Level 1: What is it? */
+  what:{
+    init(){S.deck=shuffle(THINGS)},
+    round(){
+      const t=S.deck[S.i];const opts=shuffle([t,...shuffle(THINGS.filter(x=>x!==t)).slice(0,2)]);
+      $('#play').innerHTML=`<div class="speech"><div class="bubble">What is it?</div><button class="say" id="sayQ" type="button" aria-label="Hear the question">${SPK}</button></div>
+        <div class="mystery"><div class="box">${art(t)}<div class="cover">${Array.from({length:9},(_,k)=>`<i>?</i>`).join('')}</div></div>
+        <div class="answers">${opts.map(o=>`<button class="choice" type="button" data-o="${o}">It's ${an(o)} ${o}.</button>`).join('')}</div></div>`;
+      $('#sayQ').onclick=()=>say('What is it?');say('What is it?');
+      const tiles=shuffle($$('.cover i'));let k=0;
+      tiles[k++].classList.add('gone');
+      S.int=setInterval(()=>{if(k<tiles.length-1)tiles[k++].classList.add('gone')},1300);
+      $$('.choice').forEach(b=>b.onclick=()=>{
+        if(S.locked)return;const ok=b.dataset.o===t;
+        $$('.cover i').forEach(i=>i.classList.add('gone'));
+        $(`.choice[data-o="${t}"]`).classList.add('right');if(!ok)b.classList.add('wrong');
+        answer(ok,ok?`Yes! It's ${an(t)} ${t}.`:`No, it isn't ${an(b.dataset.o)} ${b.dataset.o}. It's ${an(t)} ${t}.`,`It's ${an(t)} ${t}.`);
+      });
+    }
+  },
+  /* Level 2: Fill the house */
+  build:{
+    init(){
+      S.deck=shuffle(THINGS).map(t=>({t,room:pick(OK_ROOMS[t])}));
+      $('#play').innerHTML=`<div class="speech"><div class="bubble" id="sent"></div><button class="say" id="sayS" type="button" aria-label="Hear the sentence">${SPK}</button></div>
+        ${houseHTML()}<div class="tray" id="tray">${THINGS.map(t=>`<button class="thing" type="button" data-t="${t}" aria-pressed="false">${art(t)}${t}</button>`).join('')}</div>`;
+      $$('.thing').forEach(b=>b.onclick=()=>{if(S.locked||b.disabled)return;$$('.thing').forEach(x=>x.setAttribute('aria-pressed',x===b));S.sel=b.dataset.t;$$('.room').forEach(r=>r.classList.add('pickme'))});
+      $$('.room').forEach(r=>r.onclick=()=>{
+        if(S.locked)return;
+        const {t,room}=S.deck[S.i];
+        if(!S.sel){$('#fb').innerHTML='<span class="msg no">First tap a thing in the tray.</span>';return}
+        const okThing=S.sel===t,okRoom=r.dataset.room===room,ok=okThing&&okRoom;
+        $$('.room').forEach(x=>x.classList.remove('pickme'));
+        $(`.room[data-room="${room}"]`).classList.add('right');if(!okRoom)r.classList.add('wrong');
+        putIn(room,t);const tb=$(`.thing[data-t="${t}"]`);tb.disabled=true;
+        let msg;
+        if(ok)msg=`Yes! There's ${an(t)} ${t} in the ${room}.`;
+        else if(!okThing)msg=`That's ${an(S.sel)} ${S.sel}. We need ${an(t)} ${t} in the ${room}.`;
+        else msg=`That's the ${r.dataset.room}. The ${t} goes in the ${room}.`;
+        answer(ok,msg,`There's ${an(t)} ${t} in the ${room}.`);
+      });
+    },
+    round(){
+      const {t,room}=S.deck[S.i];S.sel=null;
+      $$('.thing').forEach(x=>x.setAttribute('aria-pressed','false'));$$('.room').forEach(x=>x.classList.remove('right','wrong','pickme'));
+      $('#sent').innerHTML=`There's ${an(t)} <em>${t}</em> in the <em>${room}</em>.`;
+      const s=`There's ${an(t)} ${t} in the ${room}.`;$('#sayS').onclick=()=>say(s);say(s);
+    }
+  },
+  /* Level 3: True or false */
+  check:{
+    init(){
+      S.where={};THINGS.forEach(t=>S.where[t]=pick(OK_ROOMS[t]));
+      const qs=[];const ts=shuffle(THINGS);
+      for(let i=0;i<S.total;i++){const t=ts[i%ts.length];const truth=Math.random()<.5;
+        const room=truth?S.where[t]:pick(ROOMS.map(r=>r.id).filter(r=>r!==S.where[t]));qs.push({t,room,truth})}
+      S.deck=qs;
+      $('#play').innerHTML=`<div class="speech"><div class="bubble" id="sent"></div><button class="say" id="sayS" type="button" aria-label="Hear the sentence">${SPK}</button></div>
+        ${houseHTML()}<div class="tf"><button class="choice" type="button" data-v="1">True ✓</button><button class="choice" type="button" data-v="0">False ✗</button></div>`;
+      THINGS.forEach(t=>putIn(S.where[t],t));
+      $$('.room').forEach(r=>r.tabIndex=-1);
+      $$('.tf .choice').forEach(b=>b.onclick=()=>{
+        if(S.locked)return;const {t,room,truth}=S.deck[S.i];const said=b.dataset.v==='1',ok=said===truth;
+        $(`.tf .choice[data-v="${truth?1:0}"]`).classList.add('right');if(!ok)b.classList.add('wrong');
+        const real=S.where[t];$(`.room[data-room="${real}"]`).classList.add('right');
+        const fix=`There's ${an(t)} ${t} in the ${real}.`;
+        const msg=truth?(ok?`True! ${fix}`:`It's true. ${fix}`):(ok?`False! There isn't ${an(t)} ${t} in the ${room}. ${fix}`:`It's false. ${fix}`);
+        answer(ok,msg,truth?fix:`No! ${fix}`);
+      });
+    },
+    round(){
+      const {t,room}=S.deck[S.i];
+      $$('.tf .choice').forEach(x=>x.classList.remove('right','wrong'));$$('.room').forEach(x=>x.classList.remove('right','wrong'));
+      $('#sent').innerHTML=`There's ${an(t)} <em>${t}</em> in the <em>${room}</em>.`;
+      const s=`There's ${an(t)} ${t} in the ${room}.`;$('#sayS').onclick=()=>say(s);say(s);
+    }
+  }
+};
+
+/* ---------- Fun: Torch Hunt ---------- */
+const DECOR={
+  plant:`<rect x="34" y="62" width="32" height="28" fill="${C.wood}" ${S3}/><path d="M50 62 Q30 40 26 22 M50 62 Q50 36 52 14 M50 62 Q70 42 78 26" fill="none" stroke="${C.green}" stroke-width="7" stroke-linecap="round"/>`,
+  ball:`<circle cx="50" cy="56" r="30" fill="${C.sun}" ${S3}/><path d="M22 48 Q50 64 78 48 M50 26 Q38 56 50 86" fill="none" stroke="${C.roof}" stroke-width="5"/>`,
+  book:`<path d="M50 30 Q34 22 14 26 V80 Q34 76 50 84 Q66 76 86 80 V26 Q66 22 50 30 Z" fill="#fff" ${S3}/><path d="M50 30 V84" stroke="${C.ink}" stroke-width="3"/><path d="M14 80 Q34 76 50 84 Q66 76 86 80 V86 Q66 82 50 90 Q34 82 14 86 Z" fill="${C.plum}" ${S3}/>`
+};
+GAME.torch={
+  custom(){
+    $('#play').innerHTML=`<div class="startcard"><p class="big">The lights are off!</p><p>Use the torch to find six things in the dark room.</p><button class="btn primary" id="go" type="button">Turn on the torch</button></div>`;
+    $('#go').onclick=()=>this.play();
+  },
+  play(){
+    const deck=shuffle(THINGS);let i=0,pen=0;const t0=performance.now();
+    $('#play').innerHTML=`<div class="speech"><div class="bubble" id="sent"></div><button class="say" id="sayS" type="button" aria-label="Hear the question">${SPK}</button></div><div class="scene" id="scene"><div id="items"></div><div class="dark" id="dark"></div></div>`;
+    const scene=$('#scene'),dark=$('#dark');
+    const aim=e=>{const r=scene.getBoundingClientRect();dark.style.setProperty('--x',(e.clientX-r.left)+'px');dark.style.setProperty('--y',(e.clientY-r.top)+'px')};
+    scene.addEventListener('pointermove',aim);scene.addEventListener('pointerdown',aim);
+    const secs=()=>Math.round((performance.now()-t0)/1000+pen);
+    S.int=setInterval(()=>{$('#pts').textContent=`⏱ ${secs()} s`},250);
+    const round=()=>{
+      const t=deck[i];S.locked=false;scene.classList.remove('lit');
+      const keys=[...THINGS,...Object.keys(DECOR)],cells=shuffle([...Array(12).keys()]);
+      $('#items').innerHTML=keys.map((k,j)=>{const c=cells[j],col=c%4,row=Math.floor(c/4);
+        return `<button class="hid" type="button" data-k="${k}" aria-label="${k}" style="left:${col*25+rand(2,8)}%;top:${row*33+rand(2,7)}%"><svg viewBox="0 0 100 100" aria-hidden="true">${ART[k]||DECOR[k]}</svg></button>`}).join('');
+      const q=`Where's the ${t}?`;$('#sent').innerHTML=`Where's the <em>${t}</em>?`;$('#sayS').onclick=()=>say(q);say(q);
+      $$('.hid').forEach(b=>b.onclick=()=>{
+        if(S.locked)return;const k=b.dataset.k;
+        if(k===t){S.locked=true;b.classList.add('right');scene.classList.add('lit');beep(true);say(`It's here! It's ${an(t)} ${t}.`);fb(`<span class="msg ok">You found the ${t}!</span>`);i++;
+          later(()=>{fb('');if(i>=deck.length){const s=secs();finish(s<=40?3:s<=70?2:1,`You found all six things in ${s} seconds.`)}else round()},1600)}
+        else{pen+=3;b.classList.add('wrong');beep(false);say(`It's ${an(k)} ${k}.`);fb(`<span class="msg no">That's ${an(k)} ${k}. Plus 3 seconds!</span>`);later(()=>b.classList.remove('wrong'),400)}
+      });
+    };
+    round();
+  }
+};
+
+/* ---------- Fun: Memory Match ---------- */
+function memoryGame(pairs){
+  const cards=shuffle(pairs.flatMap(p=>[{k:p.k,html:p.a,word:p.word},{k:p.k,html:p.b,word:p.word}]));
+  $('#play').innerHTML=`<div class="mem">${cards.map((c,i)=>`<button class="card" type="button" data-i="${i}" aria-label="Card ${i+1}"><span class="face back" aria-hidden="true">?</span><span class="face front">${c.html}</span></button>`).join('')}</div>`;
+  let open=[],moves=0,found=0,busy=false;
+  const show=()=>{$('#pts').textContent=`Turns: ${moves}`};show();
+  $$('.card').forEach(b=>b.onclick=()=>{
+    if(busy||b.classList.contains('up'))return;
+    b.classList.add('up');open.push(b);if(open.length<2)return;
+    moves++;show();const [x,y]=open;open=[];const cx=cards[+x.dataset.i],cy=cards[+y.dataset.i];
+    if(cx.k===cy.k){x.classList.add('done');y.classList.add('done');found++;beep(true);say(cx.word);
+      if(found===pairs.length)later(()=>finish(moves<=pairs.length+3?3:moves<=pairs.length+8?2:1,`You found all the pairs in ${moves} turns.`),1200)}
+    else{busy=true;later(()=>{x.classList.remove('up');y.classList.remove('up');busy=false},1100)}
+  });
+}
+GAME.memory={custom(){
+  $('#play').innerHTML=`<div class="startcard"><p class="big">Choose your cards</p><div class="modes"><button class="btn primary" id="mT" type="button">Things in a house</button><button class="btn primary" id="mR" type="button">Rooms</button></div></div>`;
+  $('#mT').onclick=()=>memoryGame(THINGS.map(t=>({k:t,a:art(t),b:t,word:`It's ${an(t)} ${t}.`})));
+  $('#mR').onclick=()=>memoryGame(ROOMS.map(r=>({k:r.id,a:r.fix,b:r.name,word:`It's the ${r.name}.`})));
+}};
+
+/* ---------- Team: Tug of War ---------- */
+function tugQ4(){
+  const type=pick(['what','what','room','there','there']);
+  if(type==='what'){const t=pick(THINGS);const o=[t,...shuffle(THINGS.filter(x=>x!==t)).slice(0,2)].map(x=>`It's ${an(x)} ${x}.`);
+    return{prompt:`<div class="tpic">${art(t)}</div><b class="tqq">What is it?</b>`,say:'What is it?',options:o,answer:`It's ${an(t)} ${t}.`}}
+  if(type==='room'){const r=pick(ROOMS);const o=[r,...shuffle(ROOMS.filter(x=>x!==r)).slice(0,2)].map(x=>`the ${x.name}`);
+    return{prompt:`<div class="tpic wide">${r.fix}</div><b class="tqq">Which room is it?</b>`,say:'Which room is it?',options:o,answer:`the ${r.name}`}}
+  const t=pick(THINGS),r=pick(ROOMS),t2=pick(THINGS.filter(x=>x!==t)),r2=pick(ROOMS.filter(x=>x!==r));
+  const s=(a,b)=>`There's ${an(a)} ${a} in the ${b.name}.`;
+  return{prompt:`<div class="miniroom" style="--rc:${r.col}"><span class="mr-thing">${art(t)}</span><span class="mr-fix">${r.fix}</span></div>`,options:[s(t,r),s(t2,r),s(t,r2)],answer:s(t,r)};
+}
+function tugGame(makeQ,again,home){
+  const WIN=4;let pos=0,q,locked,out;
+  $('#pts').hidden=true;
+  $('#play').innerHTML=`<div class="rope"><span class="team red">Red</span><div class="track"><div class="mid"></div><div class="knot" id="knot"></div></div><span class="team blue">Blue</span></div>
+    <div class="tq" id="tq"></div><div class="sides"><div class="side red" id="sideR"></div><div class="side blue" id="sideB"></div></div>`;
+  const ask=()=>{q=makeQ();locked=false;out={R:false,B:false};fb('');
+    $('#tq').innerHTML=q.prompt;if(q.say)say(q.say);
+    ['R','B'].forEach(s=>{const el=$('#side'+s);el.classList.remove('out');
+      el.innerHTML=shuffle(q.options).map(o=>`<button class="tbtn" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+      $$('.tbtn',el).forEach(b=>b.onclick=()=>tap(s,b))})};
+  const tap=(s,b)=>{
+    if(locked||out[s])return;const team=s==='R'?'Red':'Blue';
+    if(b.dataset.o===q.answer){locked=true;b.classList.add('right');pos+=s==='R'?-1:1;beep(true);
+      $('#knot').style.left=(50+pos*45/WIN)+'%';say(q.answer);
+      fb(`<span class="msg ok">${team} team pulls! “${esc(q.answer)}”</span>`);
+      if(Math.abs(pos)>=WIN)later(()=>win(team),1500);else later(ask,1900)}
+    else{out[s]=true;b.classList.add('wrong');$('#side'+s).classList.add('out');beep(false);
+      if(out.R&&out.B){locked=true;fb(`<span class="msg no">Nobody pulls. The answer is “${esc(q.answer)}”.</span>`);later(ask,2400)}}
+  };
+  const win=team=>{fb('');beep(true);say(`${team} team wins!`);
+    $('#play').innerHTML=`<div class="winner"><div class="team ${team==='Red'?'red':'blue'}">${team} team wins!</div><div class="row" style="margin-top:22px"><button class="btn primary" id="again" type="button">Play again</button><button class="btn" id="home" type="button">All games</button></div></div>`;
+    $('#again').onclick=again;$('#home').onclick=home};
+  ask();
+}
+GAME.tug={custom(){tugGame(tugQ4,()=>start('tug'),()=>{location.hash='levels'})}};
+
+function route(){const id=location.hash.slice(1);if(LEVELS[id])start(id);else renderHub();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+route();
+</script>
+
+</body></html>

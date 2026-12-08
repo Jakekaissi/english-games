@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postcard Quest</title>
+<meta name="claude:search" content="An English practice game for Think Level 1 Skills Test units 9 and 10: compliments about holiday pictures, invitations and arranging a time, and a short email about your home town. Each stop has three levels that get harder, from multiple choice to word-building, error spotting and typed sentence rewrites with advanced expressions. Players earn XP, keep a streak, lose hearts on mistakes and collect a postcard stamp at each stop. Bright seaside colours, tap-to-answer cards and a live word counter for the writing task.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning game for teenagers, bright but tidy
+   IDEA a holiday postcard trip: four stops on a route, a stamp at each
+   PICTURE the route map band with stamps, then the big question card
+   COLOUR teal sea, sunny yellow, coral accent on white; deep sea at night
+   TYPE Baloo 2 display + Nunito text
+   LAYOUT top bar, route band full width, play card centred 720px; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#06252b);--ink:light-dark(#11272b,#e9f6f5);--sea:light-dark(#0a7c86,#0f97a2);--sea2:light-dark(#e4f4f3,#0c3a41);--sun:#ffd23f;--coral:#ff5a4e;--ok:light-dark(#0b8a4e,#3fd48c);--card:light-dark(#ffffff,#0b3036);--line:light-dark(#cfe3e2,#1d4c53);--mute:light-dark(#4b6468,#9cbdc0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--sea);color:#fff;padding:14px max(5vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 20px}
+.top h1{font-size:clamp(28px,4vw,40px);flex:1 1 auto}
+.top h1 small{display:block;font:700 14px/1.3 Nunito,sans-serif;opacity:.85;letter-spacing:0}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.pill{background:rgba(255,255,255,.16);border-radius:99px;padding:6px 14px;font-weight:800;white-space:nowrap;display:flex;gap:6px;align-items:center}
+.pill b{font-family:"Baloo 2",sans-serif;font-size:20px;line-height:1}
+.pill svg{width:18px;height:18px}
+</style>
+<header class="top">
+  <h1>Postcard Quest<small>Think Level 1 · Skills practice, units 9 &amp; 10</small></h1>
+  <div class="stats">
+    <span class="pill" title="Experience points"><svg viewBox="0 0 24 24"><path fill="#ffd23f" d="M12 2l3 7h7l-5.5 4.5 2 7.5L12 16.5 5.5 21l2-7.5L2 9h7z"/></svg><b id="xp">0</b> XP</span>
+    <span class="pill" title="Correct answers in a row"><svg viewBox="0 0 24 24"><path fill="#ff8a3d" d="M12 2c1 4 5 5 5 10a5 5 0 01-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/></svg><b id="streak">0</b> streak</span>
+    <span class="pill" title="Hearts left in this stop" id="hearts"></span>
+  </div>
+</header>
+
+<style>
+.route{background:var(--sea2);padding:22px max(5vw,16px) 26px}
+.stops{max-width:980px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;position:relative}
+.stops::before{content:"";position:absolute;left:12%;right:12%;top:46px;border-top:4px dashed var(--sea);opacity:.5}
+.stop{position:relative;background:none;border:0;padding:0;color:var(--ink);display:grid;justify-items:center;gap:6px;text-align:center}
+.stamp{width:92px;height:92px;border-radius:14px;background:var(--card);border:3px dashed var(--line);display:grid;place-items:center;transition:transform .2s}
+.stamp svg{width:70px;height:70px}
+.stop.done .stamp{border:3px solid var(--coral);background:#fff3d1;animation:pop .5s}
+.stop.now .stamp{border-color:var(--sea);border-style:solid;transform:translateY(-4px) rotate(-3deg);box-shadow:0 6px 0 var(--sea)}
+.stop b{font-family:"Baloo 2",sans-serif;font-size:18px;line-height:1.1}
+@keyframes pop{0%{transform:scale(.6) rotate(-12deg)}70%{transform:scale(1.1) rotate(4deg)}100%{transform:scale(1)}}
+@media(max-width:600px){.stamp{width:64px;height:64px}.stamp svg{width:48px;height:48px}.stops::before{top:32px}.stop b{font-size:15px}}
+</style>
+<nav class="route" aria-label="Quest route">
+  <div class="stops" id="stops"></div>
+</nav>
+
+<style>
+main{padding:24px max(5vw,16px) 48px}
+.play{max-width:760px;margin:0 auto;background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,30px);box-shadow:0 8px 0 var(--line)}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--mute);font-size:14px}
+.bar{height:10px;background:var(--sea2);border-radius:99px;margin:10px 0 18px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--sun);border-radius:99px;transition:width .3s}
+.q{font-family:"Baloo 2",sans-serif;font-size:clamp(24px,3.4vw,32px);line-height:1.15;margin:4px 0 6px}
+.hint{color:var(--mute);margin:0 0 14px}
+.scene{border-radius:14px;overflow:hidden;margin:0 0 16px;height:170px}
+.scene svg{width:100%;height:100%;display:block}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;padding:13px 16px;min-height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:700;font-size:17px;box-shadow:0 4px 0 var(--line);transition:transform .1s}
+.opt:hover{border-color:var(--sea)}
+.opt:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+.opt.right{background:color-mix(in srgb,var(--ok) 16%,var(--bg));border-color:var(--ok)}
+.opt.wrong{background:color-mix(in srgb,var(--coral) 16%,var(--bg));border-color:var(--coral);animation:shake .35s}
+.opt:disabled{cursor:default}
+.bins{grid-template-columns:repeat(3,minmax(0,1fr))}
+.bins .opt{text-align:center}
+@media(max-width:600px){.bins{grid-template-columns:1fr}}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;display:none;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.fb.show{display:flex}
+.fb.good{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}
+.fb.bad{background:color-mix(in srgb,var(--coral) 14%,var(--bg))}
+.fb p{margin:0;flex:1 1 280px}
+.go{background:var(--coral);color:#fff;border:0;border-radius:14px;padding:12px 22px;font-weight:800;font-size:17px;min-height:48px;box-shadow:0 4px 0 #c33a30}
+.go:active{transform:translateY(3px);box-shadow:0 1px 0 #c33a30}
+.go:disabled{opacity:.45;cursor:not-allowed}
+.go.alt{background:var(--sea);box-shadow:0 4px 0 color-mix(in srgb,var(--sea) 60%,#000)}
+.chat{display:grid;gap:8px;margin:0 0 14px;min-height:40px}
+.chat div{padding:10px 14px;border-radius:14px;max-width:85%;font-weight:700}
+.chat .A{background:var(--sea2);justify-self:start}
+.chat .B{background:#fff3d1;color:#3a2a00;justify-self:end}
+.diary{overflow-x:auto;margin:0 0 14px}
+.diary table{border-collapse:collapse;width:100%;font-size:14px}
+.diary th,.diary td{border:1px solid var(--line);padding:6px;text-align:center;vertical-align:top}
+.diary th{background:var(--sea2)}
+.diary td.busy{color:var(--mute)}
+.diary td.free{color:var(--ok);font-weight:800}
+.days{grid-template-columns:repeat(7,minmax(0,1fr))}
+.days .opt{text-align:center;padding:10px 4px;font-size:15px}
+@media(max-width:600px){.days{grid-template-columns:repeat(4,minmax(0,1fr))}}
+textarea{width:100%;min-height:210px;font:16px/1.6 Nunito,sans-serif;padding:14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical}
+.wc{display:flex;gap:12px;align-items:center;margin:10px 0;font-weight:800}
+.wc .bar{flex:1;margin:0}
+.checks{list-style:none;padding:0;margin:8px 0 16px;display:grid;gap:6px}
+.checks li{padding-left:30px;position:relative}
+.checks li::before{content:"";position:absolute;left:0;top:3px;width:20px;height:20px;border-radius:6px;border:2px solid var(--line)}
+.checks li.on::before{background:var(--ok);border-color:var(--ok)}
+.checks li.on{font-weight:800}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.end{text-align:center;display:grid;justify-items:center;gap:10px}
+.end .big{width:150px;height:150px;animation:pop .6s}
+.end h2{font-size:clamp(30px,4vw,44px)}
+.end p{margin:0;max-width:52ch}
+.stars{display:flex;gap:2px;color:var(--mute)}
+.tier{display:inline-flex;gap:6px;align-items:center;padding:2px 10px;border-radius:99px;background:var(--sea2);color:var(--ink)}
+.tier svg{flex:none}
+.t2{background:#fff3d1;color:#3a2a00}
+.t3{background:var(--coral);color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:10px 14px;min-height:46px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font-weight:800;font-size:17px;box-shadow:0 3px 0 var(--line)}
+.chip:hover{border-color:var(--sea)}
+.chip.wrong{border-color:var(--coral);animation:shake .35s}
+.chip.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 16%,var(--bg))}
+.fixs{margin-bottom:4px}
+.line{min-height:56px;border-bottom:3px dashed var(--line);margin:0 0 14px;padding:6px 0;display:flex;flex-wrap:wrap;gap:6px;font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:600}
+.line span{background:var(--sea2);border-radius:10px;padding:2px 10px}
+.typ{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.typ input{flex:1 1 240px;font:700 18px Nunito,sans-serif;padding:12px 14px;min-height:50px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.typ input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.typ input.bad{border-color:var(--coral);animation:shake .35s}
+.typ input.good{border-color:var(--ok)}
+.hintb{background:none;border:2px dashed var(--line);color:var(--ink);border-radius:12px;padding:8px 12px;font-weight:700;min-height:44px}
+.hintb:disabled{opacity:.5}
+.row .hint{margin:0;align-self:center}
+.lvl{display:flex;gap:4px;animation:pop .6s}.lvl svg{width:56px;height:56px}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.cols h3{font-size:18px;margin-top:6px}
+@media(max-width:600px){.cols{grid-template-columns:1fr}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.note{max-width:760px;margin:16px auto 0;color:var(--mute);font-size:14px}
+</style>
+<main>
+  <section class="play" id="play" aria-live="polite"></section>
+  <p class="note">Practice drill based on the speaking and writing tasks of the Think Level 1 skills test. The town, the people and the example sentences are made up for practice.</p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const SCENES={
+lake:`<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#bfe7ff"/><stop offset="1" stop-color="#eaf8ff"/></linearGradient><linearGradient id="wa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3fa3b5"/><stop offset="1" stop-color="#0a6f7a"/></linearGradient></defs><rect width="400" height="170" fill="url(#sk)"/><path d="M0 95 L70 40 L120 80 L190 25 L260 75 L320 45 L400 90 V110 H0Z" fill="#9fb9c9"/><path d="M190 25 L205 37 L180 40Z" fill="#fff"/><path d="M0 105 Q120 70 260 92 T400 100 V118 H0Z" fill="#3f7d52"/><rect y="110" width="400" height="60" fill="url(#wa)"/><ellipse cx="200" cy="128" rx="60" ry="12" fill="#2f6b43"/><rect x="190" y="98" width="22" height="26" fill="#fff"/><path d="M188 99 L201 88 L214 99Z" fill="#d1584c"/><rect x="204" y="78" width="8" height="22" fill="#fff"/><path d="M203 79 L208 64 L213 79Z" fill="#d1584c"/><g fill="#1f5236"><path d="M20 170 L32 130 L44 170Z"/><path d="M50 170 L64 122 L78 170Z"/><path d="M340 170 L354 126 L368 170Z"/><path d="M370 170 L382 136 L394 170Z"/></g></svg>`,
+beach:`<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#bfe9ff"/><circle cx="330" cy="36" r="20" fill="#ffd23f"/><rect y="88" width="400" height="82" fill="#22a3ad"/><path d="M0 100 Q200 80 400 112 V170 H0Z" fill="#f7deaa"/><path d="M0 150 Q160 128 400 158 V170 H0Z" fill="#2fb3bd"/><g stroke="#7a5a33" stroke-width="5" fill="none" stroke-linecap="round"><path d="M80 104 Q86 70 76 40"/><path d="M130 100 Q126 66 140 34"/><path d="M290 108 Q298 76 288 50"/></g><g fill="#2e8b4a"><path d="M76 40 q-30 -4 -40 14 q22 -8 40 -14 q-6 -20 -28 -22 q18 8 28 22 q16 -22 40 -16 q-24 2 -40 16 q30 0 36 20 q-18 -16 -36 -20Z"/><path d="M140 34 q-30 -4 -40 14 q22 -8 40 -14 q-6 -20 -28 -22 q18 8 28 22 q16 -22 40 -16 q-24 2 -40 16 q30 0 36 20 q-18 -16 -36 -20Z"/><path d="M288 50 q-30 -4 -40 14 q22 -8 40 -14 q-6 -20 -28 -22 q18 8 28 22 q16 -22 40 -16 q-24 2 -40 16 q30 0 36 20 q-18 -16 -36 -20Z"/></g><path d="M180 132 h48 l-8 10 h-32Z" fill="#ff5a4e"/><rect x="202" y="110" width="3" height="22" fill="#7a5a33"/><path d="M205 112 l16 14 h-16Z" fill="#fff"/></svg>`,
+cinema:`<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#1d1b3a"/><rect x="70" y="22" width="260" height="96" rx="8" fill="#f2f0ff"/><rect x="70" y="22" width="260" height="96" rx="8" fill="url(#none)" stroke="#ffd23f" stroke-width="4"/><path d="M150 50 l40 22 -40 22Z" fill="#ff5a4e"/><g fill="#ff5a4e">${[40,90,140,190,240,290,340].map(x=>`<rect x="${x}" y="140" width="34" height="30" rx="8"/>`).join('')}</g><g fill="#ffd23f">${[0,1,2,3,4,5,6,7,8,9].map(i=>`<circle cx="${20+i*40}" cy="10" r="4"/>`).join('')}</g></svg>`,
+town:`<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMid slice"><rect width="400" height="170" fill="#ffe9a8"/><circle cx="60" cy="40" r="22" fill="#ff8a3d"/><rect y="120" width="400" height="50" fill="#22a3ad"/><g>${[[20,70,'#ff5a4e'],[80,52,'#0a7c86'],[140,78,'#ffd23f'],[200,40,'#ff8a3d'],[260,66,'#0a7c86'],[320,56,'#ff5a4e']].map(([x,y,c])=>`<rect x="${x}" y="${y}" width="56" height="${124-y}" fill="${c}"/><path d="M${x-4} ${y} L${x+28} ${y-20} L${x+60} ${y}Z" fill="#7a3b2e"/><rect x="${x+20}" y="${y+18}" width="16" height="16" fill="#fff8"/>`).join('')}</g><path d="M0 132 q50 -8 100 0 t100 0 t100 0 t100 0" stroke="#fff" stroke-width="3" fill="none" opacity=".6"/></svg>`
+};
+const STAMPS={
+comp:`<svg viewBox="0 0 70 70"><rect x="4" y="4" width="62" height="62" rx="8" fill="#22a3ad"/><circle cx="50" cy="20" r="8" fill="#ffd23f"/><path d="M4 50 L22 28 L34 42 L46 30 L66 52 V66 H4Z" fill="#0a5f68"/></svg>`,
+inv:`<svg viewBox="0 0 70 70"><rect x="4" y="4" width="62" height="62" rx="8" fill="#1d1b3a"/><rect x="14" y="18" width="42" height="26" rx="3" fill="#f2f0ff"/><path d="M30 24 l12 7 -12 7Z" fill="#ff5a4e"/><rect x="12" y="50" width="12" height="10" rx="3" fill="#ff5a4e"/><rect x="29" y="50" width="12" height="10" rx="3" fill="#ff5a4e"/><rect x="46" y="50" width="12" height="10" rx="3" fill="#ff5a4e"/></svg>`,
+diary:`<svg viewBox="0 0 70 70"><rect x="4" y="4" width="62" height="62" rx="8" fill="#ffd23f"/><rect x="14" y="16" width="42" height="40" rx="4" fill="#fff"/><rect x="14" y="16" width="42" height="10" rx="4" fill="#ff5a4e"/><g fill="#0a7c86">${[0,1,2,3].map(i=>[0,1].map(j=>`<rect x="${18+i*9}" y="${31+j*11}" width="6" height="6"/>`).join('')).join('')}</g><circle cx="45" cy="45" r="6" fill="none" stroke="#0b8a4e" stroke-width="3"/></svg>`,
+mail:`<svg viewBox="0 0 70 70"><rect x="4" y="4" width="62" height="62" rx="8" fill="#ff5a4e"/><rect x="12" y="20" width="46" height="32" rx="3" fill="#fff"/><path d="M12 22 L35 40 L58 22" stroke="#0a7c86" stroke-width="4" fill="none"/></svg>`
+};
+
+const BINS=['Where it is','What you can see or do','Best & worst'];
+const TIERS=['','Warm-up','Stronger','Advanced'];
+const L=(lv,arr)=>arr.map(s=>Object.assign({lv},s));
+const STAGES=[
+ {id:'comp',name:'Compliments',sub:'Speaking 6',steps:[
+  ...L(1,[
+  {scene:'lake',q:'Your friend shows you this holiday photo. "What a ___ lake!"',o:['lovely','love','loving'],a:'lovely',why:'Use an adjective: What a lovely lake!'},
+  {scene:'lake',q:'"What a lovely ___!"',o:['view','views','a view'],a:'view',why:'What a + adjective + singular noun: What a lovely view!'},
+  {scene:'lake',q:'"I like ___ little church on the island."',o:['that','those','these'],a:'that',why:'One thing far away in the picture → that.'},
+  {scene:'beach',q:'"I like ___ palm trees."',o:['those','that','this'],a:'those',why:'More than one thing in the picture → those.'},
+  {scene:'beach',q:'"It\'s a wonderful ___."',o:['beach','beaches','wonderful'],a:'beach',why:'It\'s a + adjective + singular noun.'},
+  {scene:'lake',q:'"What ___ beautiful mountains!"',o:['(no word)','a','an'],a:'(no word)',why:'Plural nouns take no "a": What beautiful mountains!'},
+  {scene:'beach',q:'Which one is NOT a compliment?',o:['What a boring photo.','What a lovely boat!','I like those little houses.'],a:'What a boring photo.',why:'A compliment says something nice.'},
+  {scene:'beach',q:'Your friend says "What a lovely photo!" What is the best reply?',o:['Thanks! It was a great holiday.','Yes, I know.','No, it isn\'t.'],a:'Thanks! It was a great holiday.',why:'Say thank you and add a little more.'}]),
+  ...L(2,[
+  {t:'build',scene:'lake',q:'Build a stronger compliment.',words:['What','a','breathtaking','view!'],extra:['an','views!']},
+  {t:'type',scene:'beach',q:'"What ___ amazing photo!"',a:['an'],show:'an',why:'Use "an" before a vowel sound: an amazing photo.'},
+  {scene:'lake',q:'Which compliment is correct English?',o:['What an absolutely stunning lake!','What an absolutely nice lake!','What a very stunning lake!'],a:'What an absolutely stunning lake!',why:'"Absolutely" goes with strong adjectives (stunning, amazing). "Very" goes with normal ones (nice, pretty).'},
+  {t:'type',scene:'beach',q:'"It\'s ___ a beautiful beach!" (one word)',a:['such'],show:'such',why:'such + a + adjective + noun.'},
+  {t:'fix',scene:'beach',q:'Tap the wrong word.',s:'Those palm trees are so beauty!',bad:'beauty!',why:'"so" + adjective: so beautiful.'},
+  {scene:'lake',q:'"How ___ the water looks!"',o:['clear','clearly','a clear'],a:'clear',why:'How + adjective + subject + verb: How clear the water looks!'}]),
+  ...L(3,[
+  {t:'type',scene:'lake',q:'Rewrite as a compliment starting with "What": "The view is very beautiful."',a:['what a beautiful view','what a very beautiful view'],show:'What a beautiful view!',why:'What + a + adjective + noun! (no verb)'},
+  {t:'type',scene:'beach',q:'Guess about the past: "You ___ have had a great time!" (one word)',a:['must'],show:'must',why:'must have + past participle = you are sure about the past.'},
+  {t:'type',scene:'beach',q:'"That beach looks absolutely ___!" Use a STRONG adjective.',a:['stunning','amazing','gorgeous','breathtaking','incredible','fantastic','wonderful','perfect','spectacular','magnificent','fabulous','brilliant'],show:'stunning',why:'Strong adjectives (stunning, amazing, gorgeous) go with "absolutely". Nice/lovely/pretty don\'t.'},
+  {t:'build',scene:'lake',q:'Build the compliment.',words:['I','love','the','way','the','light','hits','the','water.'],extra:['how','of']},
+  {t:'fix',scene:'lake',q:'Tap the wrong word.',s:'It must be amazing to swim there yesterday.',bad:'be',why:'For the past: It must have been amazing.'},
+  {scene:'beach',q:'Which answer gives a compliment AND keeps the conversation going?',o:['What a gorgeous beach! How long did you stay there?','What a gorgeous beach.','Gorgeous. Next photo?'],a:'What a gorgeous beach! How long did you stay there?',why:'Good speakers follow a compliment with a question.'},
+  {scene:'beach',q:'Your friend says "What a stunning photo!" Choose the most natural reply.',o:['Thanks, that\'s really kind of you! I took it at sunset.','Thanks, I\'m agree with you.','Yes, it\'s stunning, isn\'t it me?'],a:'Thanks, that\'s really kind of you! I took it at sunset.',why:'Thank them, then add a detail.'}])
+ ]},
+ {id:'inv',name:'Invitations',sub:'Speaking 7',steps:[
+  ...L(1,[
+  {scene:'cinema',q:'"Would you like ___ to the cinema next week?"',o:['to go','go','going'],a:'to go',why:'Would you like + to + verb.'},
+  {scene:'cinema',q:'You want to say YES. Choose the best answer.',o:['I\'d love to.','I\'d love.','I love going it.'],a:'I\'d love to.',why:'I\'d love to. (to stays at the end)'},
+  {scene:'cinema',q:'You can\'t go on Friday. Say NO politely.',o:['I\'m sorry. I\'m afraid I\'m busy.','No. I don\'t want.','I\'m not liking Friday.'],a:'I\'m sorry. I\'m afraid I\'m busy.',why:'Sorry + I\'m afraid… is polite.'},
+  {scene:'cinema',q:'"Are you free on Thursday?" "Yes, ___ great."',o:['that would be','that will being','it be'],a:'that would be',why:'That would be great.'},
+  {scene:'cinema',q:'"How about ___ six o\'clock?"',o:['at','on','in'],a:'at',why:'at + clock time.'},
+  {scene:'cinema',q:'"OK, see you ___ Thursday!"',o:['on','at','in'],a:'on',why:'on + day of the week.'},
+  {t:'order',q:'Put the conversation in order. Tap the lines one by one.',lines:[['A','Would you like to go to the cinema next week?'],['B','I\'d love to. When are you free?'],['A','Are you free on Thursday?'],['B','Yes, that would be great. What time?'],['A','How about six o\'clock, after school?']]}]),
+  ...L(2,[
+  {scene:'cinema',q:'"Do you fancy ___ a film on Thursday?"',o:['seeing','to see','see'],a:'seeing',why:'fancy + -ing: Do you fancy seeing…?'},
+  {t:'type',scene:'cinema',q:'"How ___ going on Thursday?" (one word)',a:['about'],show:'about',why:'How about + -ing / noun.'},
+  {t:'build',scene:'cinema',q:'Build the question.',words:['Would','you','be','free','on','Thursday','evening?'],extra:['are','at']},
+  {scene:'cinema',q:'Say no, give a reason AND suggest another day.',o:['I\'d love to, but I\'m afraid I\'m busy on Friday. How about Thursday?','I\'d love, but Friday busy.','No, Friday is bad for me.'],a:'I\'d love to, but I\'m afraid I\'m busy on Friday. How about Thursday?',why:'Accept the idea, give the reason, suggest another time.'},
+  {t:'fix',scene:'cinema',q:'Tap the word in the wrong place.',s:'Why we don\'t meet outside the cinema?',bad:'we',why:'The question form is: Why don\'t we meet…?'},
+  {t:'type',scene:'cinema',q:'"Shall we ___ it six o\'clock, then?" (one word)',a:['make'],show:'make',why:'make it + time = agree on a time.'}]),
+  ...L(3,[
+  {t:'type',scene:'cinema',q:'Rewrite starting with "Why don\'t": "Let\'s go to the cinema."',a:['why don\'t we go to the cinema'],show:'Why don\'t we go to the cinema?',why:'Why don\'t we + verb…?'},
+  {t:'type',scene:'cinema',q:'"Does Thursday ___ you?" (one word, it means "is it OK for")',a:['suit'],show:'suit',why:'Does that suit you? = Is that time OK for you?'},
+  {t:'build',scene:'cinema',q:'Say no politely, then suggest another day.',words:['I\'m','tied','up','on','Friday,','but','Thursday','would','suit','me.'],extra:['suits','at']},
+  {t:'fix',scene:'cinema',q:'Tap the wrong word.',s:'I\'m looking forward to see you on Thursday.',bad:'see',why:'look forward to + -ing: looking forward to seeing you.'},
+  {scene:'cinema',q:'Which is the most polite way to refuse?',o:['That sounds great, but I\'m afraid I\'ve already got plans on Friday. Could we make it another day?','I can\'t. I have plans.','Friday? No way.'],a:'That sounds great, but I\'m afraid I\'ve already got plans on Friday. Could we make it another day?',why:'Positive start + reason + new suggestion.'},
+  {t:'order',q:'Order the advanced conversation.',lines:[['A','Do you fancy seeing a film next week?'],['B','I\'d love to! When suits you?'],['A','How about Tuesday?'],['B','I\'m afraid I\'ve got loads of homework on Tuesdays. Would Thursday work?'],['A','Thursday\'s perfect. Shall we say six outside the cinema?'],['B','Great. Looking forward to it!']]}])
+ ]},
+ {id:'diary',name:'Diary detective',sub:'Speaking 7',steps:[
+  ...L(1,[
+  {t:'diary',q:'When can A and B both go to the cinema?',hint:'Read both diaries. Tap the one evening when you are both free.'},
+  {q:'They are both at school every day until 4 pm. What time can they meet?',o:['6 pm','3 pm','2:30 pm'],a:'6 pm',why:'School finishes at 4 pm, so 3 pm and 2:30 pm are too early.'},
+  {q:'Why is Sunday NOT a good day?',o:['B comes back from the grandparents\' house on Sunday evening.','A plays tennis on Sunday.','A has homework on Sunday.'],a:'B comes back from the grandparents\' house on Sunday evening.',why:'B is away all weekend and only gets home on Sunday evening.'},
+  {q:'B asks about Tuesday. What does A say?',o:['I\'m sorry. I\'m afraid it\'s my brother\'s birthday party.','I\'d love to!','Yes, I\'m free.'],a:'I\'m sorry. I\'m afraid it\'s my brother\'s birthday party.',why:'A has the party on Tuesday evening.'}]),
+  ...L(2,[
+  {q:'A: "I can\'t make it on Friday ___ I\'m playing tennis."',o:['because','so','but'],a:'because',why:'because gives the reason.'},
+  {q:'Plans in a diary: "On Friday I ___ to the theatre." (B)',o:['\'m going','go','will going'],a:'\'m going',why:'Present continuous for fixed plans: I\'m going.'},
+  {t:'type',q:'A: "A friend is coming to my house on Saturday, so I ___ go out." (one word)',a:['can\'t','cannot'],show:'can\'t',why:'so + result: so I can\'t go out.'},
+  {t:'fix',q:'Tap the wrong word.',s:'I\'m going to my grandparents\' house in the weekend.',bad:'in',why:'British English: at the weekend.'}]),
+  ...L(3,[
+  {t:'type',q:'Write B\'s polite answer to "Are you free on Friday?" Use "I\'m afraid" and the theatre.',rx:/i'm afraid.*theat(re|er)|theat(re|er).*i'm afraid/,show:'I\'m sorry, I\'m afraid I\'m going to the theatre on Friday.',why:'Polite no = I\'m afraid + the reason.'},
+  {t:'type',q:'"We can\'t meet on Sunday ___ B won\'t be back until the evening." (one word)',a:['because','as','since'],show:'because',why:'because / as / since all give a reason.'},
+  {t:'build',q:'Build A\'s suggestion.',words:['If','we','meet','on','Thursday,','we','can','both','get','there','after','school.'],extra:['will','meeting']},
+  {q:'Which suggestion is best? It explains WHY.',o:['Thursday\'s the only evening we\'re both free, so shall we go then?','Thursday. OK?','We go Thursday because yes.'],a:'Thursday\'s the only evening we\'re both free, so shall we go then?',why:'A reason with "so" and a suggestion with "shall we".'}])
+ ]},
+ {id:'mail',name:'Home-town email',sub:'Writing 5',steps:[
+  ...L(1,[
+  {bins:1,scene:'town',q:'"My town is on the coast, about two hours from the capital."',a:BINS[0]},
+  {bins:1,scene:'town',q:'"You can visit the old market and try the street food."',a:BINS[1]},
+  {bins:1,scene:'town',q:'"The worst thing is the traffic in the morning."',a:BINS[2]},
+  {bins:1,scene:'town',q:'"It\'s in the north of the country, near the mountains."',a:BINS[0]},
+  {bins:1,scene:'town',q:'"There\'s a big park where you can play football."',a:BINS[1]},
+  {bins:1,scene:'town',q:'"The best thing is the friendly people."',a:BINS[2]},
+  {scene:'town',q:'Which is a good way to START the email?',o:['Hi Sam,','Dear Sir or Madam,','The end.'],a:'Hi Sam,',why:'It\'s an email to a friend, so keep it friendly.'},
+  {scene:'town',q:'Which is a good way to END the email?',o:['Write soon! Mai','Yours faithfully','Hello!'],a:'Write soon! Mai',why:'A friendly ending plus your name.'}]),
+  ...L(2,[
+  {scene:'town',q:'Join them: "My town is small. It has a great market."',o:['My town is small, but it has a great market.','My town is small, so it has a great market.','My town is small, because it has a great market.'],a:'My town is small, but it has a great market.',why:'but joins two different ideas.'},
+  {t:'type',scene:'town',q:'"It\'s a place ___ you can try amazing street food." (one word)',a:['where'],show:'where',why:'where for places.'},
+  {t:'type',scene:'town',q:'"There\'s an old bridge ___ is over 200 years old." (one word)',a:['which','that'],show:'which',why:'which / that for things.'},
+  {t:'fix',scene:'town',q:'Tap the wrong word.',s:'The best thing about my town are the beaches.',bad:'are',why:'The subject is "the best thing", so: is.'},
+  {scene:'town',q:'Which sentence sounds more advanced?',o:['My town is famous for its night market, which is open every evening.','My town has a market. It is good. It is open.','My town is famous market every evening.'],a:'My town is famous for its night market, which is open every evening.',why:'famous for + a which-clause adds detail in one sentence.'},
+  {t:'build',scene:'town',q:'Build the sentence.',words:['The','worst','thing','is','that','it','gets','really','crowded','in','summer.'],extra:['get','it\'s']}]),
+  ...L(3,[
+  {t:'type',scene:'town',q:'Join with "Although": "The traffic is bad. I love living here."',a:['although the traffic is bad i love living here','although the traffic is bad, i love living here'],show:'Although the traffic is bad, I love living here.',why:'Although + idea 1, idea 2.'},
+  {scene:'town',q:'"It\'s one of the ___ towns in the region."',o:['prettiest','most pretty','prettier'],a:'prettiest',why:'one of the + superlative: the prettiest.'},
+  {t:'type',scene:'town',q:'"If you ever ___ to visit, I\'ll show you around!" (one word)',a:['come','decide','want'],show:'come',why:'First conditional: If + present, will + verb.'},
+  {t:'fix',scene:'town',q:'Tap the wrong word.',s:'You should to visit the old town at night.',bad:'to',why:'should + verb (no "to"): You should visit.'},
+  {t:'write'}])
+ ]}
+];
+const DIARY={days:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+ A:['Homework','Brother\'s party','Homework','Free','Tennis','Friend visiting','Free'],
+ B:['Free','Homework','Homework','Free','Theatre','Grandparents','Back late'],answer:'Thu'};
+const RANKS=[[0,'Tourist'],[500,'Traveller'],[1000,'Explorer'],[1500,'Globetrotter']];
+const fresh=()=>({xp:0,streak:0,stamps:[],lv:{},stage:0,idx:0,hearts:3,draft:'',ack:'',failLv:1});
+let S=fresh();
+const save=()=>{try{localStorage.setItem('pq2',JSON.stringify(S))}catch(e){}};
+let lock=false,seqPos=0,seqList=[],tries=0,hinted=false;
+
+const mult=()=>S.streak>=5?3:S.streak>=3?2:1;
+const star=on=>`<svg viewBox="0 0 24 24" width="16" height="16"><path fill="${on?'#ffb000':'none'}" stroke="${on?'#ffb000':'currentColor'}" stroke-width="2" d="M12 3l2.6 5.8 6.4.6-4.8 4.3 1.4 6.3L12 16.8 6.4 20l1.4-6.3L3 9.4l6.4-.6z"/></svg>`;
+const stars=n=>[1,2,3].map(i=>star(i<=n)).join('');
+const firstOf=(g,lv)=>g.steps.findIndex(s=>s.lv===lv);
+const norm=s=>' '+String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim()+' ';
+const unc=s=>s.replace(/ cannot /g," can't ").replace(/ can not /g," can't ").replace(/ do not /g," don't ").replace(/ i am /g," i'm ").replace(/ it is /g," it's ").replace(/ that is /g," that's ").replace(/ i would /g," i'd ").replace(/ i have /g," i've ").replace(/ thursday is /g," thursday's ").trim();
+const clean=s=>unc(norm(s));
+
+function stats(){
+ $('#xp').textContent=S.xp;$('#streak').textContent=S.streak+(mult()>1?' ×'+mult():'');
+ $('#hearts').innerHTML=[0,1,2].map(i=>`<svg viewBox="0 0 24 24"><path fill="${i<S.hearts?'#ff5a4e':'rgba(255,255,255,.3)'}" d="M12 21s-8-5-8-11a4.5 4.5 0 018-3 4.5 4.5 0 018 3c0 6-8 11-8 11z"/></svg>`).join('')+'<span class="sr">'+S.hearts+' hearts</span>';
+ $('#stops').innerHTML=STAGES.map((g,i)=>{const d=S.stamps.includes(g.id);return `<button class="stop ${d?'done':''} ${i===S.stage?'now':''}" data-go="${i}" aria-label="Go to ${g.name}"><span class="stamp">${d?STAMPS[g.id]:STAMPS[g.id].replace('<svg','<svg opacity=".25"')}</span><b>${g.name}</b><span class="stars" aria-label="${S.lv[g.id]||0} of 3 levels">${stars(S.lv[g.id]||0)}</span></button>`}).join('');
+}
+function head(g,st){
+ const tier=g.steps.filter(s=>s.lv===st.lv),pos=tier.indexOf(st)+1;
+ return `<div class="meta"><span class="tier t${st.lv}">${stars(st.lv)} Level ${st.lv}: ${TIERS[st.lv]}</span><span>${g.name} · ${pos} of ${tier.length} · +${5+5*st.lv} XP each</span></div><div class="bar"><i style="width:${(pos-1)/tier.length*100}%"></i></div>`;
+}
+const fbBox=()=>`<div class="fb" id="fb"><p id="fbt"></p><button class="go" id="next">Next</button></div>`;
+const mark=(id,n)=>{S.lv[id]=Math.max(S.lv[id]||0,n)};
+
+function render(){
+ stats();save();lock=false;tries=0;hinted=false;
+ const g=STAGES[S.stage],st=g.steps[S.idx],P=$('#play');
+ if(S.hearts<=0){P.innerHTML=`<div class="end"><div class="big">${SCENES.cinema.replace('<svg','<svg style="width:150px;height:150px;border-radius:14px"')}</div><h2>Out of hearts!</h2><p>Try Level ${S.failLv} of ${esc(g.name)} again. Your XP and stars are safe.</p><button class="go" data-retry>Retry Level ${S.failLv}</button></div>`;return}
+ if(!st)return finishStage();
+ const prev=g.steps[S.idx-1],key=S.stage+':'+S.idx;
+ if(prev&&prev.lv<st.lv&&S.ack!==key){
+  mark(g.id,prev.lv);stats();save();
+  P.innerHTML=`<div class="end"><div class="lvl">${stars(st.lv)}</div><h2>Level up! ${TIERS[st.lv]}</h2><p>${st.lv===2?'Now you build and type answers yourself. Stronger expressions, +15 XP each.':'Advanced: rewrite sentences and use natural, high-level English. +20 XP each.'} Hearts refilled.</p><button class="go" data-ack>Start Level ${st.lv}</button></div>`;return;
+ }
+ const t=st.t||(st.bins?'bin':'mc');
+ let h=head(g,st);
+ if(st.scene)h+=`<div class="scene">${SCENES[st.scene]}</div>`;
+ if(t==='mc'||t==='bin'){
+  const opts=t==='bin'?BINS:shuf(st.o);
+  h+=`<h2 class="q">${esc(st.q)}</h2>${t==='bin'?'<p class="hint">Which part of the email is this sentence for?</p>':''}<div class="opts ${t==='bin'?'bins':''}">${opts.map(o=>`<button class="opt" data-ans="${esc(o)}">${esc(o)}</button>`).join('')}</div>${fbBox()}`;
+ }else if(t==='order'){
+  seqPos=0;seqList=st.lines.map(l=>l[1]);
+  h+=`<h2 class="q">${esc(st.q)}</h2><div class="chat" id="chat"></div><div class="opts">${shuf(st.lines).map(l=>`<button class="opt" data-seq="${esc(l[1])}" data-who="${l[0]}"><b>${l[0]}:</b> ${esc(l[1])}</button>`).join('')}</div>${fbBox()}`;
+ }else if(t==='build'){
+  seqPos=0;seqList=st.words;
+  h+=`<h2 class="q">${esc(st.q)}</h2><p class="hint">Tap the words in the right order. Careful, some words are extra.</p><div class="line" id="line"></div><div class="chips">${shuf(st.words.concat(st.extra||[])).map(w=>`<button class="chip" data-seq="${esc(w)}">${esc(w)}</button>`).join('')}</div>${fbBox()}`;
+ }else if(t==='fix'){
+  h+=`<h2 class="q">${esc(st.q)}</h2><p class="hint">One word is wrong. Find it.</p><div class="chips fixs">${st.s.split(' ').map((w,i)=>`<button class="chip" data-fix="${i}">${esc(w)}</button>`).join('')}</div>${fbBox()}`;
+ }else if(t==='type'){
+  h+=`<h2 class="q">${esc(st.q)}</h2><form id="tf" class="typ"><label class="sr" for="ti">Your answer</label><input id="ti" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Type your answer"><button class="go">Check</button></form><div class="row"><button class="hintb" id="hb">Hint (−5 XP)</button><span class="hint" id="ht"></span></div>${fbBox()}`;
+ }else if(t==='diary'){
+  h+=`<h2 class="q">${esc(st.q)}</h2><p class="hint">${esc(st.hint)}</p><div class="diary"><table><thead><tr><th>Evening</th>${DIARY.days.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${['A','B'].map(p=>`<tr><th>${p}</th>${DIARY[p].map(x=>`<td class="${x==='Free'?'free':'busy'}">${esc(x)}</td>`).join('')}</tr>`).join('')}</tbody></table></div><div class="opts days">${DIARY.days.map(d=>`<button class="opt" data-day="${d}">${d}</button>`).join('')}</div>${fbBox()}`;
+ }else if(t==='write'){
+  h+=`<h2 class="q">Final challenge: write your own email</h2><p class="hint">About 60 words to a friend about your home town: where it is, what you can see or do there, the best and worst things. Use the advanced language from this stop for bonus XP.</p><label for="em" class="sr">Your email</label><textarea id="em" placeholder="Hi Sam,&#10;&#10;My town is …">${esc(S.draft)}</textarea><div class="wc"><span id="wcn">0 words</span><div class="bar"><i id="wcb" style="width:0"></i></div><span>aim 55–80</span></div><div class="cols"><div><h3>Content (+15 XP each)</h3><ul class="checks" id="chk"></ul></div><div><h3>Advanced bonus (+20 XP each)</h3><ul class="checks" id="chk2"></ul></div></div><div class="row"><button class="go" id="done" disabled>Hand in</button><button class="go alt" id="copy">Copy my email</button></div><p class="hint" id="cp" style="margin-top:10px"></p>`;
+ }
+ P.innerHTML=h;
+ if(t==='write')wireWrite();
+ if(t==='type')wireType(st);
+}
+
+function wireType(st){
+ const inp=$('#ti');
+ const ok=v=>{const c=clean(v);return st.rx?st.rx.test(c):st.a.some(a=>clean(a)===c)};
+ $('#tf').addEventListener('submit',e=>{
+  e.preventDefault();if(lock||!inp.value.trim())return;
+  if(ok(inp.value)){lock=true;inp.classList.add('good');inp.disabled=true;answer(true,null,'',hinted?-5:0);return}
+  tries++;inp.classList.remove('bad');void inp.offsetWidth;inp.classList.add('bad');
+  if(tries<2){S.streak=0;stats();$('#ht').textContent='Not quite. One more free try.';inp.select();return}
+  lock=true;inp.disabled=true;answer(false,null,'Answer: '+st.show+'. '+(st.why||''),0,st.lv);
+ });
+ $('#hb').onclick=()=>{if(hinted||lock)return;hinted=true;$('#ht').textContent='Starts like: '+st.show.split(' ').map(w=>w[0]+w.slice(1).replace(/[A-Za-z]/g,'_')).join(' ');$('#hb').disabled=true;inp.focus()};
+ inp.focus({preventScroll:true});
+}
+
+const CHECKS=[
+ ['Greeting (Hi / Hello / Dear …)',/^\s*(hi|hello|hey|dear)\b/i],
+ ['Where it is',/\b(near|north|south|east|west|coast|centre|center|kilometres|km|hours? from|minutes? from|located|next to|in the (north|south|east|west|middle))\b/i],
+ ['What you can see or do',/\b(you can|there is|there are|there's|visit|see|go to)\b/i],
+ ['The best thing',/\bbest\b/i],
+ ['The worst thing',/\bworst\b/i],
+ ['Friendly ending (Write soon / See you …)',/(write soon|see you|love,|bye|best wishes|take care)/i]];
+const ADV=[
+ ['Although / but / so to join ideas',/\b(although|though|but|so|because)\b/i],
+ ['which / where / who to add detail',/\b(which|where|who|that is|that are)\b/i],
+ ['A superlative (the prettiest, the most …)',/\bthe (\w+est|most \w+)\b|one of the/i],
+ ['An invitation: If you (ever) come …',/\bif you (ever )?(come|visit|want|decide)/i],
+ ['A strong adjective (stunning, amazing …)',/\b(stunning|amazing|gorgeous|breathtaking|incredible|fantastic|spectacular|magnificent)\b/i]];
+function wireWrite(){
+ const ta=$('#em'),upd=()=>{
+  S.draft=ta.value;save();
+  const n=(ta.value.match(/[A-Za-z0-9']+/g)||[]).length;
+  $('#wcn').textContent=n+' word'+(n===1?'':'s');
+  $('#wcb').style.width=Math.min(100,n/80*100)+'%';
+  $('#wcb').style.background=n>=55&&n<=80?'var(--ok)':n>80?'var(--coral)':'var(--sun)';
+  $('#chk').innerHTML=CHECKS.map(([l,r])=>`<li class="${r.test(ta.value)?'on':''}">${esc(l)}</li>`).join('');
+  $('#chk2').innerHTML=ADV.map(([l,r])=>`<li class="${r.test(ta.value)?'on':''}">${esc(l)}</li>`).join('');
+  $('#done').disabled=n<45;
+ };
+ ta.addEventListener('input',upd);upd();
+ $('#done').onclick=()=>{
+  const n=(ta.value.match(/[A-Za-z0-9']+/g)||[]).length;
+  S.xp+=CHECKS.filter(([,r])=>r.test(ta.value)).length*15+ADV.filter(([,r])=>r.test(ta.value)).length*20+(n>=55&&n<=80?30:10);
+  S.idx++;render();
+ };
+ $('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(ta.value);$('#cp').textContent='Copied. Paste it into a message to your teacher.'}catch(e){$('#cp').textContent='Copy was blocked here: select the text and copy it yourself.'}};
+}
+
+function answer(ok,btn,why,adj,lv){
+ const st=STAGES[S.stage].steps[S.idx];
+ if(ok){S.streak++;const g=(5+5*st.lv)*mult()+(adj||0);S.xp+=g;btn&&btn.classList.add('right');show(true,`Correct! +${g} XP${mult()>1?' (streak ×'+mult()+')':''}${adj?' (hint used)':''}${st.why&&st.lv>1?' '+st.why:''}`)}
+ else{S.streak=0;S.hearts--;if(S.hearts<=0)S.failLv=st.lv;btn&&btn.classList.add('wrong');show(false,why||'Not quite.')}
+ stats();
+}
+function show(good,msg){const f=$('#fb');f.className='fb show '+(good?'good':'bad');$('#fbt').textContent=msg;$('#next').textContent=S.hearts<=0?'Continue':'Next';$('#next').focus({preventScroll:true})}
+function loseSeq(b,msg){b.classList.remove('wrong');void b.offsetWidth;b.classList.add('wrong');S.streak=0;S.hearts--;const st=STAGES[S.stage].steps[S.idx];if(S.hearts<=0){S.failLv=st.lv;lock=true;show(false,msg)}stats()}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const g=STAGES[S.stage],st=g.steps[S.idx];
+ if(b.dataset.go!==undefined){const i=+b.dataset.go,gg=STAGES[i],d=S.lv[gg.id]||0;S.stage=i;S.idx=d>=3?0:Math.max(0,firstOf(gg,d+1));S.ack=S.stage+':'+S.idx;S.hearts=3;S.streak=0;render();$('#play').scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(b.hasAttribute('data-retry')){S.idx=Math.max(0,firstOf(g,S.failLv));S.ack=S.stage+':'+S.idx;S.hearts=3;render();return}
+ if(b.hasAttribute('data-ack')){S.ack=S.stage+':'+S.idx;S.hearts=3;render();return}
+ if(b.id==='next'){S.idx++;render();return}
+ if(b.hasAttribute('data-restart')){S=fresh();render();return}
+ if(b.hasAttribute('data-nextstage')){S.stage=nextOpen();S.idx=0;S.ack='';S.hearts=3;render();return}
+ if(lock||!st)return;
+ if(b.dataset.ans!==undefined){
+  lock=true;const ok=b.dataset.ans===st.a;
+  document.querySelectorAll('[data-ans]').forEach(x=>{x.disabled=true;if(!ok&&x.dataset.ans===st.a)x.classList.add('right')});
+  answer(ok,b,st.bins?`It goes in "${st.a}".`:st.why);
+ }else if(b.dataset.day){
+  lock=true;const ok=b.dataset.day===DIARY.answer;
+  document.querySelectorAll('[data-day]').forEach(x=>{x.disabled=true;if(x.dataset.day===DIARY.answer)x.classList.add('right')});
+  answer(ok,b,'Thursday is the only evening when both diaries say Free.');
+ }else if(b.dataset.fix!==undefined){
+  lock=true;const words=st.s.split(' '),bad=words.indexOf(st.bad),ok=+b.dataset.fix===bad;
+  document.querySelectorAll('[data-fix]').forEach(x=>{x.disabled=true;if(+x.dataset.fix===bad)x.classList.add('right')});
+  answer(ok,b,st.why);
+ }else if(b.dataset.seq!==undefined){
+  if(b.dataset.seq===seqList[seqPos]){
+   if(b.dataset.who)$('#chat').insertAdjacentHTML('beforeend',`<div class="${b.dataset.who}">${esc(b.dataset.seq)}</div>`);
+   else $('#line').insertAdjacentHTML('beforeend',`<span>${esc(b.dataset.seq)}</span>`);
+   b.remove();seqPos++;
+   if(seqPos===seqList.length){lock=true;document.querySelectorAll('[data-seq]').forEach(x=>x.disabled=true);answer(true,null)}
+  }else loseSeq(b,'Out of hearts. Answer: '+seqList.join(' '));
+ }
+});
+
+function finishStage(){
+ const g=STAGES[S.stage];
+ mark(g.id,3);
+ if(!S.stamps.includes(g.id)){S.stamps.push(g.id);S.xp+=50}
+ stats();save();
+ const all=S.stamps.length===STAGES.length,rank=RANKS.filter(r=>S.xp>=r[0]).pop()[1];
+ $('#play').innerHTML=`<div class="end"><div class="big">${STAMPS[g.id].replace('<svg','<svg style="width:150px;height:150px"')}</div><h2>${all?'Quest complete!':'Stamp collected!'}</h2><p>${all?`All four stamps and all levels done, with <b>${S.xp} XP</b>. Your rank: <b>${rank}</b>. Play again to beat your score.`:`${esc(g.name)}: all 3 levels done, +50 XP bonus. ${S.stamps.length} of 4 stamps. Rank so far: <b>${rank}</b>.`}</p><div class="row">${all?'<button class="go" data-restart>Play again</button>':`<button class="go" data-nextstage>Next stop: ${esc(STAGES[nextOpen()].name)}</button>`}</div></div>`;
+}
+function nextOpen(){for(let i=1;i<=STAGES.length;i++){const k=(S.stage+i)%STAGES.length;if(!S.stamps.includes(STAGES[k].id))return k}return S.stage}
+
+function start(d){
+ try{const s=d&&d.xp!==undefined?d:JSON.parse(localStorage.getItem('pq2')||'null');if(s&&typeof s.xp==='number')S=Object.assign(fresh(),s)}catch(e){}
+ render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>

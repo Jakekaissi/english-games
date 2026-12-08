@@ -1,0 +1,657 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Home Sweet Home Games</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap">
+<style>
+/* Layout: a sunny street. The hub is a row of numbered houses, each one a game; a game opens as a full card on the same street. Single bright look on purpose (classroom board). */
+:root{
+  --sky:#CFE9F6; --sky2:#E6F4FB; --paper:#FFFDF7; --ink:#22314A; --ink2:#55627A;
+  --roof:#E0533D; --sun:#F5B62A; --leaf:#4E9F5A; --plum:#7A5AD0; --glass:#9FD3EA;
+  --ok:#2E8B57; --okbg:#DDF3E4; --bad:#C8402E; --badbg:#FBE1DC;
+  --display:"Baloo 2","Trebuchet MS","Arial Rounded MT Bold",system-ui,sans-serif;
+  --body:"Nunito","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--sky);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 40px}
+.wrap{max-width:1040px;margin:0 auto}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:4px solid var(--plum);outline-offset:3px}
+
+/* header */
+.top{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 20px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:14px;min-width:0}
+.badge{flex:none;width:58px;height:58px;display:grid;place-items:center;background:var(--sun);color:var(--ink);font-family:var(--display);font-weight:800;font-size:34px;
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+h1{font-size:clamp(30px,6vw,52px);font-weight:800;color:var(--roof);letter-spacing:-.5px}
+.sub{margin:2px 0 0;color:var(--ink2);font-weight:700;font-size:15px}
+.sound{display:flex;align-items:center;gap:8px;background:var(--paper);border:3px solid var(--ink);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px}
+.sound[aria-pressed="false"]{opacity:.65}
+
+/* street hub */
+.street{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:26px 18px;align-items:end}
+.house{display:flex;flex-direction:column;align-items:stretch;background:none;border:0;padding:0;text-align:left;transition:transform .18s}
+.house:hover{transform:translateY(-6px)}
+.house .roof{height:62px;background:var(--rc);margin:0 -8px;clip-path:polygon(50% 0,100% 100%,0 100%);position:relative}
+.house .wall{background:var(--paper);border:3px solid var(--ink);border-top:0;border-radius:0 0 6px 6px;padding:14px 14px 0;display:flex;flex-direction:column;gap:6px;min-height:200px}
+.house .plate{align-self:flex-start;background:var(--ink);color:var(--paper);font-family:var(--display);font-weight:800;font-size:18px;padding:0 10px;border-radius:6px}
+.house h3{font-size:25px;font-weight:800}
+.house .skill{font-size:14.5px;color:var(--ink2);font-weight:700;flex:1}
+.house .foot{display:flex;align-items:flex-end;justify-content:space-between;gap:8px}
+.house .door{width:46px;height:62px;background:var(--rc);border:3px solid var(--ink);border-bottom:0;border-radius:23px 23px 0 0;position:relative}
+.house .door::after{content:"";position:absolute;right:8px;top:30px;width:6px;height:6px;border-radius:50%;background:var(--paper)}
+.best{font-size:20px;letter-spacing:2px;color:#D9DEE6;padding-bottom:8px}
+.best b{color:var(--sun);font-weight:400}
+.grass{height:16px;background:var(--leaf);border-radius:8px;margin-top:-8px}
+.tip{margin:26px 0 0;max-width:68ch;color:var(--ink2);font-size:15px;font-weight:700}
+
+/* game card */
+.game{background:var(--paper);border:3px solid var(--ink);border-radius:18px;padding:18px clamp(14px,3vw,28px) 24px;box-shadow:0 8px 0 var(--ink)}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-bottom:6px}
+.gbar h2{font-size:clamp(26px,4.4vw,36px);font-weight:800;flex:1;min-width:0}
+.btn{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:8px 16px;font-weight:800;font-size:16px;box-shadow:0 4px 0 var(--ink);transition:transform .08s,box-shadow .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.btn.primary{background:var(--sun)}
+.meta{display:flex;gap:8px;font-weight:800;font-variant-numeric:tabular-nums}
+.meta span{background:var(--sky2);border-radius:999px;padding:4px 12px}
+.howto{margin:0 0 16px;color:var(--ink2);font-weight:700}
+.prompt{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:12px 16px;margin:6px 0 18px;text-align:center}
+.say{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--ink);background:var(--sun);display:grid;place-items:center;box-shadow:0 4px 0 var(--ink)}
+.say svg{width:26px;height:26px}
+.big{font-family:var(--display);font-weight:800;font-size:clamp(32px,7vw,58px);line-height:1}
+.feedback{min-height:58px;margin-top:18px;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 16px;text-align:center;font-weight:800;font-size:18px}
+.feedback .msg{padding:8px 16px;border-radius:12px}
+.feedback .ok{background:var(--okbg);color:var(--ok)}
+.feedback .no{background:var(--badbg);color:var(--bad)}
+
+/* option grids */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:640px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{background:var(--sky2);border:3px solid var(--ink);border-radius:16px;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;transition:transform .12s}
+.tile:hover{transform:scale(1.03)}
+.tile svg{width:100%;max-width:150px;aspect-ratio:1;display:block}
+.tile .lab{min-height:1.4em;font-size:17px}
+.right{background:var(--okbg)!important;border-color:var(--ok)!important;box-shadow:0 0 0 4px var(--ok)}
+.wrong{background:var(--badbg)!important;border-color:var(--bad)!important;animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+.balloons{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.balloon{width:clamp(96px,20vw,128px);aspect-ratio:1;border-radius:50% 50% 46% 46%;border:3px solid var(--ink);background:var(--bc);color:var(--ink);font-family:var(--display);font-weight:800;font-size:clamp(34px,7vw,46px);display:grid;place-items:center;font-variant-numeric:tabular-nums;transition:transform .12s}
+.balloon:hover{transform:translateY(-4px) rotate(-3deg)}
+
+/* post game */
+.chat{display:flex;flex-direction:column;gap:8px;align-items:center;margin-bottom:16px}
+.bubble{border:3px solid var(--ink);border-radius:16px;padding:8px 18px;font-weight:800;font-size:clamp(18px,3.4vw,24px);background:var(--paper);max-width:100%}
+.bubble.q{background:var(--sky2)}
+.bubble.a{background:#FFF1C9}
+.road{background:#9AA7B6;border-radius:14px;padding:14px 12px 22px;position:relative}
+.road::after{content:"";position:absolute;left:14px;right:14px;bottom:9px;height:4px;background:repeating-linear-gradient(90deg,var(--paper) 0 26px,transparent 26px 46px)}
+.roadname{position:absolute;left:14px;top:-14px;background:var(--leaf);color:var(--paper);font-weight:800;font-size:14px;padding:2px 10px;border-radius:6px;border:2px solid var(--ink)}
+.homes{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+@media (max-width:700px){.homes{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.home{background:none;border:3px solid transparent;border-radius:12px;padding:4px}
+.home svg{width:100%;display:block}
+.home:hover{background:rgba(255,255,255,.35)}
+
+/* story */
+.tag{display:inline-block;background:var(--plum);color:var(--paper);font-weight:800;font-size:13px;letter-spacing:.06em;text-transform:uppercase;padding:3px 10px;border-radius:999px}
+.sentence{font-family:var(--display);font-weight:600;font-size:clamp(24px,4.6vw,36px);line-height:1.3;text-align:center;margin:12px auto 20px;max-width:30ch}
+.gap{display:inline-block;min-width:4.5em;border-bottom:4px solid var(--ink);color:var(--plum);font-weight:800}
+.choices{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.choice{background:var(--sky2);border:3px solid var(--ink);border-radius:14px;padding:12px 22px;font-weight:800;font-size:21px;box-shadow:0 4px 0 var(--ink)}
+
+/* spot the homes */
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+.pair figure{margin:0;background:var(--sky2);border:3px solid var(--ink);border-radius:16px;padding:8px 8px 4px;text-align:center}
+.pair figcaption{font-family:var(--display);font-weight:800;font-size:22px}
+.pair svg{width:100%;max-height:300px;display:block}
+.q{font-family:var(--display);font-weight:800;font-size:clamp(22px,4vw,30px);text-align:center;margin:4px 0 14px}
+
+/* sheep street */
+.field{position:relative;height:min(420px,62vh);border:3px solid var(--ink);border-radius:16px;overflow:hidden;
+  background:linear-gradient(var(--sky2) 0 78%,var(--leaf) 78% 100%)}
+.pop{position:absolute;left:0;top:0;border:3px solid var(--ink);background:var(--paper);border-radius:999px;padding:8px 16px;font-weight:800;font-size:clamp(18px,3.6vw,24px);white-space:nowrap;will-change:transform;touch-action:manipulation}
+.pop.good{background:var(--okbg);border-color:var(--ok)}
+.pop.badpop{background:var(--badbg);border-color:var(--bad)}
+.timer{height:12px;background:var(--sky2);border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:12px}
+.timer i{display:block;height:100%;background:var(--sun);width:100%;transition:width .25s linear}
+.ee{color:var(--plum);text-decoration:underline;text-decoration-thickness:3px}
+.startcard{text-align:center;padding:30px 10px}
+
+/* results */
+.result{text-align:center;padding:16px 0 4px}
+.stars{font-size:clamp(52px,12vw,84px);letter-spacing:8px;color:#D9DEE6;line-height:1.1}
+.stars b{color:var(--sun);font-weight:400}
+.result p{font-size:20px;font-weight:800;margin:8px 0 18px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.found{max-width:60ch;margin:0 auto 18px;font-weight:700;color:var(--ink2)}
+
+/* memory match */
+.modes{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:620px;margin:0 auto}
+@media (max-width:520px){.mem{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{position:relative;aspect-ratio:1;border:0;padding:0;background:none;perspective:700px}
+.card .face{position:absolute;inset:0;border:3px solid var(--ink);border-radius:14px;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;transition:transform .4s}
+.card .back{background:var(--plum) repeating-linear-gradient(45deg,rgba(255,255,255,.14) 0 10px,transparent 10px 20px);color:var(--paper);font-family:var(--display);font-weight:800;font-size:clamp(30px,6vw,44px)}
+.card .front{background:var(--paper);transform:rotateY(180deg);font-family:var(--display);font-weight:800;font-size:clamp(15px,3.4vw,24px);padding:6px;text-align:center;line-height:1.1;overflow-wrap:anywhere}
+.card .front svg{width:82%;height:82%}
+.card.up .back{transform:rotateY(-180deg)}
+.card.up .front{transform:rotateY(0)}
+.card.done .front{background:var(--okbg);border-color:var(--ok)}
+/* tug of war */
+.rope{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.team{font-family:var(--display);font-weight:800;font-size:20px;padding:2px 12px;border-radius:10px;color:#fff;border:3px solid var(--ink)}
+.team.red{background:#D9473B}.team.blue{background:#3D7FC1}
+.track{position:relative;flex:1;height:44px;min-width:0}
+.track::before{content:"";position:absolute;left:0;right:0;top:19px;height:6px;background:#B98558;border-radius:3px}
+.mid{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.knot{position:absolute;left:50%;top:7px;width:30px;height:30px;margin-left:-15px;border-radius:50%;background:var(--sun);border:3px solid var(--ink);transition:left .5s cubic-bezier(.3,1.6,.5,1)}
+.tq{text-align:center;margin-bottom:14px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:20px}
+.tq .tpic{width:min(140px,38vw)}
+.tq .tpic svg{width:100%;display:block}
+.tq .sentence{margin:0}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.side{display:flex;flex-direction:column;gap:10px;padding:10px;border-radius:16px;border:3px solid var(--ink);min-width:0}
+.side.red{background:#FBE1DC}.side.blue{background:#DCEBFA}
+.side.out{opacity:.45}
+.tbtn{background:var(--paper);border:3px solid var(--ink);border-radius:12px;padding:10px 12px;font-weight:800;font-size:clamp(15px,3vw,20px);box-shadow:0 4px 0 var(--ink);overflow-wrap:anywhere}
+.winner{text-align:center;padding:20px 0}
+.winner .team{display:inline-block;font-size:clamp(30px,7vw,52px);padding:6px 20px}
+/* bike post rush */
+.target{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-bottom:12px}
+.lane{position:relative;height:170px;overflow:hidden;border:3px solid var(--ink);border-radius:16px;background:linear-gradient(var(--sky2) 0 72%,#9AA7B6 72% 100%);touch-action:manipulation}
+.lane::after{content:"";position:absolute;left:0;right:0;bottom:20px;height:4px;background:repeating-linear-gradient(90deg,var(--paper) 0 26px,transparent 26px 46px)}
+.lane .home{position:absolute;left:0;top:10px;width:100px;will-change:transform;z-index:1}
+.lane .home.wrong{animation:none}
+/* ===== Book theme: matches the Unit 2 pages (orange unit star, white title outlined in red, orange activity stars, cream page tags) ===== */
+:root{--bk-orange:#F7941D;--bk-red:#E5412D;--bk-yellow:#FFD23F;--bk-navy:#1F2A4D;--bk-cream:#FCEFD9;--bk-page:#EEF6FB;--ink:#1F2A4D;
+  --star:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+body{background:var(--bk-page);color:var(--bk-navy)}
+.badge{width:68px;height:68px;background:var(--bk-orange);position:relative;clip-path:var(--star)}
+.badge::before{content:"";position:absolute;inset:6px;background:var(--bk-yellow);clip-path:var(--star)}
+.badge span{position:relative;color:#fff;font-size:36px;margin-top:6px;
+  text-shadow:2px 0 var(--bk-orange),-2px 0 var(--bk-orange),0 2px var(--bk-orange),0 -2px var(--bk-orange),2px 2px var(--bk-orange),-2px -2px var(--bk-orange),2px -2px var(--bk-orange),-2px 2px var(--bk-orange)}
+h1{color:#fff;letter-spacing:0;
+  text-shadow:3px 0 var(--bk-red),-3px 0 var(--bk-red),0 3px var(--bk-red),0 -3px var(--bk-red),2px 2px var(--bk-red),-2px -2px var(--bk-red),2px -2px var(--bk-red),-2px 2px var(--bk-red),0 7px 0 rgba(31,42,77,.16)}
+.game{border:0;border-radius:24px;box-shadow:0 2px 0 rgba(31,42,77,.06),0 12px 30px rgba(31,42,77,.13)}
+.gbar h2{color:var(--bk-navy)}
+.howto{display:flex;align-items:center;gap:10px;font-size:clamp(17px,2.6vw,20px);font-weight:800;color:var(--bk-navy)}
+.howto::before{content:"";flex:none;width:36px;height:36px;background:var(--bk-orange);clip-path:var(--star)}
+.bubble,.bubble.q,.bubble.a{position:relative;background:#fff;border-color:var(--bk-orange);border-radius:22px}
+.bubble::after{content:"";position:absolute;left:30px;bottom:-9px;width:14px;height:14px;background:#fff;border-left:3px solid var(--bk-orange);border-bottom:3px solid var(--bk-orange);transform:rotate(-45deg)}
+.booktag{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px;width:fit-content;max-width:100%;margin:22px 0 -24px;background:var(--bk-cream);border-radius:14px 14px 0 0;padding:8px 16px;font-size:14.5px;font-weight:600;color:var(--bk-navy)}
+.booktag b{font-weight:800}
+.booktag .pg{font-weight:800;margin-left:6px}
+.hubtag{margin:20px 0 0;border-radius:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.voicepick select{font:inherit;font-weight:700;color:inherit;border:0;background:transparent;max-width:min(50vw,230px);cursor:pointer}
+/* ===== Cover theme: orange Level 3 cover (layered orange background, white title with orange outline, yellow number) ===== */
+body{background-color:#F39325;
+  background-image:repeating-radial-gradient(circle at 35% 30%,rgba(255,255,255,.07) 0 80px,rgba(160,60,0,.05) 80px 160px);background-attachment:fixed}
+h1{color:#fff;
+  text-shadow:3px 0 #CF5E0B,-3px 0 #CF5E0B,0 3px #CF5E0B,0 -3px #CF5E0B,2px 2px #CF5E0B,-2px -2px #CF5E0B,2px -2px #CF5E0B,-2px 2px #CF5E0B,
+    6px 0 #FDB45A,-6px 0 #FDB45A,0 6px #FDB45A,0 -6px #FDB45A,4px 4px #FDB45A,-4px -4px #FDB45A,4px -4px #FDB45A,-4px 4px #FDB45A,0 10px 0 rgba(140,50,0,.25)}
+.sub{color:#fff;opacity:.95}
+.badge{background:#fff}
+.badge::before{background:var(--bk-yellow)}
+.tip{color:#fff}
+.street .house .wall{box-shadow:0 8px 0 rgba(140,50,0,.18)}
+.hubtag{box-shadow:0 6px 0 rgba(140,50,0,.15)}
+.game{box-shadow:0 10px 0 rgba(140,50,0,.22)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="badge" aria-hidden="true"><span>2</span></div>
+      <div>
+        <h1>Home sweet home</h1>
+        <p class="sub">Unit 2 games · home words · numbers 12–100 · present continuous · have got · ee</p>
+      </div>
+    </div>
+    <div class="tools"><label class="sound voicepick" for="voiceSel">Voice <select id="voiceSel"><option>Device voice</option></select></label>
+    <button class="sound" id="soundBtn" aria-pressed="true" type="button">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <span>Sound on</span>
+    </button></div>
+  </header>
+  <main id="app"></main>
+</div>
+
+<script>
+const C={ink:'#22314A',wall:'#FFF3D6',roof:'#E0533D',sky:'#CFE9F6',leaf:'#4E9F5A',sun:'#F5B62A',wood:'#C98B4E',glass:'#9FD3EA',grey:'#C9D3DF',grey2:'#EEF2F7',plum:'#7A5AD0',soil:'#B98558',light:'#FCE7B0',pink:'#F39BB5',paper:'#FFFDF7'};
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const rand=(lo,hi)=>lo+Math.floor(Math.random()*(hi-lo+1));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- sound ---------- */
+let soundOn=true, actx=null;
+const soundBtn=$('#soundBtn');
+soundBtn.onclick=()=>{soundOn=!soundOn;soundBtn.setAttribute('aria-pressed',soundOn);soundBtn.querySelector('span').textContent=soundOn?'Sound on':'Sound off';if(!soundOn)try{speechSynthesis.cancel()}catch(e){}};
+/* voice: picks a clear English voice by default; the teacher can change it in the header */
+const NOVELTY=/Albert|Bad News|Bahh|Bells|Boing|Bubbles|Cellos|Good News|Jester|Organ|Superstar|Trinoids|Whisper|Wobble|Zarvox/i;
+const PREF=[/Google UK English Female/i,/Serena/i,/Kate/i,/Martha/i,/Stephanie/i,/Sonia|Libby|Maisie|Hazel/i,/Samantha/i,/Karen/i,/Moira/i,/Google UK English Male/i,/Daniel/i];
+let voiceName=null;try{voiceName=localStorage.getItem('hsh-voice')}catch(e){}
+function enVoices(){try{return speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang)&&!NOVELTY.test(v.name))}catch(e){return[]}}
+function pickVoice(){
+  const vs=enVoices();if(!vs.length)return null;
+  if(voiceName){const v=vs.find(v=>v.name===voiceName);if(v)return v}
+  const hq=vs.filter(v=>/premium|enhanced|natural|neural|online/i.test(v.name));
+  for(const re of PREF){const v=hq.find(v=>re.test(v.name))||vs.find(v=>re.test(v.name));if(v)return v}
+  return hq[0]||vs.find(v=>v.lang==='en-GB')||vs[0];
+}
+function fillVoices(){
+  const sel=$('#voiceSel');if(!sel)return;const vs=enVoices(),cur=pickVoice();
+  sel.innerHTML=vs.length?vs.map(v=>`<option value="${esc(v.name)}"${cur&&v.name===cur.name?' selected':''}>${esc(v.name.replace(/^(Microsoft|Google)\s+/,'').replace(/\s*\(.*\)$/,''))} · ${esc(v.lang)}</option>`).join(''):'<option>Device voice</option>';
+}
+function say(text){
+  if(!soundOn)return;
+  try{const s=window.speechSynthesis;if(!s)return;s.cancel();const u=new SpeechSynthesisUtterance(text);const v=pickVoice();
+    if(v){u.voice=v;u.lang=v.lang}else u.lang='en-GB';u.rate=.9;u.pitch=1.05;s.speak(u)}catch(e){}
+}
+try{speechSynthesis.getVoices();speechSynthesis.onvoiceschanged=fillVoices}catch(e){}
+fillVoices();
+$('#voiceSel').onchange=e=>{voiceName=e.target.value;try{localStorage.setItem('hsh-voice',voiceName)}catch(_){}say('Hello! Seventy-two. Thirteen, thirty.')};
+function beep(ok){
+  if(!soundOn)return;
+  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();const t=actx.currentTime,o=actx.createOscillator(),g=actx.createGain();
+    o.type=ok?'triangle':'square';o.frequency.setValueAtTime(ok?660:200,t);if(ok)o.frequency.setValueAtTime(990,t+.1);
+    g.gain.setValueAtTime(ok?.18:.08,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+.34);}catch(e){}
+}
+const SPEAK_ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="#22314A"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#22314A" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>';
+
+/* ---------- numbers ---------- */
+const ONES=['','one','two','three','four','five','six','seven','eight','nine','ten','eleven','twelve','thirteen','fourteen','fifteen','sixteen','seventeen','eighteen','nineteen'];
+const TENS=['','','twenty','thirty','forty','fifty','sixty','seventy','eighty','ninety'];
+const nw=n=>n===100?'a hundred':n<20?ONES[n]:TENS[Math.floor(n/10)]+(n%10?'-'+ONES[n%10]:'');
+const twin=n=>(n>=13&&n<=19)?(n-10)*10:(n%10===0&&n>=30&&n<=90)?n/10+10:null;
+
+/* ---------- picture words ---------- */
+const S3=`stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"`;
+const STEPS=`<path d="M12 88 H32 V72 H50 V56 H68 V40 H88 V88 Z" fill="${C.wood}" ${S3}/>`;
+const ICONS={
+  stairs:STEPS,
+  upstairs:STEPS+`<path d="M18 62 L58 22" stroke="${C.roof}" stroke-width="8" stroke-linecap="round"/><path d="M38 20 H60 V42" fill="none" stroke="${C.roof}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  downstairs:STEPS+`<path d="M62 14 L22 54" stroke="${C.plum}" stroke-width="8" stroke-linecap="round"/><path d="M20 32 V56 H44" fill="none" stroke="${C.plum}" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  lift:`<rect x="20" y="8" width="56" height="86" rx="4" fill="${C.grey}" ${S3}/><rect x="28" y="24" width="20" height="70" fill="${C.grey2}" stroke="${C.ink}" stroke-width="2.5"/><rect x="48" y="24" width="20" height="70" fill="${C.grey2}" stroke="${C.ink}" stroke-width="2.5"/><path d="M42 19 L48 12 L54 19 Z" fill="${C.roof}"/><rect x="80" y="44" width="12" height="24" rx="3" fill="${C.grey}" stroke="${C.ink}" stroke-width="2.5"/><path d="M86 48 l3 4 h-6z M86 64 l3 -4 h-6z" fill="${C.ink}"/>`,
+  balcony:`<rect x="10" y="6" width="80" height="88" fill="${C.wall}" ${S3}/><rect x="32" y="14" width="36" height="56" fill="${C.glass}" ${S3}/><path d="M50 14 V70" stroke="${C.ink}" stroke-width="2.5"/>`+
+    [14,22,30,38,46,54,62,70,78,86].map(x=>`<path d="M${x} 48 V72" stroke="${C.ink}" stroke-width="2.5"/>`).join('')+
+    `<rect x="8" y="45" width="84" height="5" rx="2" fill="${C.ink}"/><rect x="4" y="70" width="92" height="8" rx="2" fill="${C.grey}" ${S3}/><rect x="74" y="56" width="10" height="13" fill="${C.wood}" stroke="${C.ink}" stroke-width="2"/><circle cx="79" cy="51" r="7" fill="${C.leaf}" stroke="${C.ink}" stroke-width="2"/>`,
+  basement:`<rect x="0" y="50" width="100" height="50" fill="${C.soil}"/><rect x="0" y="46" width="100" height="7" fill="${C.leaf}"/><path d="M20 28 L50 8 L80 28 Z" fill="${C.roof}" ${S3}/><rect x="27" y="28" width="46" height="20" fill="${C.wall}" ${S3}/><rect x="16" y="58" width="68" height="36" fill="${C.light}" ${S3}/><rect x="24" y="74" width="16" height="20" fill="${C.wood}" stroke="${C.ink}" stroke-width="2.5"/><rect x="42" y="82" width="12" height="12" fill="${C.wood}" stroke="${C.ink}" stroke-width="2.5"/><path d="M60 94 H66 V86 H72 V78 H78 V70 H84" fill="none" stroke="${C.ink}" stroke-width="3"/>`,
+  flat:`<path d="M6 94 H94" stroke="${C.ink}" stroke-width="3"/><rect x="26" y="6" width="48" height="88" fill="#F2D7B8" ${S3}/>`+
+    [0,1,2,3,4,5].map(r=>[0,1,2].map(c=>`<rect x="${32+c*13}" y="${12+r*12}" width="9" height="8" fill="${C.glass}" stroke="${C.ink}" stroke-width="1.5"/>`).join('')).join('')+
+    `<rect x="44" y="82" width="12" height="12" fill="${C.wood}" stroke="${C.ink}" stroke-width="2"/>`,
+  city:`<path d="M2 94 H98" stroke="${C.ink}" stroke-width="3"/><rect x="6" y="34" width="26" height="60" fill="${C.grey}" ${S3}/><rect x="36" y="6" width="28" height="88" fill="${C.glass}" ${S3}/><rect x="68" y="24" width="26" height="70" fill="#B9C6D6" ${S3}/>`+
+    [14,24,34,44,54,64,74].map(y=>`<path d="M41 ${y} H59" stroke="${C.ink}" stroke-width="2"/>`).join('')+
+    [42,52,62,72,82].map(y=>`<path d="M11 ${y} H27" stroke="${C.ink}" stroke-width="2"/>`).join('')+
+    [32,42,52,62,72,82].map(y=>`<path d="M73 ${y} H89" stroke="${C.ink}" stroke-width="2"/>`).join(''),
+  town:`<path d="M2 92 H98" stroke="${C.ink}" stroke-width="3"/><rect x="6" y="44" width="42" height="48" fill="${C.wall}" ${S3}/><path d="M4 44 H50 L46 56 H8 Z" fill="${C.roof}" ${S3}/><path d="M16 44 L14 56 M27 44 V56 M38 44 L40 56" stroke="${C.paper}" stroke-width="3"/><rect x="12" y="64" width="16" height="14" fill="${C.glass}" stroke="${C.ink}" stroke-width="2"/><rect x="32" y="64" width="10" height="28" fill="${C.wood}" stroke="${C.ink}" stroke-width="2"/><path d="M54 52 L74 32 L94 52 Z" fill="${C.plum}" ${S3}/><rect x="58" y="52" width="32" height="40" fill="#F2D7B8" ${S3}/><rect x="64" y="60" width="9" height="9" fill="${C.glass}" stroke="${C.ink}" stroke-width="2"/><rect x="76" y="60" width="9" height="9" fill="${C.glass}" stroke="${C.ink}" stroke-width="2"/><rect x="69" y="76" width="10" height="16" fill="${C.wood}" stroke="${C.ink}" stroke-width="2"/><path d="M52 92 V22" stroke="${C.ink}" stroke-width="3"/><circle cx="52" cy="20" r="5" fill="${C.sun}" stroke="${C.ink}" stroke-width="2"/>`,
+  village:`<circle cx="80" cy="20" r="11" fill="${C.sun}" stroke="${C.ink}" stroke-width="2.5"/><path d="M0 78 Q50 52 100 74 V100 H0 Z" fill="${C.leaf}" ${S3}/><path d="M12 66 L24 54 L36 66 Z" fill="${C.roof}" stroke="${C.ink}" stroke-width="2.5"/><rect x="15" y="66" width="18" height="14" fill="${C.wall}" stroke="${C.ink}" stroke-width="2.5"/><path d="M48 62 L58 52 L68 62 Z" fill="${C.plum}" stroke="${C.ink}" stroke-width="2.5"/><rect x="51" y="62" width="14" height="12" fill="${C.wall}" stroke="${C.ink}" stroke-width="2.5"/><rect x="83" y="58" width="4" height="12" fill="${C.wood}"/><circle cx="85" cy="52" r="9" fill="#3E8A4B" stroke="${C.ink}" stroke-width="2.5"/><path d="M8 90 Q30 84 50 90 T96 88" fill="none" stroke="#3E8A4B" stroke-width="2"/>`
+};
+const icon=w=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ICONS[w]}</svg>`;
+const WORDS=Object.keys(ICONS);
+
+/* small house for the post game */
+const HOUSE_COLS=[[C.roof,C.wall],[C.plum,'#F7E3F0'],[C.leaf,'#FFF3D6'],[C.sun,'#E6F4FB'],['#3D7FC1','#FFF3D6'],[C.pink,'#FFFDF7']];
+function miniHouse(n,ci){const [r,w]=HOUSE_COLS[ci%HOUSE_COLS.length];
+  return `<svg viewBox="0 0 80 92" aria-hidden="true"><path d="M4 40 L40 8 L76 40 Z" fill="${r}" ${S3}/><rect x="12" y="40" width="56" height="48" fill="${w}" ${S3}/><rect x="17" y="48" width="12" height="11" fill="${C.glass}" stroke="${C.ink}" stroke-width="2"/><rect x="51" y="48" width="12" height="11" fill="${C.glass}" stroke="${C.ink}" stroke-width="2"/><rect x="33" y="62" width="14" height="26" fill="${r}" stroke="${C.ink}" stroke-width="2.5"/><rect x="25" y="44" width="30" height="16" rx="3" fill="${C.paper}" stroke="${C.ink}" stroke-width="2"/><text x="40" y="57" text-anchor="middle" font-family="Baloo 2,Trebuchet MS,sans-serif" font-weight="800" font-size="15" fill="${C.ink}">${n}</text></svg>`;}
+
+/* big house for spot the homes */
+function bigHouse(f){
+  let s=`<svg viewBox="0 0 220 240" aria-hidden="true"><rect x="0" y="168" width="220" height="72" fill="${C.soil}"/><rect x="0" y="160" width="220" height="10" fill="${C.leaf}"/>`;
+  if(f.basement)s+=`<rect x="58" y="180" width="104" height="48" fill="${C.light}" ${S3}/><rect x="68" y="190" width="22" height="16" fill="${C.glass}" stroke="${C.ink}" stroke-width="2"/><rect x="118" y="204" width="24" height="24" fill="${C.wood}" stroke="${C.ink}" stroke-width="2.5"/><rect x="98" y="214" width="16" height="14" fill="${C.wood}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  if(f.chimney)s+=`<rect x="140" y="34" width="18" height="40" fill="#B5523F" ${S3}/>`;
+  s+=`<path d="M38 86 L110 30 L182 86 Z" fill="${f.roof}" ${S3}/><rect x="50" y="86" width="120" height="76" fill="${C.wall}" ${S3}/>`;
+  s+=`<rect x="60" y="94" width="26" height="22" fill="${C.glass}" stroke="${C.ink}" stroke-width="2.5"/><rect x="134" y="94" width="26" height="22" fill="${C.glass}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  s+=`<rect x="60" y="130" width="26" height="22" fill="${C.glass}" stroke="${C.ink}" stroke-width="2.5"/><rect x="134" y="130" width="26" height="22" fill="${C.glass}" stroke="${C.ink}" stroke-width="2.5"/><rect x="99" y="126" width="22" height="36" fill="${f.door}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  if(f.balcony){s+=`<rect x="99" y="92" width="22" height="28" fill="${C.glass}" stroke="${C.ink}" stroke-width="2.5"/>`;
+    for(let x=88;x<=132;x+=6)s+=`<path d="M${x} 108 V121" stroke="${C.ink}" stroke-width="2"/>`;
+    s+=`<rect x="85" y="105" width="50" height="4" fill="${C.ink}"/><rect x="83" y="120" width="54" height="6" fill="${C.grey}" stroke="${C.ink}" stroke-width="2.5"/>`;}
+  else s+=`<rect x="99" y="94" width="22" height="22" fill="${C.glass}" stroke="${C.ink}" stroke-width="2.5"/>`;
+  if(f.garden){s+=`<rect x="20" y="118" width="8" height="44" fill="${C.wood}" stroke="${C.ink}" stroke-width="2"/><circle cx="24" cy="110" r="18" fill="#3E8A4B" ${S3}/>`;
+    [[184,'#F39BB5'],[196,C.sun],[208,'#F39BB5']].forEach(([x,c])=>{s+=`<path d="M${x} 162 V146" stroke="#3E8A4B" stroke-width="3"/><circle cx="${x}" cy="142" r="6" fill="${c}" stroke="${C.ink}" stroke-width="2"/>`});}
+  return s+'</svg>';
+}
+
+/* ---------- game shell ---------- */
+const GAMES={};
+let S=null, timers=[];
+const later=(fn,ms)=>{const t=setTimeout(fn,ms);timers.push(t);return t};
+function clearTimers(){timers.forEach(clearTimeout);timers=[];if(S&&S.raf)cancelAnimationFrame(S.raf);if(S&&S.int)clearInterval(S.int)}
+const store={get(k){try{return JSON.parse(localStorage.getItem('hsh-'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('hsh-'+k,JSON.stringify(v))}catch(e){}}};
+const starRow=(n,max=3)=>'<b>★</b>'.repeat(n)+'★'.repeat(max-n);
+
+function renderHub(){
+  clearTimers();S=null;
+  const cols=[C.roof,C.plum,C.leaf,'#3D7FC1',C.sun,C.pink];
+  $('#app').innerHTML=`<section class="street" aria-label="Games">${Object.entries(GAMES).map(([id,g],i)=>`
+    <button class="house" style="--rc:${cols[i%cols.length]}" data-go="${id}" type="button" aria-label="Play ${esc(g.title)}">
+      <div class="roof"></div>
+      <div class="wall"><span class="plate">No. ${g.door}</span><h3>${g.title}</h3><span class="skill">${g.skill}</span>
+        <div class="foot"><span class="best" title="Best score">${starRow(store.get(id)||0)}</span><span class="door"></span></div></div>
+    </button>`).join('')}</section>
+    <div class="grass"></div>
+    <div class="booktag hubtag"><b>Unit 2</b> Home sweet home <span class="pg">Student's Book pages 18–25</span></div>
+    <p class="tip">Pick a house to play. Every game gives up to three stars, and Tug of War is a race between two teams. Put it on the board and let pupils take turns, or play on tablets. The speaker button reads words aloud with your device's English voice.</p>`;
+  document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{location.hash=b.dataset.go});
+}
+
+function startGame(id){
+  clearTimers();
+  const g=GAMES[id];
+  S={id,g,i:0,score:0,total:g.rounds,locked:false};
+  $('#app').innerHTML=`<section class="game">
+    <div class="gbar"><button class="btn" id="back" type="button">← Our street</button><h2>${g.title}</h2>
+      <div class="meta">${g.rounds?'<span id="prog"></span>':''}<span id="pts"></span></div></div>
+    <p class="howto">${g.howto}</p><div id="play"></div><div class="feedback" id="fb" aria-live="polite"></div>${bookTag(id)}</section>`;
+  $('#back').onclick=()=>{location.hash='street'};
+  updateMeta();
+  if(g.custom)g.custom();else nextRound();
+}
+function updateMeta(){if(!S)return;const p=$('#prog');if(p)p.textContent=`Round ${Math.min(S.i+1,S.total)} / ${S.total}`;$('#pts').textContent=`★ ${S.score}`}
+function fb(html){$('#fb').innerHTML=html}
+function nextRound(){if(S.i>=S.total)return finish();S.locked=false;fb('');updateMeta();S.g.round()}
+function answer(ok,msg){
+  if(S.locked)return false;S.locked=true;if(ok)S.score++;beep(ok);updateMeta();
+  fb(`<span class="msg ${ok?'ok':'no'}">${msg}</span><button class="btn primary" id="nextBtn" type="button">${S.i+1>=S.total?'See my stars':'Next →'}</button>`);
+  const go=()=>{clearTimers();S.i++;nextRound()};
+  $('#nextBtn').onclick=go;$('#nextBtn').focus({preventScroll:true});
+  if(ok)later(go,1700);
+  return true;
+}
+function finish(stars,line,extra=''){
+  clearTimers();
+  if(stars==null){const r=S.score/S.total;stars=S.score===0?0:r>=.9?3:r>=.6?2:1;line=`You got ${S.score} out of ${S.total}.`}
+  if(stars>(store.get(S.id)||0))store.set(S.id,stars);
+  const cheer=['Keep practising!','Good try!','Well done!','Brilliant!'][stars];
+  $('#play').innerHTML=`<div class="result"><div class="stars" aria-label="${stars} of 3 stars">${starRow(stars)}</div><h3 class="big">${cheer}</h3><p>${line}</p>${extra}
+    <div class="row"><button class="btn primary" id="again" type="button">Play again</button><button class="btn" id="home" type="button">Back to the street</button></div></div>`;
+  fb('');const pr=$('#prog');if(pr)pr.textContent='Finished';
+  $('#again').onclick=()=>startGame(S.id);$('#home').onclick=()=>{location.hash='street'};
+  if(stars>=2)beep(true);
+}
+
+/* ---------- 1. Word House ---------- */
+GAMES.words={title:'Word House',door:13,skill:'balcony, basement, lift, stairs, upstairs, downstairs, flat, city, town, village',rounds:10,
+  howto:'Read the word (or press the speaker). Tap the right picture.',
+  round(){
+    if(!S.deck)S.deck=shuffle(WORDS);
+    const w=S.deck[S.i%S.deck.length];
+    const opts=shuffle([w,...shuffle(WORDS.filter(x=>x!==w)).slice(0,3)]);
+    $('#play').innerHTML=`<div class="prompt"><button class="say" id="sayBtn" type="button" aria-label="Say the word">${SPEAK_ICON}</button><span class="big">${w}</span></div>
+      <div class="tiles">${opts.map(o=>`<button class="tile" type="button" data-w="${o}">${icon(o)}<span class="lab"></span></button>`).join('')}</div>`;
+    $('#sayBtn').onclick=()=>say(w);say(w);
+    document.querySelectorAll('.tile').forEach(t=>t.onclick=()=>{
+      if(S.locked)return;const ok=t.dataset.w===w;
+      document.querySelectorAll('.tile').forEach(x=>{x.querySelector('.lab').textContent=x.dataset.w;if(x.dataset.w===w)x.classList.add('right')});
+      if(!ok)t.classList.add('wrong');
+      answer(ok,ok?`Yes! That's the ${w}.`:`Oops, that's ${/^[aeiou]/.test(t.dataset.w)?'an':'a'} ${t.dataset.w}. Look for the green one.`);
+    });
+  }};
+
+/* ---------- 2. Number Pop ---------- */
+GAMES.numbers={title:'Number Pop',door:22,skill:'Numbers 12 to 100. Thirteen or thirty? Listen carefully!',rounds:10,
+  howto:'Read the number word or listen. Pop the balloon with the right number.',
+  round(){
+    let n=Math.random()<.45?pick([13,14,15,16,17,18,19,30,40,50,60,70,80,90]):rand(12,100);
+    const set=new Set([n]);const t=twin(n);if(t)set.add(t);
+    while(set.size<4){const c=pick([n+1,n-1,n+10,n-10,rand(12,100),(n%10)*10+Math.floor(n/10)]);if(c>=12&&c<=100)set.add(c)}
+    const cols=[C.pink,C.sun,'#8FD08F','#9FD3EA','#C9B6F2'];
+    $('#play').innerHTML=`<div class="prompt"><button class="say" id="sayBtn" type="button" aria-label="Say the number">${SPEAK_ICON}</button><span class="big">${nw(n)}</span></div>
+      <div class="balloons">${shuffle([...set]).map((v,i)=>`<button class="balloon" type="button" style="--bc:${cols[i]}" data-n="${v}">${v}</button>`).join('')}</div>`;
+    const sayN=()=>say(nw(n).replace('-',' '));$('#sayBtn').onclick=sayN;sayN();
+    document.querySelectorAll('.balloon').forEach(b=>b.onclick=()=>{
+      if(S.locked)return;const v=+b.dataset.n,ok=v===n;
+      document.querySelector(`.balloon[data-n="${n}"]`).classList.add('right');if(!ok)b.classList.add('wrong');
+      answer(ok,ok?`Pop! ${n} is ${nw(n)}.`:`${v} is ${nw(v)}. We want ${n}, ${nw(n)}.`);
+    });
+  }};
+
+/* ---------- 3. Post Delivery ---------- */
+const NAMES=['Ana','Leo','May','Sam','Zara','Omar','Lily','Ben','Mia','Tom','Nora','Ali'];
+const ROADS=['Station Road','Park Road','Green Street','Hill Road','Bridge Street','Lake Road'];
+GAMES.post={title:'Post Delivery',door:37,skill:'"What\'s your address?" "It\'s 72 Station Road."',rounds:8,
+  howto:'You are the postman. Read the address and deliver the letter to the right house.',
+  round(){
+    const name=pick(NAMES),road=pick(ROADS);
+    const n=Math.random()<.5?pick([13,14,15,16,17,18,19,30,40,50,60,70,80,90]):rand(12,100);
+    const set=new Set([n]);const t=twin(n);if(t)set.add(t);
+    while(set.size<8){const c=pick([rand(12,100),n+1,n-1,n+10,n-10,(n%10)*10+Math.floor(n/10)]);if(c>=12&&c<=100)set.add(c)}
+    const nums=[...set].sort((a,b)=>a-b);
+    const ans=`It's ${nw(n)} ${road}.`;
+    $('#play').innerHTML=`<div class="chat"><div class="bubble q">Postman: What's your address, ${name}?</div>
+      <div class="prompt" style="margin:0"><div class="bubble a">${name}: ${ans}</div><button class="say" id="sayBtn" type="button" aria-label="Hear the address">${SPEAK_ICON}</button></div></div>
+      <div class="road"><span class="roadname">${road}</span><div class="homes">${nums.map((v,i)=>`<button class="home" type="button" data-n="${v}" aria-label="Number ${v}">${miniHouse(v,i)}</button>`).join('')}</div></div>`;
+    const sayA=()=>say(`What's your address? ${ans.replace('-',' ')}`);$('#sayBtn').onclick=sayA;sayA();
+    document.querySelectorAll('.home').forEach(h=>h.onclick=()=>{
+      if(S.locked)return;const v=+h.dataset.n,ok=v===n;
+      document.querySelector(`.home[data-n="${n}"]`).classList.add('right');if(!ok)h.classList.add('wrong');
+      answer(ok,ok?`Delivered! ${name} lives at ${n} ${road}.`:`That's number ${v}. ${name} lives at number ${n}.`);
+    });
+  }};
+
+/* ---------- 4. Moving Day ---------- */
+const STORY=[
+  ['Present continuous','Today Tom and his family ___ to a new flat.','are moving',['is moving','moves']],
+  ['Present continuous','Two workers ___ a big sofa to the lorry.','are carrying',['is carrying','carrying']],
+  ['Present continuous','Look! Mum ___ the kitchen.','is cleaning',['are cleaning','clean']],
+  ['Present continuous','I ___ a lamp up the stairs.','am taking',['is taking','are taking']],
+  ['Present continuous','We ___ in the lift now. Up we go!','are going',['is going','goes']],
+  ['Present continuous','The cat ___ under the bed. Shh!','is sleeping',['are sleeping','sleep']],
+  ['Present continuous','Why ___ you smiling? Because I love my new home!','are',['is','am']],
+  ['Present continuous','The workers ___ a break on the stairs.','are having',['is having','have']],
+  ['need / needs','The workers are hot and tired. They ___ a drink.','need',['needs','needing']],
+  ['need / needs','The sofa is very big. It ___ two people to carry it.','needs',['need','are need']],
+  ['need / needs','My little sister ___ a new bed.','needs',['need','needing']],
+  ['have got / has got','Our new flat ___ a balcony.','has got',['have got','is got']],
+  ['have got / has got','We ___ a lift in our building.','have got',['has got','is got']],
+  ['have got / has got','Grandma\'s house ___ a basement.','has got',['have got','got']],
+  ['have got / has got','My cousins ___ a big garden in the village.','have got',['has got','is got']],
+  ['have got / has got','The old house ___ a lift. We take the stairs.','hasn\'t got',['haven\'t got','isn\'t got']],
+  ['have got / has got','___ your flat got a lift?','Has',['Have','Is']]
+];
+GAMES.story={title:'Moving Day',door:59,skill:'Present continuous, need / needs, have got / has got',rounds:10,
+  howto:'A family is moving to a new flat. Choose the words that finish each sentence.',
+  round(){
+    if(!S.deck)S.deck=shuffle(STORY);
+    const [tag,s,a,wr]=S.deck[S.i%S.deck.length];
+    const html=s.replace('___','<span class="gap" id="gap">?</span>');
+    $('#play').innerHTML=`<div style="text-align:center"><span class="tag">${tag}</span></div><p class="sentence">${html}</p>
+      <div class="choices">${shuffle([a,...wr]).map(o=>`<button class="choice" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('')}</div>`;
+    document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      if(S.locked)return;const ok=b.dataset.o===a;
+      $('#gap').textContent=a;
+      document.querySelectorAll('.choice').forEach(x=>{if(x.dataset.o===a)x.classList.add('right')});if(!ok)b.classList.add('wrong');
+      say(s.replace('___',a));
+      answer(ok,ok?'Correct!':`Not quite. The answer is “${a}”.`);
+    });
+  }};
+
+/* ---------- 5. Spot the Homes ---------- */
+const FEATS=[['balcony','a balcony'],['garden','a garden'],['basement','a basement'],['chimney','a chimney']];
+GAMES.houses={title:'Spot the Homes',door:64,skill:'This home\'s got a balcony. This home hasn\'t got a balcony.',rounds:8,
+  howto:'Look at the two homes. Answer the question, then read the sentence.',
+  round(){
+    const [key,name]=FEATS[S.i%FEATS.length];
+    const mk=()=>({balcony:Math.random()<.5,garden:Math.random()<.5,basement:Math.random()<.5,chimney:Math.random()<.5,roof:pick([C.roof,C.plum,'#3D7FC1',C.leaf]),door:pick([C.sun,C.roof,C.plum,'#3D7FC1',C.pink])});
+    const A=mk(),B=mk();
+    const want=pick(['A','B','both','neither','A','B']);
+    A[key]=want==='A'||want==='both';B[key]=want==='B'||want==='both';
+    $('#play').innerHTML=`<div class="pair"><figure>${bigHouse(A)}<figcaption>Home A</figcaption></figure><figure>${bigHouse(B)}<figcaption>Home B</figcaption></figure></div>
+      <p class="q">Which home has got ${name}?</p>
+      <div class="choices">${[['A','Home A'],['B','Home B'],['both','Both'],['neither','Neither']].map(([v,l])=>`<button class="choice" type="button" data-v="${v}">${l}</button>`).join('')}</div>`;
+    const sent=want==='both'?`Both homes have got ${name}.`:want==='neither'?`Neither home has got ${name}.`:
+      `Home ${want} has got ${name}. Home ${want==='A'?'B':'A'} hasn't got ${name}.`;
+    say(`Which home has got ${name}?`);
+    document.querySelectorAll('.choice').forEach(b=>b.onclick=()=>{
+      if(S.locked)return;const ok=b.dataset.v===want;
+      document.querySelector(`.choice[data-v="${want}"]`).classList.add('right');if(!ok)b.classList.add('wrong');
+      say(sent);answer(ok,(ok?'Yes! ':'Look again. ')+sent);
+    });
+  }};
+
+/* ---------- 6. Sheep Street ---------- */
+const EE=['sheep','bee','bees','three','thirteen','street','tree','trees','green','meet','between','see','need','feet','sleep','seventeen','sweet','keep','eighteen','fifteen'];
+const NOT=['bed','ten','red','lift','flat','stairs','door','sit','ship','step','hen','pet','desk','town','lamp','box','sofa','cat','house','road'];
+GAMES.sheep={title:'Sheep Street',door:85,skill:'The ee sound: sheep, bees, three, street, green',rounds:0,
+  howto:'Words float up the street. Tap only the words with <b class="ee">ee</b>. You have 45 seconds!',
+  custom(){
+    $('#play').innerHTML=`<div class="startcard"><p class="big" style="margin:0 0 6px">sh<span class="ee">ee</span>p · b<span class="ee">ee</span>s · thr<span class="ee">ee</span></p><p style="font-weight:700;color:var(--ink2)">Right word: +1 star. Wrong word: −1 star.</p><button class="btn primary" id="go" type="button">Start!</button></div>`;
+    $('#go').onclick=()=>this.play();
+  },
+  play(){
+    const DUR=45;let left=DUR;const found=[];const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('#play').innerHTML=`<div class="timer"><i id="bar"></i></div><div class="field" id="field"></div>`;
+    const field=$('#field');let items=[],last=performance.now(),spawnAcc=700;
+    const spawn=()=>{
+      const good=Math.random()<.5,w=good?pick(EE):pick(NOT);
+      const el=document.createElement('button');el.type='button';el.className='pop';el.textContent=w;field.appendChild(el);
+      const W=field.clientWidth,H=field.clientHeight,ew=el.offsetWidth;
+      const it={el,w,good,x:rand(6,Math.max(6,W-ew-6)),y:H,v:(reduce?28:44)+Math.random()*30,dead:false};
+      el.style.transform=`translate(${it.x}px,${it.y}px)`;
+      el.onpointerdown=e=>{e.preventDefault();if(it.dead)return;it.dead=true;
+        if(good){S.score++;found.push(w);el.classList.add('good');el.innerHTML=w.replace('ee','<span class="ee">ee</span>')}
+        else{S.score=Math.max(0,S.score-1);el.classList.add('badpop')}
+        beep(good);updateMeta();later(()=>el.remove(),380)};
+      items.push(it);
+    };
+    const tick=now=>{
+      const dt=Math.min(.05,(now-last)/1000);last=now;spawnAcc+=dt*1000;
+      if(spawnAcc>(reduce?1500:1050)){spawnAcc=0;spawn()}
+      items.forEach(it=>{if(!it.dead){it.y-=it.v*dt;it.el.style.transform=`translate(${it.x}px,${it.y}px)`;if(it.y<-60){it.dead=true;it.el.remove()}}});
+      items=items.filter(it=>!it.dead||it.el.isConnected);
+      S.raf=requestAnimationFrame(tick);
+    };
+    S.raf=requestAnimationFrame(tick);
+    S.int=setInterval(()=>{left--;$('#bar').style.width=(left/DUR*100)+'%';if(left<=0){
+      const sc=S.score,stars=sc===0?0:sc>=14?3:sc>=8?2:1;const uniq=[...new Set(found)];
+      finish(stars,`You found ${sc} ee word${sc===1?'':'s'}.`,uniq.length?`<p class="found">Your words: ${uniq.map(w=>w.replace('ee','<span class="ee">ee</span>')).join(', ')}</p>`:'');
+    }},1000);
+  }};
+
+/* ---------- 7. Bike Post Rush ---------- */
+GAMES.bike={title:'Bike Post Rush',door:72,skill:'The houses zoom past! Read the address and tap the house fast.',rounds:0,
+  howto:'The street is moving. Read the address and tap that house before it goes. You have 60 seconds!',
+  custom(){
+    $('#play').innerHTML=`<div class="startcard"><p class="big" style="margin:0 0 6px">Ready, postman?</p><p style="font-weight:700;color:var(--ink2)">Right house: +1 star. The street gets faster and faster!</p><button class="btn primary" id="go" type="button">Start!</button></div>`;
+    $('#go').onclick=()=>this.play();
+  },
+  play(){
+    const DUR=60,GAP=118,road=pick(ROADS),reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    $('#play').innerHTML=`<div class="timer"><i id="bar"></i></div><div class="target"><div class="bubble a" id="tgt"></div><button class="say" id="sayBtn" type="button" aria-label="Hear the address">${SPEAK_ICON}</button></div><div class="lane" id="lane"></div>`;
+    const lane=$('#lane');let cur=rand(12,25),uid=0,left=DUR,houses=[],queue=[],target=null,last=performance.now(),ci=0;
+    const nextNum=()=>{cur+=rand(1,3);if(cur>100)cur=rand(12,20);return{n:cur,id:uid++}};
+    while(queue.length<10)queue.push(nextNum());
+    const sayT=()=>say(`Number ${nw(target.n).replace('-',' ')}, ${road}, please!`);
+    const setTarget=()=>{target=queue[rand(2,5)];$('#tgt').innerHTML=`Post for number <b>${nw(target.n)}</b>, ${road}`;sayT()};
+    $('#sayBtn').onclick=sayT;
+    const spawn=x=>{
+      const q=queue.shift();queue.push(nextNum());
+      const el=document.createElement('button');el.type='button';el.className='home';el.setAttribute('aria-label','Number '+q.n);el.innerHTML=miniHouse(q.n,ci++);lane.appendChild(el);
+      const h={...q,el,x,done:false};el.style.transform=`translateX(${x}px)`;
+      el.onclick=()=>{if(h.done)return;
+        if(h.n===target.n){h.done=true;el.classList.add('right');S.score++;updateMeta();beep(true);fb(`<span class="msg ok">Delivered to number ${h.n}!</span>`);later(()=>fb(''),900);setTarget()}
+        else{el.classList.add('wrong');beep(false);fb(`<span class="msg no">That's number ${h.n}.</span>`);later(()=>{el.classList.remove('wrong');fb('')},800)}};
+      houses.push(h);
+    };
+    setTarget();
+    let W=lane.clientWidth;for(let x=W*.5;x<W+110;x+=GAP)spawn(x);
+    const tick=now=>{
+      const dt=Math.min(.05,(now-last)/1000);last=now;W=lane.clientWidth;
+      const v=(reduce?50:72)+Math.min(S.score*7,95);
+      houses.forEach(h=>{h.x-=v*dt;h.el.style.transform=`translateX(${h.x}px)`});
+      const lh=houses[houses.length-1];if(!lh||lh.x+GAP<W+110)spawn(lh?lh.x+GAP:W);
+      houses=houses.filter(h=>{if(h.x>-110)return true;h.el.remove();
+        if(h.id===target.id&&!h.done){fb(`<span class="msg no">Oh no, you missed number ${h.n}!</span>`);later(()=>fb(''),1100);setTarget()}return false});
+      S.raf=requestAnimationFrame(tick);
+    };
+    S.raf=requestAnimationFrame(tick);
+    S.int=setInterval(()=>{left--;$('#bar').style.width=(left/DUR*100)+'%';if(left<=0){const sc=S.score;
+      finish(sc===0?0:sc>=10?3:sc>=6?2:1,`You delivered ${sc} letter${sc===1?'':'s'}.`)}},1000);
+  }};
+
+/* ---------- shared: memory + tug of war ---------- */
+function memoryGame(pairs){
+  const cards=shuffle(pairs.flatMap(p=>[{k:p.k,html:p.a,word:p.word},{k:p.k,html:p.b,word:p.word}]));
+  $('#play').innerHTML=`<div class="mem">${cards.map((c,i)=>`<button class="card" type="button" data-i="${i}" aria-label="Card ${i+1}"><span class="face back" aria-hidden="true">?</span><span class="face front">${c.html}</span></button>`).join('')}</div>`;
+  let open=[],moves=0,found=0,busy=false;
+  const show=()=>{$('#pts').textContent=`Turns: ${moves}`};show();
+  $$('.card').forEach(b=>b.onclick=()=>{
+    if(busy||b.classList.contains('up'))return;
+    b.classList.add('up');open.push(b);if(open.length<2)return;
+    moves++;show();const [x,y]=open;open=[];const cx=cards[+x.dataset.i],cy=cards[+y.dataset.i];
+    if(cx.k===cy.k){x.classList.add('done');y.classList.add('done');found++;beep(true);say(cx.word);
+      if(found===pairs.length)later(()=>finish(moves<=pairs.length+3?3:moves<=pairs.length+8?2:1,`You found all the pairs in ${moves} turns.`),1100)}
+    else{busy=true;later(()=>{x.classList.remove('up');y.classList.remove('up');busy=false},1100)}
+  });
+}
+function tugGame(makeQ,again,home){
+  const WIN=4;let pos=0,q,locked,out;
+  $('#pts').hidden=true;
+  $('#play').innerHTML=`<div class="rope"><span class="team red">Red</span><div class="track"><div class="mid"></div><div class="knot" id="knot"></div></div><span class="team blue">Blue</span></div>
+    <div class="tq" id="tq"></div><div class="sides"><div class="side red" id="sideR"></div><div class="side blue" id="sideB"></div></div>`;
+  const ask=()=>{q=makeQ();locked=false;out={R:false,B:false};fb('');
+    $('#tq').innerHTML=q.prompt;if(q.say)say(q.say);
+    ['R','B'].forEach(s=>{const el=$('#side'+s);el.classList.remove('out');
+      el.innerHTML=shuffle(q.options).map(o=>`<button class="tbtn" type="button" data-o="${esc(o)}">${esc(o)}</button>`).join('');
+      $$('.tbtn',el).forEach(b=>b.onclick=()=>tap(s,b))})};
+  const tap=(s,b)=>{
+    if(locked||out[s])return;const team=s==='R'?'Red':'Blue';
+    if(b.dataset.o===q.answer){locked=true;b.classList.add('right');pos+=s==='R'?-1:1;beep(true);
+      $('#knot').style.left=(50+pos*45/WIN)+'%';
+      fb(`<span class="msg ok">${team} team pulls! “${esc(q.answer)}”</span>`);
+      if(Math.abs(pos)>=WIN)later(()=>win(team),1300);else later(ask,1700)}
+    else{out[s]=true;b.classList.add('wrong');$('#side'+s).classList.add('out');beep(false);
+      if(out.R&&out.B){locked=true;fb(`<span class="msg no">Nobody pulls. The answer is “${esc(q.answer)}”.</span>`);later(ask,2300)}}
+  };
+  const win=team=>{fb('');beep(true);say(`${team} team wins!`);
+    $('#play').innerHTML=`<div class="winner"><div class="team ${team==='Red'?'red':'blue'}">${team} team wins!</div><div class="row" style="margin-top:22px"><button class="btn primary" id="again" type="button">Play again</button><button class="btn" id="home" type="button">Back</button></div></div>`;
+    $('#again').onclick=again;$('#home').onclick=home};
+  ask();
+}
+
+/* ---------- 8. Memory Match ---------- */
+GAMES.memory={title:'Memory Match',door:90,skill:'Find the pairs: pictures and words, or numbers and number words.',rounds:0,
+  howto:'Turn over two cards. Find a picture and its word, or a number and its word. Use as few turns as you can!',
+  custom(){
+    $('#play').innerHTML=`<div class="startcard"><p class="big" style="margin:0 0 14px">Choose your cards</p><div class="modes"><button class="btn primary" id="mW" type="button">Home words</button><button class="btn primary" id="mN" type="button">Numbers</button></div></div>`;
+    $('#mW').onclick=()=>memoryGame(shuffle(WORDS).slice(0,6).map(w=>({k:w,a:icon(w),b:w,word:w})));
+    $('#mN').onclick=()=>{const ns=new Set();while(ns.size<6)ns.add(Math.random()<.5?pick([13,14,15,16,17,18,19,30,40,50,60,70,80,90]):rand(12,100));
+      memoryGame([...ns].map(n=>({k:n,a:`<span style="font-size:1.9em">${n}</span>`,b:nw(n),word:nw(n)})))};
+  }};
+
+/* ---------- 9. Tug of War ---------- */
+function tugQ2(){
+  const type=pick(['num','num','pic','story','ee']);
+  if(type==='num'){const n=Math.random()<.5?pick([13,14,15,16,17,18,19,30,40,50,60,70,80,90]):rand(12,100);const s=new Set([n]);const t=twin(n);if(t)s.add(t);
+    while(s.size<3){const c=pick([n+1,n-1,n+10,n-10,rand(12,100)]);if(c>=12&&c<=100)s.add(c)}
+    return{prompt:`<span class="big">${nw(n)}</span>`,options:[...s].map(String),answer:String(n)}}
+  if(type==='pic'){const w=pick(WORDS);return{prompt:`<div class="tpic">${icon(w)}</div><b>What is it?</b>`,options:[w,...shuffle(WORDS.filter(x=>x!==w)).slice(0,2)],answer:w}}
+  if(type==='story'){const [,s,a,wr]=pick(STORY);return{prompt:`<p class="sentence">${s.replace('___','<span class="gap">?</span>')}</p>`,options:[a,...wr],answer:a}}
+  const g=pick(EE);return{prompt:`<b class="big" style="font-size:clamp(24px,5vw,36px)">Which word has <span class="ee">ee</span>?</b>`,options:[g,...shuffle(NOT).slice(0,2)],answer:g};
+}
+GAMES.tug={title:'Tug of War',door:100,skill:'Red team against Blue team. Questions from the whole unit!',rounds:0,
+  howto:'Two players or teams come to the board. Red answers on the left, Blue on the right. The first right answer pulls the rope. A wrong answer means you are out for that question!',
+  custom(){tugGame(tugQ2,()=>startGame('tug'),()=>{location.hash='street'})}};
+
+/* ---------- book page tags ---------- */
+const BOOK={words:['Vocabulary:','the home and the world around us',18],numbers:['Vocabulary:','numbers twelve to a hundred',21],post:['Language:','What\'s your address? It\'s …',21],
+  story:['Language:','present continuous',20],houses:['Language:','have got / has got',19],sheep:['Sounds and spelling:','ee',22],
+  bike:['Vocabulary:','numbers twelve to a hundred',21],memory:['Vocabulary:','the home and numbers',18],tug:['Review:','the whole of Unit 2',null]};
+function bookTag(id){const b=BOOK[id];return b?`<div class="booktag"><b>${b[0]}</b> ${b[1]}${b[2]?`<span class="pg">page ${b[2]}</span>`:''}</div>`:''}
+
+/* ---------- routing ---------- */
+function route(){const id=location.hash.slice(1);if(GAMES[id])startGame(id);else renderHub();window.scrollTo(0,0)}
+window.addEventListener('hashchange',route);
+route();
+</script>
+
+</body></html>

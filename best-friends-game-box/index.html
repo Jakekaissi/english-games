@@ -1,0 +1,830 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Best Friends Game Box</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Raleway:wght@200;300;600;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;0,800;1,400&family=Kalam:wght@400;700&display=swap">
+<style>
+/* Layout: an open coursebook page — slate-blue unit banner, teal section heads, red activity labels, handwritten speech bubbles, blue arrow tags, rainbow thumb-index tabs on the page edge. Deliberately single light "paper" theme. */
+:root{
+  --desk:#E6E7EE;
+  --paper:#FFFFFF;
+  --ink:#2C2D35;
+  --muted:#6B6E7E;
+  --banner:#5464AB;
+  --banner-deep:#3E4D8F;
+  --teal:#2F9FB4;
+  --red:#D7333F;
+  --tag:#3C5FB4;
+  --lilac:#DCDEF3;
+  --lilac-soft:#EEEFFA;
+  --sticky:#FFF178;
+  --line:#C9CBDD;
+  --pen:#2147A8;
+  --good:#1E9E5A;
+  --good-soft:#E2F5EA;
+  --bad:#D7333F;
+  --bad-soft:#FBE4E6;
+  --tab1:#F39A2B;--tab2:#F4D63A;--tab3:#8CC63F;--tab4:#29C2C9;--tab5:#3FA0F0;--tab6:#E2468F;--tab7:#7F5BC6;
+  --title:"Raleway", "Century Gothic", "Avenir Next", system-ui, sans-serif;
+  --body:"Source Sans 3", "Segoe UI", "Helvetica Neue", system-ui, sans-serif;
+  --hand:"Kalam", "Comic Neue", "Bradley Hand", cursive;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--desk);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45}
+.desk{padding-block:18px 40px;padding-left:max(16px, env(safe-area-inset-left, 0px));padding-right:max(16px, env(safe-area-inset-right, 0px))}
+.page{position:relative;max-width:1060px;margin:0 auto;background:var(--paper);box-shadow:0 1px 0 #c9cad6, 0 14px 40px rgba(40,44,80,.14);padding:22px 38px 26px 28px;min-height:80vh}
+/* thumb-index tabs on the page edge */
+.page::after{content:"";position:absolute;top:0;bottom:0;right:0;width:10px;
+  background:linear-gradient(var(--tab1) 0 14%, #fff 14% 15%, var(--tab2) 15% 29%, #fff 29% 30%, var(--tab3) 30% 44%, #fff 44% 45%, var(--tab4) 45% 59%, #fff 59% 60%, var(--tab5) 60% 74%, #fff 74% 75%, var(--tab6) 75% 89%, #fff 89% 90%, var(--tab7) 90% 100%)}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+button:focus-visible,a:focus-visible{outline:3px solid var(--teal);outline-offset:3px}
+
+/* running head */
+.runhead{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between;margin-bottom:16px}
+.runtitle{font-family:var(--title);font-weight:300;font-size:22px;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;text-decoration:none}
+.runtitle b{font-weight:600;color:var(--banner)}
+.runtitle i{font-style:normal;color:var(--line);margin:0 6px}
+.teams{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:14px}
+.team{display:flex;align-items:center;gap:4px;border:1.5px dotted var(--muted);border-radius:6px;padding:2px 4px 2px 10px}
+.team b{font-weight:800;letter-spacing:.04em;text-transform:uppercase;font-size:12px}
+.team .sw{width:10px;height:10px;border-radius:2px;margin-right:2px}
+.team.a .sw{background:var(--red)}.team.b .sw{background:var(--tag)}
+.team .pts{min-width:30px;text-align:center;font-family:var(--hand);font-weight:700;font-size:22px;line-height:1;color:var(--pen);font-variant-numeric:tabular-nums}
+.team button{width:26px;height:26px;border:1px solid var(--line);border-radius:4px;background:var(--lilac-soft);font-weight:800;line-height:1}
+.mini{border:1px solid var(--line);background:var(--paper);border-radius:4px;padding:3px 9px;font-size:13px;font-weight:700;color:var(--muted)}
+
+/* unit opener */
+.opener{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);margin:0 -38px 0 -28px;margin-bottom:26px}
+.banner{background:var(--banner);color:#fff;display:flex;align-items:center;gap:clamp(12px,2.5vw,26px);padding:28px clamp(18px,3vw,34px);min-height:200px}
+.banner .num{font-family:var(--title);font-weight:200;font-size:clamp(110px,17vw,190px);line-height:.8}
+.banner .rule{align-self:stretch;width:0;border-left:2px dotted rgba(255,255,255,.7);margin:10px 0}
+.banner .ttl{font-family:var(--title);font-weight:200;font-size:clamp(40px,7vw,84px);line-height:.95;letter-spacing:.02em;text-transform:uppercase}
+.banner .ttl small{display:block;font-size:.24em;font-weight:600;letter-spacing:.24em;margin-top:12px;opacity:.85}
+.objectives{background:var(--paper);padding:22px 30px 18px 22px;border-left:1px solid var(--line);font-size:14.5px;line-height:1.35}
+.objectives h3{margin:0 0 10px;padding-bottom:6px;border-bottom:2px dotted var(--line);font-family:var(--title);font-weight:600;letter-spacing:.12em;font-size:15px}
+.objectives p{margin:0 0 6px}
+.objectives b{font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+
+/* section heads (book style) */
+.sec{margin:0;font-family:var(--title);font-weight:600;font-size:22px;letter-spacing:.1em;text-transform:uppercase;color:var(--teal)}
+.subsec{margin:0;font-family:var(--title);font-weight:300;font-size:20px;color:var(--muted)}
+.ex{display:flex;gap:10px;align-items:baseline;margin:0;font-weight:600}
+.ex .n{color:var(--teal);font-weight:800;min-width:14px}
+.lbl{display:inline-block;background:var(--red);color:#fff;font-size:11.5px;font-weight:800;letter-spacing:.08em;padding:1px 6px;margin-right:6px;vertical-align:2px}
+.lbl.audio{background:var(--good)}
+
+/* speech bubble (handwritten examples) */
+.bubble{position:relative;align-self:flex-start;max-width:100%;font-family:var(--hand);font-size:17px;line-height:1.3;color:var(--ink);background:var(--paper);border:1.5px solid var(--line);border-radius:16px;padding:8px 14px;box-shadow:0 2px 0 var(--lilac)}
+.bubble::before{content:"";position:absolute;left:-9px;top:14px;width:14px;height:14px;background:var(--paper);border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);transform:rotate(45deg)}
+
+/* arrow tag button (like the workbook link) */
+.tagbtn{display:inline-flex;align-items:center;gap:8px;border:0;background:var(--tag);color:#fff;font-weight:700;font-size:16px;padding:7px 30px 7px 14px;text-decoration:none;clip-path:polygon(0 0, calc(100% - 16px) 0, 100% 50%, calc(100% - 16px) 100%, 0 100%);transition:background .15s}
+.tagbtn:hover{background:var(--banner-deep)}
+.tagbtn:focus-visible{outline:none;background:#1F2F6E;text-decoration:underline}
+.tagbtn.alt{background:var(--teal)}
+.tagbtn.big{font-size:19px;padding:10px 36px 10px 18px}
+.plain{border:1.5px solid var(--line);background:var(--paper);padding:7px 14px;font-weight:700;font-size:15px;border-radius:4px;text-decoration:none}
+.plain:hover{background:var(--lilac-soft)}
+
+/* home: activity grid */
+.intro{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;margin-bottom:20px}
+.intro p{margin:0;max-width:62ch}
+.words{display:flex;flex-wrap:wrap;align-items:center;font-weight:600;color:var(--ink)}
+.words span{padding:0 10px;border-left:1.5px solid var(--muted)}
+.words span:first-child{border-left:0;padding-left:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:0 34px}
+.act{display:flex;flex-direction:column;gap:8px;padding:18px 0 20px;border-top:2px dotted var(--line)}
+.act .top{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.act .pg{font-size:13px;color:var(--muted);font-weight:700;white-space:nowrap}
+.act p{margin:0;color:var(--ink)}
+.act .tagbtn{align-self:flex-end;margin-top:auto}
+
+/* game screen */
+.ghead{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:flex-end;justify-content:space-between;margin-bottom:14px;padding-bottom:10px;border-bottom:2px dotted var(--line)}
+.ghead .t{display:flex;flex-direction:column;gap:2px}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stat{border:1.5px solid var(--line);border-radius:4px;padding:2px 10px;font-weight:700;font-size:15px;font-variant-numeric:tabular-nums;background:var(--lilac-soft)}
+.stage{display:flex;flex-direction:column;gap:18px;min-height:360px}
+.player{display:flex;align-items:center;gap:8px;max-width:420px;width:100%;background:linear-gradient(#f4f4f8,#dcdde6);border:1px solid #c4c5d2;border-radius:999px;padding:4px 8px}
+.player .pl{width:20px;height:20px;border-radius:50%;border:1px solid #aeb0c0;background:#fff;display:grid;place-items:center;font-size:9px;color:var(--muted);flex:none}
+.player .trk{position:relative;flex:1;height:10px;border-radius:999px;background:linear-gradient(90deg,#9a9cad,#c4c6d4);box-shadow:inset 0 1px 2px rgba(0,0,0,.25)}
+.player .trk i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),#61c6d6);transition:width .3s}
+.player .knob{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;border:1px solid #8c8ea0;box-shadow:0 1px 2px rgba(0,0,0,.3);transition:left .3s}
+.prompt{font-size:clamp(22px,3.6vw,32px);font-weight:600;line-height:1.25;text-wrap:balance;margin:4px 0;max-width:34ch}
+.who{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.avatar{width:64px;height:64px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:34px;background:var(--lilac);border:2px solid var(--paper);box-shadow:0 0 0 1.5px var(--line)}
+.who .bubble{font-size:clamp(20px,3vw,26px);padding:12px 18px}
+.opts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;max-width:720px}
+.opt{border:1.5px solid var(--line);border-radius:8px;background:var(--paper);padding:14px 14px;font-weight:700;font-size:clamp(19px,2.8vw,23px);text-align:left;display:flex;gap:12px;align-items:center;transition:background .12s}
+.opt .k{flex:none;width:28px;height:28px;border-radius:4px;background:var(--lilac);color:var(--banner-deep);display:grid;place-items:center;font-size:15px;font-weight:800}
+.opt:hover:not(:disabled){background:var(--lilac-soft);border-color:var(--banner)}
+.opt.right{background:var(--good-soft);border-color:var(--good)}
+.opt.right .k{background:var(--good);color:#fff}
+.opt.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.opt.wrong .k{background:var(--bad);color:#fff}
+.opt:disabled{cursor:default}
+.feedback{min-height:32px;font-family:var(--hand);font-size:22px;line-height:1.3}
+.feedback.ok{color:var(--good)}.feedback.no{color:var(--bad)}
+.feedback b{color:var(--pen)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.shake{animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+@keyframes ink{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* verb race */
+.verb{font-family:var(--title);font-weight:300;font-size:clamp(56px,10vw,92px);line-height:1;color:var(--banner)}
+.verb small{display:block;font-family:var(--body);font-size:15px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.streak{font-family:var(--hand);font-size:20px;color:var(--red);min-height:28px}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice button{border:1.5px solid var(--line);border-radius:4px;background:var(--paper);padding:6px 14px;font-weight:700}
+.choice button[aria-pressed="true"]{background:var(--banner);border-color:var(--banner);color:#fff}
+
+/* builder */
+.answer{display:flex;gap:12px;align-items:flex-start}
+.answer .bubble{font-size:20px}
+.zone{min-height:64px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:flex-end;padding:8px 4px 6px;border-bottom:2px dotted var(--muted);max-width:760px}
+.zone.ok{border-bottom:2px solid var(--good)}
+.zone .w{border:0;background:none;font-family:var(--hand);font-weight:700;font-size:clamp(24px,3.6vw,30px);color:var(--pen);padding:0 2px;animation:ink .2s}
+.zone .ph{color:var(--muted);font-style:italic}
+.tiles{display:flex;flex-wrap:wrap;align-items:center;row-gap:10px;min-height:52px}
+.tile{border:0;background:none;font-weight:700;font-size:clamp(20px,3vw,24px);padding:4px 14px;border-left:1.5px solid var(--muted)}
+.tile:first-child{border-left:0}
+.tile:hover{background:var(--lilac-soft)}
+
+/* stress */
+.sylls{display:flex;flex-wrap:wrap;gap:10px}
+.syl{position:relative;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);min-width:86px;padding:14px 18px;font-weight:700;font-size:clamp(24px,4vw,32px)}
+.syl:hover:not(:disabled){background:var(--lilac-soft);border-color:var(--banner)}
+.syl.right{background:var(--sticky);border-color:#C9B600}
+.syl.right::before{content:"";position:absolute;top:-9px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:var(--red);border:2px solid #fff}
+.syl.wrong{background:var(--bad-soft);border-color:var(--bad)}
+.syl:disabled{cursor:default}
+.dict{font-size:26px;min-height:38px}
+.dict b{color:var(--red);font-weight:800}
+.dict span{color:var(--muted);font-size:17px;margin-left:10px}
+
+/* story */
+.story{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:26px}
+.events{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.event{width:100%;display:flex;gap:10px;align-items:center;border:0;background:none;text-align:left;padding:6px 6px;font-size:17px;border-radius:4px}
+.event:hover:not(:disabled){background:var(--lilac-soft)}
+.event .box{flex:none;width:26px;height:26px;border:1.5px solid var(--muted);display:grid;place-items:center;font-family:var(--hand);font-weight:700;font-size:20px;color:var(--pen)}
+.event .let{flex:none;width:14px;color:var(--muted)}
+.event:disabled{cursor:default;color:var(--muted)}
+.magazine{position:relative;background:var(--lilac);padding:46px 18px 18px;min-height:260px}
+.magazine .sticky{position:absolute;top:-8px;left:14px;background:var(--sticky);font-family:var(--hand);font-size:22px;padding:2px 14px;transform:rotate(-3deg);box-shadow:0 2px 3px rgba(0,0,0,.15)}
+.magazine h4{margin:0 0 10px;font-family:var(--hand);font-weight:400;font-size:34px;line-height:1;color:#fff;text-shadow:0 1px 2px rgba(60,70,140,.35)}
+.magazine .lead{background:#7A5A3A;color:#fff;font-weight:700;font-size:14px;padding:6px 10px;margin:0 -18px 12px}
+.magazine p{margin:0 0 8px;animation:ink .25s}
+.magazine p b{color:var(--red)}
+.magazine .empty{color:var(--muted);font-style:italic}
+
+/* memory */
+.mem{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.mcard{aspect-ratio:4/3;max-width:100%;border:0;border-radius:6px;padding:10px;font-weight:700;font-size:clamp(13.5px,1.7vw,16px);line-height:1.25;display:grid;place-items:center;text-align:center;transition:transform .15s}
+.mcard.q{background:var(--banner);color:#fff}.mcard.a{background:var(--teal);color:#fff}
+.mcard:hover:not(:disabled){transform:translateY(-2px)}
+.mcard .back{font-family:var(--title);font-weight:200;font-size:44px;line-height:1}
+.mcard.open{background:var(--paper);color:var(--ink);border:2px solid var(--banner)}
+.mcard.open.a{border-color:var(--teal)}
+.mcard.done{background:var(--good-soft);color:var(--good);border:2px solid var(--good);cursor:default}
+.mcard .tag{display:block;font-size:10.5px;letter-spacing:.1em;color:var(--muted);margin-bottom:4px}
+
+/* end */
+.values{display:flex;align-items:center;gap:10px}
+.values::before{content:"";width:14px;height:24px;background:var(--banner)}
+.values::after{content:"";flex:1;height:24px;background:var(--banner)}
+.values span{font-family:var(--title);font-weight:800;font-size:clamp(24px,4vw,32px);color:var(--banner);letter-spacing:.02em}
+.end{display:flex;flex-direction:column;gap:16px;padding:6px 0}
+.stars{font-size:clamp(44px,8vw,64px);letter-spacing:6px;line-height:1}
+.stars .off{opacity:.18;filter:grayscale(1)}
+.end p{margin:0;max-width:56ch;font-size:18px}
+#confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+
+/* page footer */
+.folio{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:28px;font-size:14px;color:var(--muted)}
+.folio .dots{flex:1;border-top:2px dotted var(--line)}
+
+@media (max-width:760px){
+  .page{padding:18px 26px 22px 16px}
+  .opener{grid-template-columns:minmax(0,1fr);margin:0 -26px 22px -16px}
+  .objectives{border-left:0;border-bottom:2px dotted var(--line);padding:16px 26px 14px 16px}
+  .banner{min-height:150px}
+  .story{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .opts{grid-template-columns:minmax(0,1fr)}
+  .mem{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .mcard{aspect-ratio:3/4}
+  .runtitle{font-size:18px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<div class="desk">
+  <div class="page">
+    <header class="runhead">
+      <div class="teams" aria-label="Class scoreboard">
+        <div class="team a"><span class="sw"></span><b>Team A</b><button data-t="a" data-d="-1" aria-label="Team A minus one">−</button><span class="pts" id="pts-a">0</span><button data-t="a" data-d="1" aria-label="Team A plus one">+</button></div>
+        <div class="team b"><span class="sw"></span><b>Team B</b><button data-t="b" data-d="-1" aria-label="Team B minus one">−</button><span class="pts" id="pts-b">0</span><button data-t="b" data-d="1" aria-label="Team B plus one">+</button></div>
+        <button class="mini" id="resetTeams">Reset</button>
+        <button class="mini" id="soundBtn" aria-pressed="true">Sound: on</button>
+      </div>
+      <a class="runtitle" href="#"><b>6</b><i>|</i>Best Friends</a>
+    </header>
+    <main id="app"></main>
+    <footer class="folio"><span id="folioL">56</span><span class="dots"></span><span>Best Friends Game Box</span><span class="dots"></span><span id="folioR">61</span></footer>
+  </div>
+</div>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- helpers ---------- */
+const $ = (s, r=document) => r.querySelector(s);
+function h(tag, attrs, ...kids){
+  const e = document.createElement(tag);
+  for (const [k,v] of Object.entries(attrs||{})){
+    if (v == null || v === false) continue;
+    if (k === "class") e.className = v;
+    else if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
+    else if (k === "html") e.innerHTML = v;
+    else e.setAttribute(k, v);
+  }
+  for (const k of kids.flat()){
+    if (k == null || k === false) continue;
+    e.append(k.nodeType ? k : document.createTextNode(String(k)));
+  }
+  return e;
+}
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+const pick = (arr, n, not=[]) => shuffle(arr.filter(x => !not.includes(x))).slice(0, n);
+const LETTERS = "abcdefgh";
+let timers = [];
+const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
+const every = (fn, ms) => { const t = setInterval(fn, ms); timers.push(t); return t; };
+const clearTimers = () => { timers.forEach(t => { clearTimeout(t); clearInterval(t); }); timers = []; };
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
+};
+
+/* ---------- sound ---------- */
+let soundOn = store.get("bf-sound", true), actx = null;
+function beep(ok){
+  if (!soundOn) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === "suspended") actx.resume();
+    const t = actx.currentTime, notes = ok ? [523, 659, 784] : [233, 185];
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain(), s = t + i*0.08;
+      o.type = ok ? "triangle" : "sawtooth"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, s); g.gain.exponentialRampToValueAtTime(ok?0.18:0.07, s+0.01); g.gain.exponentialRampToValueAtTime(0.0001, s+0.2);
+      o.connect(g); g.connect(actx.destination); o.start(s); o.stop(s+0.22);
+    });
+  } catch(e){}
+}
+/* Read-aloud with the device's own English voice. Calls onFail if the browser blocks it. */
+let voices = [];
+function loadVoices(){ try { voices = window.speechSynthesis.getVoices() || []; } catch(e){} }
+if ("speechSynthesis" in window){ loadVoices(); try { window.speechSynthesis.addEventListener("voiceschanged", loadVoices); } catch(e){} }
+function say(text, onFail){
+  let failed = false;
+  const fail = () => { if (!failed && onFail){ failed = true; onFail(); } };
+  try {
+    const s = window.speechSynthesis;
+    if (!s || typeof SpeechSynthesisUtterance === "undefined") return fail();
+    if (s.speaking || s.pending) s.cancel();
+    if (!voices.length) loadVoices();
+    const u = new SpeechSynthesisUtterance(text);
+    const v = voices.find(x => /en[-_]GB/i.test(x.lang)) || voices.find(x => /^en/i.test(x.lang));
+    if (v){ u.voice = v; u.lang = v.lang; } else u.lang = "en-GB";
+    u.rate = 0.85;
+    let started = false;
+    u.onstart = () => { started = true; };
+    u.onerror = e => { if (!started && e.error !== "interrupted" && e.error !== "canceled") fail(); };
+    s.resume();
+    s.speak(u);
+    setTimeout(() => { if (!started && !s.speaking) fail(); }, 2500);
+  } catch(e){ fail(); }
+}
+const NO_VOICE = "The voice is blocked here. Open the game in its own browser tab (Chrome, Edge or Safari) and check the device volume, or the teacher can read it.";
+function listenBtn(getText, fb, label){
+  return h("button", {class:"plain listen", onclick: () => say(getText(), () => { fb.className = "feedback no"; fb.textContent = NO_VOICE; })}, "🔊 " + (label || "Listen"));
+}
+
+/* ---------- team scoreboard ---------- */
+const teams = store.get("bf-teams", {a:0, b:0});
+function drawTeams(){ $("#pts-a").textContent = teams.a; $("#pts-b").textContent = teams.b; store.set("bf-teams", teams); }
+document.querySelectorAll(".team button").forEach(b => b.addEventListener("click", () => {
+  teams[b.dataset.t] = Math.max(0, teams[b.dataset.t] + Number(b.dataset.d)); drawTeams();
+}));
+$("#resetTeams").addEventListener("click", () => { teams.a = 0; teams.b = 0; drawTeams(); });
+const soundBtn = $("#soundBtn");
+function drawSound(){ soundBtn.textContent = "Sound: " + (soundOn ? "on" : "off"); soundBtn.setAttribute("aria-pressed", soundOn); }
+soundBtn.addEventListener("click", () => { soundOn = !soundOn; store.set("bf-sound", soundOn); drawSound(); });
+drawTeams(); drawSound();
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("#confetti"), x = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const cols = ["#F39A2B","#F4D63A","#8CC63F","#29C2C9","#3FA0F0","#E2468F","#7F5BC6"];
+  const P = Array.from({length:140}, () => ({x:Math.random()*c.width, y:-20-Math.random()*c.height*.5, vx:(Math.random()-.5)*3, vy:2+Math.random()*4, r:Math.random()*6.28, vr:(Math.random()-.5)*.3, w:6+Math.random()*8, c:cols[Math.random()*cols.length|0]}));
+  const start = performance.now();
+  (function frame(now){
+    x.clearRect(0,0,c.width,c.height);
+    P.forEach(p => { p.x+=p.vx; p.y+=p.vy; p.vy+=.05; p.r+=p.vr; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.w/2,-p.w/4,p.w,p.w/2); x.restore(); });
+    if (now - start < 2600) requestAnimationFrame(frame); else x.clearRect(0,0,c.width,c.height);
+  })(start);
+}
+
+/* ---------- content ---------- */
+const ADJ_FACE = {cheerful:"😄", generous:"🎁", helpful:"🤝", jealous:"😒", confident:"😎", "easy-going":"😌", intelligent:"🧠", funny:"🤣"};
+const ADJECTIVES = Object.keys(ADJ_FACE);
+const MAIN_SIX = ["easy-going","jealous","cheerful","generous","confident","helpful"];
+// type "s" = sentence, type "b" = speech bubble [name, words, avatar]
+const ADJ_ITEMS = [
+  {t:"s", s:"Amelia always has a big smile on her face.", a:"cheerful"},
+  {t:"s", s:"Liz is always happy to share her things with you.", a:"generous"},
+  {t:"s", s:"Ben always helps his grandma carry the shopping.", a:"helpful"},
+  {t:"s", s:"Kai isn't happy when his best friend plays with other children.", a:"jealous"},
+  {t:"s", s:"Ruby isn't scared to sing in front of the whole school.", a:"confident"},
+  {t:"s", s:"Chloe never gets angry, even when she loses a game.", a:"easy-going"},
+  {t:"s", s:"Nick knows a lot about everything.", a:"intelligent"},
+  {t:"s", s:"Connor always makes me laugh.", a:"funny"},
+  {t:"s", s:"Sam gave his new football to his little brother.", a:"generous"},
+  {t:"s", s:"Tom is very relaxed. Nothing worries him.", a:"easy-going"},
+  {t:"b", n:"Chloe", s:"It's OK. Don't worry.", av:"👧", a:"easy-going"},
+  {t:"b", n:"Kai", s:"Why are you playing with Tom? You're MY friend!", av:"👦", a:"jealous"},
+  {t:"b", n:"Liz", s:"Here, have half of my sandwich!", av:"👧🏽", a:"generous"},
+  {t:"b", n:"Ben", s:"Can I help you carry those books?", av:"🧒🏾", a:"helpful"},
+  {t:"b", n:"Ruby", s:"I'm not scared. I can talk in front of everyone!", av:"👩‍🦰", a:"confident"},
+  {t:"b", n:"Amelia", s:"Good morning! What a beautiful day!", av:"👧🏾", a:"cheerful"},
+  {t:"b", n:"Nick", s:"I know the answer. It's 144!", av:"🧑", a:"intelligent"},
+  {t:"b", n:"Connor", s:"Why is 6 afraid of 7? Because 7, 8, 9!", av:"👦🏼", a:"funny"}
+];
+
+const VERBS = [
+  ["go","went"],["see","saw"],["find","found"],["become","became"],["think","thought"],["come","came"],
+  ["give","gave"],["make","made"],["sing","sang"],["stand","stood"],["take","took"],["leave","left"],
+  ["buy","bought"],["swim","swam"],["bring","brought"],["have","had"],["meet","met"],["get","got"],
+  ["know","knew"],["say","said"],["tell","told"],["win","won"],["eat","ate"],["write","wrote"],
+  ["begin","began"],["do","did"],["feel","felt"],["run","ran"],["sit","sat"],["drink","drank"],
+  ["speak","spoke"],["break","broke"],["fly","flew"],["wear","wore"],["lose","lost"],["send","sent"]
+];
+const NEAR = {think:"thank", bring:"brang", sing:"sung", swim:"swum", begin:"begun", see:"seed", drink:"drunk", fly:"flied", speak:"speaked", run:"runned", eat:"eated", know:"knowed", win:"winned", take:"taked", go:"gone", do:"done", break:"broken", write:"written", buy:"buyed"};
+
+const QUESTIONS = [
+  ["When did you meet your best friend?", "We met at school four years ago."],
+  ["How did you meet?", "We met on the beach."],
+  ["What did you do?", "I bought two tickets for a show."],
+  ["Did you take a friend to the show?", "Yes, I did."],
+  ["Did you have a good weekend?", "No, I didn't. It rained all the time."],
+  ["Where did you go last summer?", "I went to Spain."],
+  ["What did you have for dinner last night?", "We had chicken and chips."],
+  ["Who did you text yesterday?", "I texted my best friend."],
+  ["What time did you get home?", "I got home at midnight."],
+  ["Did you enjoy the show?", "Yes, we did. It was great!"],
+  ["Did Sharon call Richard?", "Yes, she did."],
+  ["What did Richard give Sharon?", "He gave her two tickets."]
+];
+
+const STRESS = [
+  ["cheer","ful",0],["gen","er","ous",0],["con","fi","dent",0],["help","ful",0],["jeal","ous",0],
+  ["ea","sy","go","ing",2],["in","tel","li","gent",1],["fun","ny",0],["friend","ship",0],["to","ge","ther",1],
+  ["ex","ci","ted",1],["com","pe","ti","tion",2],["com","pu","ter",1],["hol","i","day",0],["hos","pi","tal",0],
+  ["a","mazed",1],["dis","ap","point","ed",2],["ner","vous",0],["ex","pen","sive",1],["un","con","scious",1],
+  ["birth","day",0],["po","pu","lar",0],["life","guard",0],["bor","ing",0]
+];
+
+const STORY = [
+  ["Richard goes surfing.", "Richard <b>went</b> surfing at Bondi Beach."],
+  ["Richard has an accident.", "Another board hit his head. He <b>had</b> an accident."],
+  ["Sharon saves Richard's life.", "Sharon swam out and <b>saved</b> Richard's life."],
+  ["Richard sees Sharon for the first time.", "Richard woke up and <b>saw</b> Sharon for the first time."],
+  ["Richard goes to hospital.", "Richard <b>went</b> to hospital."],
+  ["Richard gives Sharon a present.", "Richard <b>gave</b> Sharon a present: two tickets for a show."],
+  ["Sharon calls Richard.", "Sharon <b>called</b> Richard and invited him."],
+  ["Richard and Sharon go to a show together.", "They <b>went</b> to the show together and became best friends."]
+];
+
+const MEMORY = [
+  ["Did you have a good weekend?", "No, I didn't. It rained all the time."],
+  ["Did you play computer games?", "Yes, I did. I completed four levels."],
+  ["Where did you meet your best friend?", "At school."],
+  ["Who did you text yesterday?", "I texted my best friend."],
+  ["What did you have for dinner?", "We had chicken and chips."],
+  ["When did you meet Al?", "Five years ago."]
+];
+
+const TIME_ITEMS = [
+  ["It's 8 o'clock. I had breakfast at 7 o'clock.", "I had breakfast …", "an hour ago", ["an hour ago","last night","a week ago","yesterday"]],
+  ["Today is Monday. I went swimming on Sunday.", "I went swimming …", "yesterday", ["yesterday","last year","an hour ago","last month"]],
+  ["It's 10.20. The film began at 10.00.", "The film began …", "twenty minutes ago", ["twenty minutes ago","two hours ago","last week","yesterday"]],
+  ["It's December. My holiday was in July.", "My holiday was …", "five months ago", ["five months ago","five days ago","last night","an hour ago"]],
+  ["Andy is twenty. He left school when he was sixteen.", "Andy left school …", "four years ago", ["four years ago","four days ago","last week","yesterday"]],
+  ["It's 8 o'clock in the morning. I went to bed at 9 o'clock in the evening.", "I went to bed …", "last night", ["last night","last year","a month ago","yesterday afternoon"]],
+  ["Today is Friday. Mia called me on Thursday afternoon.", "Mia called me …", "yesterday afternoon", ["yesterday afternoon","last night","a year ago","an hour ago"]],
+  ["It's 2026. We moved house in 2024.", "We moved house …", "two years ago", ["two years ago","two months ago","yesterday","last week"]],
+  ["It's April. I started this school last April.", "I started this school …", "a year ago", ["a year ago","a month ago","last night","yesterday"]],
+  ["It's Saturday. I played tennis last Saturday.", "I played tennis …", "a week ago", ["a week ago","a year ago","an hour ago","last night"]]
+];
+
+/* ---------- game shell ---------- */
+const app = $("#app");
+function setFolio(l, r){ $("#folioL").textContent = l; $("#folioR").textContent = r; }
+function shell(game){
+  const score = h("span", {class:"stat"}, "Score: 0");
+  const prog = h("span", {class:"stat"}, "");
+  const stage = h("section", {class:"stage", "aria-live":"polite"});
+  app.replaceChildren(
+    h("div", {class:"ghead"},
+      h("div", {class:"t"}, h("h2", {class:"sec"}, game.sec), h("h3", {class:"subsec"}, game.title)),
+      h("div", {class:"stats"}, prog, score, h("a", {class:"plain", href:"#"}, "← All games"))
+    ),
+    stage
+  );
+  setFolio(game.page.split("–")[0], "Game " + (GAMES.indexOf(game)+1));
+  return {
+    stage,
+    score(n){ score.textContent = "Score: " + n; },
+    prog(t){ prog.textContent = t; prog.hidden = !t; }
+  };
+}
+function exLine(n, text, label){ return h("p", {class:"ex"}, h("span", {class:"n"}, n), h("span", {}, label ? h("span", {class:"lbl"}, label) : null, text)); }
+function player(i, n){
+  const pct = n ? (i/n)*100 : 0;
+  return h("div", {class:"player", role:"progressbar", "aria-label":"Progress", "aria-valuemin":0, "aria-valuemax":n, "aria-valuenow":i},
+    h("span", {class:"trk"}, h("i", {style:`width:${pct}%`}), h("span", {class:"knob", style:`left:${pct}%`})));
+}
+function finish(S, game, opts){
+  const {score, total, stars, line, task} = opts;
+  const st = stars != null ? stars : (score/total >= .9 ? 3 : score/total >= .6 ? 2 : 1);
+  const titles = ["", "Good try!", "Great job!", "Superstar!"];
+  S.prog("");
+  S.stage.replaceChildren(h("div", {class:"end"},
+    h("div", {class:"values"}, h("span", {}, titles[st])),
+    h("div", {class:"stars", "aria-label": st + " out of 3 stars"}, [0,1,2].map(i => h("span", {class: i < st ? "" : "off"}, "⭐"))),
+    h("p", {}, line || `You got ${score} out of ${total}.`),
+    task ? exLine("➜", task, "SPEAKING") : null,
+    h("div", {class:"row"},
+      h("button", {class:"tagbtn big", onclick: () => startGame(game)}, "Play again"),
+      h("a", {class:"plain", href:"#"}, "All games"))
+  ));
+  if (st >= 2) confetti();
+  beep(true);
+}
+
+/* Generic multiple-choice quiz */
+function runQuiz(game, S, rounds, render){
+  let i = 0, score = 0;
+  function next(){
+    if (i >= rounds.length) return finish(S, game, {score, total:rounds.length, task:game.task});
+    const r = rounds[i];
+    S.prog(`${i+1} / ${rounds.length}`);
+    const fb = h("div", {class:"feedback"});
+    const parts = render(r);
+    const btns = shuffle(parts.options).map((o, k) => h("button", {class:"opt", "data-o":o, onclick: e => choose(e.currentTarget, o)}, h("span", {class:"k"}, "ABCD"[k]), h("span", {}, o)));
+    function choose(btn, o){
+      btns.forEach(b => b.disabled = true);
+      const ok = o === parts.answer;
+      if (ok){
+        btn.classList.add("right"); score++; S.score(score); beep(true);
+        fb.className = "feedback ok"; fb.innerHTML = parts.praise || "Yes! Well done!";
+      } else {
+        btn.classList.add("wrong","shake"); beep(false);
+        btns.find(b => b.dataset.o === parts.answer).classList.add("right");
+        fb.className = "feedback no"; fb.innerHTML = "Oops! The answer is <b>" + parts.answer + "</b>.";
+      }
+      i++; later(next, ok ? 1300 : 2200);
+    }
+    S.stage.replaceChildren(player(i, rounds.length), exLine(i+1, parts.howto), ...parts.top,
+      parts.speak ? h("div", {class:"row"}, listenBtn(() => parts.speak, fb)) : null,
+      h("div", {class:"opts"}, btns), fb);
+  }
+  next();
+}
+
+/* ---------- games ---------- */
+const GAMES = [
+{
+  id:"who-is-it", sec:"Vocabulary", title:"Personality adjectives", name:"What are they like?", page:"61",
+  blurb:"Read about a friend or look at what they say. Choose the adjective that describes them.",
+  example:"Chloe is easy-going. She never gets angry about anything.",
+  task:"Describe your best friend to a partner. Use two adjectives.",
+  run(S){
+    const sentences = shuffle(ADJ_ITEMS.filter(x => x.t === "s")).slice(0, 5);
+    const bubbles = shuffle(ADJ_ITEMS.filter(x => x.t === "b")).slice(0, 5);
+    const rounds = shuffle([...sentences, ...bubbles]);
+    runQuiz(this, S, rounds, it => {
+      const opts = [it.a, ...pick(MAIN_SIX.includes(it.a) ? MAIN_SIX : ADJECTIVES, 3, [it.a])];
+      if (it.t === "b") return {
+        howto:`Read what ${it.n} says. What is ${it.n} like?`,
+        top:[h("div", {class:"who"}, h("span", {class:"avatar", "aria-hidden":"true"}, it.av), h("div", {class:"bubble"}, it.s))],
+        answer:it.a, options:opts, speak:it.s,
+        praise:`${ADJ_FACE[it.a]} Yes! ${it.n} is <b>${it.a}</b>.`
+      };
+      return {
+        howto:"Read the sentence. What is this person like?",
+        top:[h("div", {class:"prompt"}, it.s)],
+        answer:it.a, options:opts, speak:it.s,
+        praise:`${ADJ_FACE[it.a]} Yes! They're <b>${it.a}</b>.`
+      };
+    });
+  }
+},
+{
+  id:"verb-race", sec:"Grammar", title:"Past simple (irregular verbs)", name:"Verb race", page:"58",
+  blurb:"Beat the clock! Choose the correct past simple form as fast as you can.",
+  example:"go → went, see → saw, find → found!",
+  run(S){
+    const game = this;
+    let secs = store.get("bf-secs", 60);
+    S.prog("");
+    const choice = h("div", {class:"choice", role:"group", "aria-label":"Time limit"});
+    function drawChoice(){ choice.replaceChildren(...[45,60,90].map(n => h("button", {"aria-pressed": String(n === secs), onclick: () => { secs = n; store.set("bf-secs", n); drawChoice(); }}, n + " seconds"))); }
+    drawChoice();
+    S.stage.replaceChildren(h("div", {class:"end"},
+      exLine(1, "Tap the correct past simple form of each verb. How many can you get before the time runs out?"),
+      h("div", {class:"verb"}, h("small", {}, "Example"), "go → went"),
+      h("div", {class:"row"}, h("b", {}, "Time:"), choice),
+      h("div", {}, h("button", {class:"tagbtn big", onclick: go}, "Start the race"))
+    ));
+    function go(){
+      let time = secs, score = 0, tries = 0, streak = 0, bag = shuffle(VERBS), locked = false;
+      const timer = h("span", {class:"stat"}, "⏱ " + time + "s");
+      const bar = player(secs, secs);
+      const verb = h("div", {class:"verb"});
+      const opts = h("div", {class:"opts"});
+      const str = h("div", {class:"streak"});
+      S.prog(""); S.score(0);
+      S.stage.replaceChildren(h("div", {class:"row", style:"justify-content:space-between"}, exLine(1, "What's the past simple?"), timer), bar, verb, opts, str);
+      const fill = bar.querySelector("i"), knob = bar.querySelector(".knob");
+      every(() => {
+        time--; timer.textContent = "⏱ " + time + "s";
+        const p = (time/secs*100) + "%"; fill.style.width = p; knob.style.left = p;
+        if (time <= 0){
+          clearTimers();
+          const rate = score / secs * 60, st = rate >= 18 ? 3 : rate >= 10 ? 2 : 1;
+          finish(S, game, {score, total:tries, stars:st, line:`You got ${score} right in ${secs} seconds (${tries} tries). Can you beat it?`, task:"Use three of the verbs to tell your partner about last weekend."});
+        }
+      }, 1000);
+      function show(){
+        if (!bag.length) bag = shuffle(VERBS);
+        const [base, past] = bag.pop();
+        const ed = base.endsWith("e") ? base + "d" : (base.endsWith("y") && !/[aeiou]y$/.test(base)) ? base.slice(0,-1) + "ied" : base + "ed";
+        const set = new Set([past, ed]);
+        if (NEAR[base] && NEAR[base] !== past) set.add(NEAR[base]);
+        shuffle(VERBS.map(v => v[1])).forEach(p => { if (set.size < 4) set.add(p); });
+        verb.replaceChildren(h("small", {}, "Verb"), base);
+        locked = false;
+        opts.replaceChildren(...shuffle([...set]).map((o, k) => h("button", {class:"opt", "data-o":o, onclick: e => {
+          if (locked) return; locked = true; tries++;
+          const all = [...opts.children];
+          if (o === past){ score++; streak++; e.currentTarget.classList.add("right"); beep(true); S.score(score);
+            str.textContent = streak >= 3 ? `${streak} in a row!` : ""; later(show, 380); }
+          else { streak = 0; e.currentTarget.classList.add("wrong","shake"); all.find(b => b.dataset.o === past).classList.add("right"); beep(false);
+            str.textContent = `${base} → ${past}`; later(show, 1200); }
+        }}, h("span", {class:"k"}, "ABCD"[k]), h("span", {}, o))));
+      }
+      show();
+    }
+  }
+},
+{
+  id:"question-builder", sec:"Grammar", title:"Past simple questions", name:"Question builder", page:"61",
+  blurb:"Read the answer. Tap the words in order to write the question.",
+  example:"Where did you meet your best friend?",
+  run(S){
+    const game = this, rounds = shuffle(QUESTIONS).slice(0, 8);
+    let i = 0, score = 0;
+    function next(){
+      if (i >= rounds.length) return finish(S, game, {score, total:rounds.length, task:"Ask your partner three of these questions. Give your own answers."});
+      const [q, ans] = rounds[i];
+      const words = q.split(" ");
+      let order = shuffle(words.map((w, k) => k));
+      while (order.length > 2 && order.every((v, k) => v === k)) order = shuffle(order);
+      let firstTry = true, done = false;
+      S.prog(`${i+1} / ${rounds.length}`);
+      const ph = h("span", {class:"w ph"}, "tap the words…");
+      const zone = h("div", {class:"zone", "aria-label":"Your question"}, ph);
+      const tiles = h("div", {class:"tiles"});
+      const fb = h("div", {class:"feedback"});
+      const nextBtn = h("button", {class:"tagbtn", hidden:true, onclick: () => { i++; next(); }}, "Next question");
+      const showBtn = h("button", {class:"plain", onclick: reveal}, "Show me");
+      const clearBtn = h("button", {class:"plain", onclick: () => { [...zone.querySelectorAll("[data-w]")].forEach(t => toTiles(t)); fb.textContent = ""; }}, "Clear");
+      order.forEach(k => tiles.append(h("button", {class:"tile", "data-w":words[k], onclick: e => tap(e.currentTarget)}, words[k])));
+      function toZone(t){ ph.remove(); t.className = "w"; zone.append(t); }
+      function toTiles(t){ t.className = "tile"; tiles.append(t); if (!zone.querySelector("[data-w]")) zone.append(ph); }
+      function tap(t){
+        if (done) return;
+        if (t.parentNode === tiles) toZone(t); else toTiles(t);
+        zone.classList.remove("ok"); fb.textContent = ""; fb.className = "feedback";
+        if (!tiles.children.length) check();
+      }
+      function check(){
+        const built = [...zone.querySelectorAll("[data-w]")].map(t => t.dataset.w).join(" ");
+        if (built === q){
+          done = true; zone.classList.add("ok"); beep(true);
+          if (firstTry){ score++; S.score(score); }
+          fb.className = "feedback ok"; fb.textContent = firstTry ? "Perfect question! ✔" : "Now it's right! ✔";
+          say(q);
+          nextBtn.hidden = false; showBtn.hidden = true; clearBtn.hidden = true; nextBtn.focus();
+        } else {
+          firstTry = false; zone.classList.add("shake"); later(() => zone.classList.remove("shake"), 400); beep(false);
+          fb.className = "feedback no"; fb.textContent = "Not quite. Tap a word to take it back, then try again.";
+        }
+      }
+      function reveal(){
+        firstTry = false; done = true;
+        zone.replaceChildren(...words.map(w => h("span", {class:"w"}, w))); tiles.replaceChildren();
+        zone.classList.add("ok"); fb.className = "feedback"; fb.textContent = "Read it out loud!";
+        nextBtn.hidden = false; showBtn.hidden = true; clearBtn.hidden = true;
+      }
+      S.stage.replaceChildren(player(i, rounds.length),
+        exLine(i+1, "Put the words in order to make a question."),
+        h("div", {class:"answer"}, h("span", {class:"avatar", "aria-hidden":"true"}, "🗨️"), h("div", {class:"bubble"}, ans)),
+        zone, tiles, fb, h("div", {class:"row"}, listenBtn(() => done ? q : ans, fb), clearBtn, showBtn, nextBtn));
+    }
+    next();
+  }
+},
+{
+  id:"stress-stars", sec:"Pronunciation", title:"Stressed syllables in words", name:"Stress stars", page:"61",
+  blurb:"Say the word. Which part is strong? Tap the stressed syllable.",
+  example:"CHEERful · inTELligent · easy-GOing",
+  run(S){
+    const game = this, rounds = shuffle(STRESS).slice(0, 12);
+    let i = 0, score = 0;
+    function next(){
+      if (i >= rounds.length) return finish(S, game, {score, total:rounds.length, task:"Say five of the words to your partner. Make the strong part LOUD!"});
+      const r = rounds[i], parts = r.slice(0, -1), stress = r[r.length-1], word = parts.join("");
+      S.prog(`${i+1} / ${rounds.length}`);
+      const shown = h("div", {class:"dict"});
+      const fb = h("div", {class:"feedback"});
+      const btns = parts.map((p, k) => h("button", {class:"syl", onclick: e => choose(k, e.currentTarget)}, p));
+      function choose(k, btn){
+        btns.forEach(b => b.disabled = true);
+        const ok = k === stress;
+        if (ok){ score++; S.score(score); beep(true); fb.className = "feedback ok"; fb.textContent = "Yes! ⭐"; }
+        else { btn.classList.add("wrong","shake"); beep(false); fb.className = "feedback no"; fb.innerHTML = "The strong part is <b>" + parts[stress] + "</b>."; }
+        btns[stress].classList.add("right");
+        shown.innerHTML = parts.map((p, j) => j === stress ? "<b>" + p.toUpperCase() + "</b>" : p).join("") + "<span>" + parts.map((p, j) => j === stress ? "●" : "•").join(" ") + "</span>";
+        say(word);
+        i++; later(next, ok ? 1600 : 2500);
+      }
+      S.stage.replaceChildren(player(i, rounds.length),
+        exLine(i+1, "Say the word out loud. Which syllable is stressed?"),
+        h("div", {class:"prompt"}, word),
+        h("div", {class:"sylls"}, btns), shown, fb,
+        h("div", {class:"row"}, listenBtn(() => word, fb, "Hear it")));
+    }
+    next();
+  }
+},
+{
+  id:"story-order", sec:"Reading", title:"Real life: How we met", name:"Story order", page:"60",
+  blurb:"Put Richard and Sharon's story in order. Watch the article write itself in the past simple.",
+  example:"Richard went surfing. He had an accident …",
+  run(S){
+    const game = this;
+    let step = 0, mistakes = 0;
+    const article = h("div", {}, h("p", {class:"empty"}, "The story appears here, one event at a time."));
+    const fb = h("div", {class:"feedback"});
+    const mixed = shuffle(STORY.map((s, k) => k));
+    const items = mixed.map((k, j) => {
+      const b = h("button", {class:"event", onclick: () => tap(k, b)}, h("span", {class:"box"}), h("span", {class:"let"}, LETTERS[j]), h("span", {}, STORY[k][0]));
+      return h("li", {}, b);
+    });
+    S.prog("0 / 8"); S.score(0);
+    function tap(k, btn){
+      if (k === step){
+        beep(true);
+        btn.disabled = true; btn.querySelector(".box").textContent = step + 1;
+        if (step === 0) article.replaceChildren();
+        article.append(h("p", {html:STORY[k][1]}));
+        step++; S.prog(`${step} / 8`); S.score(Math.max(0, step - mistakes));
+        fb.className = "feedback ok"; fb.textContent = step < 8 ? "Good! What happened next?" : "The end!";
+        if (step === 8) later(() => finish(S, game, {score:Math.max(0, 8 - mistakes), total:8,
+          line: mistakes ? `You finished the story with ${mistakes} mistake${mistakes>1?"s":""}.` : "No mistakes!",
+          task:"Work in pairs. Tell the story in the past simple. “Richard went surfing. He had an accident …”"}), 1600);
+      } else {
+        mistakes++; beep(false); btn.classList.add("shake"); later(() => btn.classList.remove("shake"), 400);
+        fb.className = "feedback no"; fb.textContent = "Not yet! What happened before that?";
+      }
+    }
+    S.stage.replaceChildren(
+      exLine(1, "Lifeguard Sharon and student Richard met in Sydney. Tap the events in the order they happened."),
+      h("div", {class:"story"},
+        h("div", {}, h("ol", {class:"events"}, items), fb),
+        h("div", {class:"magazine"},
+          h("span", {class:"sticky"}, "Real life"),
+          h("h4", {}, "How we met …"),
+          h("div", {class:"lead"}, "A lifeguard and a student tell us how their friendship almost never happened."),
+          article)));
+  }
+},
+{
+  id:"memory", sec:"Grammar", title:"Questions and answers", name:"Question match", page:"61",
+  blurb:"A memory game. Turn over a blue Q card and a teal A card. Do they match?",
+  example:"Did you have a good weekend? — No, I didn't. It rained!",
+  run(S){
+    const game = this;
+    let open = [], moves = 0, found = 0, busy = false;
+    const deck = shuffle(MEMORY.flatMap(([q, a], k) => [{k, t:"q", s:q}, {k, t:"a", s:a}]));
+    const grid = h("div", {class:"mem"});
+    const fb = h("div", {class:"feedback"});
+    S.prog("Moves: 0"); S.score(0);
+    deck.forEach(c => {
+      const b = h("button", {class:"mcard " + c.t, "aria-label": c.t === "q" ? "Question card" : "Answer card"}, h("span", {class:"back"}, c.t.toUpperCase()));
+      b.onclick = () => flip(b, c);
+      grid.append(b);
+    });
+    function face(b, c){ b.classList.add("open"); b.replaceChildren(h("span", {}, h("span", {class:"tag"}, c.t === "q" ? "QUESTION" : "ANSWER"), c.s)); b.setAttribute("aria-label", c.s); }
+    function hide(b, c){ b.classList.remove("open"); b.replaceChildren(h("span", {class:"back"}, c.t.toUpperCase())); b.setAttribute("aria-label", c.t === "q" ? "Question card" : "Answer card"); }
+    function flip(b, c){
+      if (busy || b.classList.contains("open") || b.classList.contains("done")) return;
+      if (open.length === 1 && open[0].c.t === c.t){ fb.className = "feedback no"; fb.textContent = c.t === "q" ? "Now pick an A card (teal)." : "Now pick a Q card (blue)."; return; }
+      face(b, c); open.push({b, c}); fb.textContent = "";
+      if (open.length === 2){
+        moves++; S.prog("Moves: " + moves);
+        const [x, y] = open;
+        if (x.c.k === y.c.k){
+          beep(true); found++; S.score(found);
+          [x, y].forEach(o => { o.b.classList.add("done"); o.b.disabled = true; });
+          fb.className = "feedback ok"; fb.textContent = "A match! Read them out loud.";
+          open = [];
+          if (found === MEMORY.length){ const st = moves <= 9 ? 3 : moves <= 14 ? 2 : 1; later(() => finish(S, game, {score:found, total:MEMORY.length, stars:st, line:`You found all ${found} pairs in ${moves} moves.`, task:"Ask your partner the six questions. Give your own answers."}), 1200); }
+        } else {
+          busy = true; beep(false);
+          later(() => { hide(x.b, x.c); hide(y.b, y.c); open = []; busy = false; }, 1700);
+        }
+      }
+    }
+    S.stage.replaceChildren(exLine(1, "Match the questions and answers. Turn over a Q card, then an A card."), grid, fb);
+  }
+},
+{
+  id:"time-machine", sec:"Vocabulary", title:"Past time expressions", name:"Time machine", page:"58",
+  blurb:"Yesterday, last night, two weeks ago … choose the right time expression.",
+  example:"Andy left school four years ago.",
+  task:"Tell your partner three things you did. Use ago, last and yesterday.",
+  run(S){
+    const rounds = shuffle(TIME_ITEMS).slice(0, 8);
+    runQuiz(this, S, rounds, ([ctx, stem, a, opts]) => ({
+      howto:"Read the situation. Complete the sentence with a time expression.",
+      top:[h("div", {class:"bubble", style:"font-size:20px"}, ctx), h("div", {class:"prompt"}, stem)],
+      answer:a, options:opts, speak:ctx,
+      praise:`Yes! ${stem.replace(" …", "")} <b>${a}</b>.`
+    }));
+  }
+}
+];
+
+/* ---------- home + routing ---------- */
+function home(){
+  setFolio("56", "61");
+  app.replaceChildren(
+    h("div", {class:"opener"},
+      h("div", {class:"banner"}, h("span", {class:"num"}, "6"), h("span", {class:"rule"}), h("span", {class:"ttl"}, "Best", h("br"), "Friends", h("small", {}, "Game Box"))),
+      h("aside", {class:"objectives"},
+        h("h3", {}, "OBJECTIVES"),
+        h("p", {}, h("b", {}, "Functions: "), "talking about past events; talking about friends and friendships"),
+        h("p", {}, h("b", {}, "Grammar: "), "past simple (irregular verbs); past simple questions"),
+        h("p", {}, h("b", {}, "Vocabulary: "), "past time expressions; personality adjectives"),
+        h("p", {}, h("b", {}, "Pronunciation: "), "stressed syllables in words"))
+    ),
+    h("div", {class:"intro"},
+      h("p", {}, "Choose a game. Play alone, in pairs, or as a class. Teachers: keep points with the Team A / Team B scoreboard at the top."),
+      h("div", {class:"words", "aria-label":"Key adjectives"}, MAIN_SIX.map(w => h("span", {}, w)))
+    ),
+    h("div", {class:"grid"}, GAMES.map((g, k) =>
+      h("article", {class:"act"},
+        h("div", {class:"top"}, h("h2", {class:"sec"}, g.sec), h("span", {class:"pg"}, "Student's Book p. " + g.page)),
+        h("h3", {class:"subsec"}, g.title),
+        exLine(k+1, g.blurb, "GAME"),
+        h("div", {class:"bubble"}, g.example),
+        h("a", {class:"tagbtn", href:"#" + g.id}, "Play " + g.name)
+      )))
+  );
+}
+function startGame(g){ clearTimers(); const S = shell(g); g.run(S); window.scrollTo({top:0}); }
+function route(){
+  clearTimers();
+  try { speechSynthesis && speechSynthesis.cancel(); } catch(e){}
+  const g = GAMES.find(x => x.id === location.hash.slice(1));
+  if (g) startGame(g); else home();
+}
+window.addEventListener("hashchange", route);
+route();
+})();
+</script>
+
+</body></html>

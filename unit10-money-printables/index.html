@@ -1,0 +1,218 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Unit 10 Money Printables</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: printable A4 sheets stacked down the page; cut-out card grid, then a worksheet. */
+:root{
+  --paper:#fbfbf8; --sheet:#ffffff; --ink:#1d2433; --muted:#5d6577;
+  --line:#cfd3dc; --gold:#b9831b; --gold-soft:#f6ecd4; --teal:#1f6f6b; --teal-soft:#dcefed;
+  --display:"Bricolage Grotesque", "Avenir Next", system-ui, sans-serif;
+  --body:Inter, system-ui, -apple-system, sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#13161d; --sheet:#1b1f28; --ink:#e9ebf0; --muted:#a3a9b7;
+  --line:#3a404d; --gold:#e3b04f; --gold-soft:#3a3020; --teal:#62c2bb; --teal-soft:#1d3634; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#13161d; --sheet:#1b1f28; --ink:#e9ebf0; --muted:#a3a9b7;
+  --line:#3a404d; --gold:#e3b04f; --gold-soft:#3a3020; --teal:#62c2bb; --teal-soft:#1d3634; color-scheme:dark}
+body{background:var(--paper);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
+.wrap{max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:32px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:2rem;font-weight:800}
+h2{font-size:1.5rem;font-weight:800}
+h3{font-size:1.05rem;font-weight:600}
+p{margin:0}
+.intro{display:flex;flex-direction:column;gap:8px}
+.intro p{color:var(--muted);max-width:65ch}
+.eyebrow{font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--gold);font-weight:600}
+.sheet{background:var(--sheet);border:1px solid var(--line);border-radius:6px;padding:28px max(16px,4%);display:flex;flex-direction:column;gap:20px}
+.sheet-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.namebox{font-size:.85rem;color:var(--muted)}
+.how{background:var(--teal-soft);border-radius:4px;padding:12px 14px;font-size:.9rem;display:flex;flex-direction:column;gap:4px}
+.how strong{color:var(--teal)}
+.how ol{margin:0;padding-left:20px}
+
+/* Job cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));border-top:1.5px dashed var(--line);border-left:1.5px dashed var(--line)}
+.card{border-right:1.5px dashed var(--line);border-bottom:1.5px dashed var(--line);padding:14px 12px;display:flex;flex-direction:column;gap:8px;min-height:150px;min-width:0}
+.area{align-self:flex-start;font-size:.7rem;letter-spacing:.06em;text-transform:uppercase;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--gold-soft);color:var(--gold)}
+.job{font-family:var(--display);font-weight:800;font-size:1.3rem;line-height:1.1}
+.card .pic{font-size:3rem;line-height:1;text-align:center;padding:4px 0}
+@media print{.card .pic{font-size:2.6rem}}
+.clue{font-size:.8rem;color:var(--muted)}
+.qbank{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:6px 20px;font-size:.9rem;margin:0;padding-left:20px}
+
+/* Worksheet */
+.verbs{display:flex;flex-wrap:wrap;gap:6px}
+.verbs span{border:1px solid var(--line);border-radius:4px;padding:2px 8px;font-size:.85rem;font-variant-numeric:tabular-nums}
+.verbs b{color:var(--teal);font-weight:600}
+.formula{font-family:var(--display);font-size:1.15rem;font-weight:600;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.formula .chip{background:var(--gold-soft);color:var(--ink);padding:3px 10px;border-radius:4px}
+.formula .plus{color:var(--muted)}
+.pred{display:flex;flex-direction:column;gap:14px;margin:0;padding-left:22px}
+.pred li{padding-bottom:4px}
+.blank{display:inline-block;min-width:150px;border-bottom:1.5px solid var(--ink);margin:0 4px}
+.writeline{border-bottom:1.5px solid var(--line);height:26px}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem;min-width:480px}
+th,td{border:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{background:var(--teal-soft);color:var(--teal);font-weight:600}
+td.tick{width:70px}
+.react{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.react div{border:1px solid var(--line);border-radius:4px;padding:8px 10px;font-size:.9rem}
+.react em{display:block;font-style:normal;font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.key{font-size:.85rem;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+
+@media print{
+  :root{--paper:#fff;--sheet:#fff;--ink:#000;--muted:#333;--line:#999}
+  body{padding:0;font-size:12px}
+  .intro{display:none}
+  .wrap{max-width:none;gap:0}
+  .sheet{border:none;border-radius:0;padding:0;break-after:page}
+  .card{break-inside:avoid;min-height:120px}
+  .cards{grid-template-columns:repeat(4,1fr)}
+}
+</style>
+
+<div class="wrap">
+  <header class="intro">
+    <span class="eyebrow">Unit 10 · Money · pages 96–97</span>
+    <h1>Lesson printables</h1>
+    <p>Two sheets for the 11–14 lesson: 20 job cards for the "Who am I?" game (print, then cut along the dashed lines) and the Fortune Teller future perfect worksheet. Print them from your browser's File menu; each sheet starts on a new page.</p>
+  </header>
+
+  <!-- SHEET 1: JOB CARDS -->
+  <section class="sheet" aria-labelledby="s1">
+    <div class="sheet-head">
+      <h2 id="s1">Who am I? Job cards</h2>
+      <span class="namebox">Cut along the dashed lines</span>
+    </div>
+    <div class="how">
+      <strong>How to play</strong>
+      <ol>
+        <li>Each student gets a card and holds it to their forehead, or keeps it secret, without looking.</li>
+        <li>Students walk around and ask yes/no questions using the unit words.</li>
+        <li>When you guess your job, say "I'm a ___!" and sit down. First 3 seated win points for their team.</li>
+      </ol>
+    </div>
+
+    <div class="cards">
+      <div class="card"><span class="area">healthcare</span><span class="pic" aria-hidden="true">🧑‍⚕️</span><span class="job">Nurse</span><span class="clue">Works in a hospital. Public service salary.</span></div>
+      <div class="card"><span class="area">healthcare</span><span class="pic" aria-hidden="true">🩺</span><span class="job">Surgeon</span><span class="clue">Needs many years of qualifications. High salary.</span></div>
+      <div class="card"><span class="area">healthcare</span><span class="pic" aria-hidden="true">🦷</span><span class="job">Dentist</span><span class="clue">Often their own employer. Looks at teeth.</span></div>
+      <div class="card"><span class="area">healthcare</span><span class="pic" aria-hidden="true">🐶</span><span class="job">Vet</span><span class="clue">Medicine for animals. Needs a university degree.</span></div>
+      <div class="card"><span class="area">education</span><span class="pic" aria-hidden="true">🧑‍🏫</span><span class="job">Teacher</span><span class="clue">Works with children. Often paid by the government.</span></div>
+      <div class="card"><span class="area">education</span><span class="pic" aria-hidden="true">🏫</span><span class="job">Head teacher</span><span class="clue">Education and management. The boss of a school.</span></div>
+      <div class="card"><span class="area">education</span><span class="pic" aria-hidden="true">🎓</span><span class="job">University professor</span><span class="clue">Teaches adults. Lots of qualifications.</span></div>
+      <div class="card"><span class="area">law</span><span class="pic" aria-hidden="true">⚖️</span><span class="job">Judge</span><span class="clue">Decides in court. Very high qualifications.</span></div>
+      <div class="card"><span class="area">law</span><span class="pic" aria-hidden="true">💼</span><span class="job">Lawyer</span><span class="clue">Helps people with the legal system.</span></div>
+      <div class="card"><span class="area">public service</span><span class="pic" aria-hidden="true">👮</span><span class="job">Police officer</span><span class="clue">Paid by the government. Keeps people safe.</span></div>
+      <div class="card"><span class="area">public service</span><span class="pic" aria-hidden="true">🧑‍🚒</span><span class="job">Firefighter</span><span class="clue">Paid by the government. A dangerous job.</span></div>
+      <div class="card"><span class="area">public service</span><span class="pic" aria-hidden="true">🏛️</span><span class="job">Politician</span><span class="clue">Makes decisions for the country.</span></div>
+      <div class="card"><span class="area">finance</span><span class="pic" aria-hidden="true">🏦</span><span class="job">Bank manager</span><span class="clue">Finance and management. Works with money.</span></div>
+      <div class="card"><span class="area">finance</span><span class="pic" aria-hidden="true">🧮</span><span class="job">Accountant</span><span class="clue">Checks a company's money. Good with numbers.</span></div>
+      <div class="card"><span class="area">management</span><span class="pic" aria-hidden="true">🏢</span><span class="job">CEO</span><span class="clue">The top boss. Makes the big decisions. Huge salary.</span></div>
+      <div class="card"><span class="area">management</span><span class="pic" aria-hidden="true">🏨</span><span class="job">Hotel manager</span><span class="clue">An employee, but the boss of many other employees.</span></div>
+      <div class="card"><span class="area">sport</span><span class="pic" aria-hidden="true">⚽</span><span class="job">Footballer</span><span class="clue">Salary of millions. Short career.</span></div>
+      <div class="card"><span class="area">media</span><span class="pic" aria-hidden="true">🎥</span><span class="job">YouTuber</span><span class="clue">Their own employer. No qualifications needed.</span></div>
+      <div class="card"><span class="area">transport</span><span class="pic" aria-hidden="true">🧑‍✈️</span><span class="job">Pilot</span><span class="clue">Needs special qualifications. Travels a lot.</span></div>
+      <div class="card"><span class="area">business</span><span class="pic" aria-hidden="true">🏪</span><span class="job">Shop owner</span><span class="clue">An employer. Sells things to customers.</span></div>
+    </div>
+
+    <div class="how">
+      <strong>Question bank (put on the board)</strong>
+    </div>
+    <ul class="qbank">
+      <li>Do I work in healthcare / education / law / finance?</li>
+      <li>Am I in public service?</li>
+      <li>Do I need a lot of qualifications?</li>
+      <li>Is my salary high?</li>
+      <li>Am I an employer or an employee?</li>
+      <li>Am I in management?</li>
+      <li>Do I work with money / children / animals?</li>
+      <li>Do I work outside?</li>
+    </ul>
+  </section>
+
+  <!-- SHEET 2: FORTUNE TELLER -->
+  <section class="sheet" aria-labelledby="s2">
+    <div class="sheet-head">
+      <h2 id="s2">The Fortune Teller</h2>
+      <span class="namebox">Name: ____________________ &nbsp; Partner: ____________________</span>
+    </div>
+
+    <div class="formula" aria-label="Future perfect form">
+      <span class="chip">will / won't</span><span class="plus">+</span>
+      <span class="chip">have</span><span class="plus">+</span>
+      <span class="chip">past participle</span>
+    </div>
+    <p>We use it for actions that will be finished <b>before</b> a time in the future: <i>By 2040, I'll have bought a house.</i></p>
+
+    <div class="how">
+      <strong>Part A · Make predictions about your partner</strong>
+      <span>You are a fortune teller. Complete the sentences about your partner's future. Be creative and funny, but use the future perfect.</span>
+    </div>
+
+    <div>
+      <h3>Verb bank</h3>
+      <div class="verbs" style="margin-top:8px">
+        <span>become → <b>become</b></span><span>buy → <b>bought</b></span><span>earn → <b>earned</b></span>
+        <span>travel → <b>travelled</b></span><span>write → <b>written</b></span><span>win → <b>won</b></span>
+        <span>meet → <b>met</b></span><span>learn → <b>learned</b></span><span>start → <b>started</b></span>
+        <span>move → <b>moved</b></span><span>get → <b>got</b></span><span>build → <b>built</b></span>
+        <span>finish → <b>finished</b></span><span>visit → <b>visited</b></span><span>be → <b>been</b></span>
+      </div>
+    </div>
+
+    <ol class="pred">
+      <li>By the time you're 18, you <span class="blank"></span> .</li>
+      <li>By the end of university, you <span class="blank"></span> .</li>
+      <li>By the time you're 25, you <span class="blank"></span> (job) and your salary will be <span class="blank" style="min-width:80px"></span> .</li>
+      <li>By 2040, you <span class="blank"></span> .</li>
+      <li>By the time you're 30, you <b>won't</b> have <span class="blank"></span> .</li>
+      <li>By the time you're 40, you <span class="blank"></span> for an employer called <span class="blank" style="min-width:100px"></span> .</li>
+      <li>By the time you're 50, you <span class="blank"></span> .</li>
+      <li>My big secret prediction: by <span class="blank" style="min-width:60px"></span> , you <span class="blank"></span> !</li>
+    </ol>
+
+    <div class="how">
+      <strong>Part B · Read your predictions to your partner</strong>
+      <span>Your partner reacts with one of these phrases, then says why.</span>
+    </div>
+    <div class="react">
+      <div><em>Very likely</em>Definitely! I'm sure I will.</div>
+      <div><em>Maybe</em>Maybe… that's possible.</div>
+      <div><em>Unlikely</em>I doubt it!</div>
+      <div><em>Impossible</em>No way! I'll never do that.</div>
+    </div>
+
+    <div class="how">
+      <strong>Part C · Now it's your turn</strong>
+      <span>Listen to your partner's predictions about you. Write down your two favourites and correct them if they aren't true.</span>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Prediction about me</th><th>Likely?</th><th>The truth (my correction)</th></tr></thead>
+        <tbody>
+          <tr><td><div class="writeline"></div><div class="writeline"></div></td><td class="tick">✓ / ✗</td><td><div class="writeline"></div><div class="writeline"></div></td></tr>
+          <tr><td><div class="writeline"></div><div class="writeline"></div></td><td class="tick">✓ / ✗</td><td><div class="writeline"></div><div class="writeline"></div></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="how">
+      <strong>Challenge · Two truths and a lie</strong>
+      <span>Write three sentences about your own life in 30 years: one with <i>will be doing</i>, one with <i>will have done</i>, one with <i>won't have done</i>. One is a lie! Your partner guesses which. (This starts your homework: "My life in the future".)</span>
+    </div>
+    <div>
+      <div class="writeline"></div><div class="writeline"></div><div class="writeline"></div>
+    </div>
+
+    <p class="key">Teacher note: walk around during Part A and check the past participles. Common errors: "will have buy", "will has", and leaving out "have". Award team points for the funniest correct prediction.</p>
+  </section>
+</div>
+
+</body></html>

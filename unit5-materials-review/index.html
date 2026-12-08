@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 5 Materials Review</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE occasion for children: a bright, playful classroom review projected on the board
+   IDEA a classroom materials box: drawn object tiles, sorting bins and picture cards
+   PICTURE the board of ten drawn materials at the top, each tile a card to hide and reveal
+   COLOUR white ground, cobalt band, sunny yellow (the lesson plan's highlight), coral accent
+   TYPE Baloo 2 for titles and words, Nunito for text
+   LAYOUT laptop: title band, then the material board full width, then one activity per band; phone: everything stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1631);--ink:light-dark(#18203f,#eef1ff);--soft:light-dark(#5a6383,#b7bfe0);--blue:#1f5bd6;--blue2:light-dark(#e8efff,#18245a);--sun:#ffd23f;--sun2:light-dark(#fff6d1,#2a2610);--coral:#ff5a4e;--ok:light-dark(#0b8a52,#46d08f);--card:light-dark(#ffffff,#18214a);--line:light-dark(#d9def0,#2c3769)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:800}
+p{margin:.4em 0}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--blue);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+.top p{color:#dfe7ff;max-width:60ch}
+.score{background:var(--sun);color:#18203f;border-radius:18px;padding:10px 20px;font-family:"Baloo 2",sans-serif;font-size:22px;font-weight:800;white-space:nowrap}
+.score b{font-size:38px}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+nav a{color:#fff;text-decoration:none;border:2px solid #ffffff66;border-radius:99px;padding:6px 14px;font-weight:700;font-size:15px}
+nav a:hover,nav a:focus-visible{background:#fff;color:var(--blue);outline:none}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:22px}
+.head p{color:var(--soft);max-width:62ch}
+.lang{display:inline-block;background:var(--sun);color:#18203f;font-weight:800;border-radius:10px;padding:2px 10px}
+button{font:inherit;font-weight:800;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 16px}
+button:hover{border-color:var(--blue)}
+button:focus-visible,a:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.main{background:var(--blue);color:#fff;border-color:var(--blue)}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}
+.tile{border:2px solid var(--line);background:var(--card);border-radius:22px;padding:14px 10px 12px;text-align:center;display:grid;gap:6px;justify-items:center}
+.tile svg,.pic svg{width:min(100%,108px);height:auto;background:#fff4d6;border-radius:50%}
+.tile .w{font-family:"Baloo 2",sans-serif;font-size:26px;font-weight:800;line-height:1.1}
+.tile .w.hid{color:transparent;background:var(--sun2);border-radius:10px;min-width:5em}
+.tile .w.hid::after{content:"?";color:var(--soft)}
+.alt{background:var(--sun2)}
+.blueb{background:var(--blue2)}
+.game{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:28px;align-items:center;background:var(--card);border:2px solid var(--line);border-radius:26px;padding:clamp(18px,3vw,32px)}
+.pic{display:grid;justify-items:center;gap:6px}
+.pic svg{width:min(100%,200px)}
+.q{font-family:"Baloo 2",sans-serif;font-size:clamp(26px,3.4vw,40px);font-weight:800;line-height:1.1;margin-bottom:14px}
+.opts{display:flex;flex-wrap:wrap;gap:10px}
+.opts button{font-size:19px}
+.opts button.right{background:var(--ok);border-color:var(--ok);color:#fff}
+.opts button.wrong{border-color:var(--coral);color:var(--coral);text-decoration:line-through}
+.fb{min-height:2.6em;margin-top:14px;font-size:22px;font-weight:800}
+.fb .say{color:var(--ok)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:8px;color:var(--soft);font-weight:700}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:0 0 28px;padding:0;list-style:none;counter-reset:s}
+.steps li{position:relative;text-align:center;padding:0 6px}
+.steps li::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:54px;height:54px;margin:0 auto 8px;border-radius:50%;background:var(--blue);color:#fff;font:800 26px "Baloo 2",sans-serif;position:relative;z-index:1}
+.steps li::after{content:"";position:absolute;top:26px;left:50%;width:100%;height:4px;background:var(--blue)}
+.steps li:last-child::after{display:none}
+.steps b{display:block;font-family:"Baloo 2",sans-serif;font-size:21px;line-height:1.1}
+.steps span{color:var(--soft);font-size:15px}
+.newthings{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:28px}
+.newthings span{background:var(--card);border:2px solid var(--line);border-radius:99px;padding:4px 14px;font-weight:800}
+.bins{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+.bin{border-radius:24px;padding:16px;min-height:220px;border:3px dashed var(--line);background:var(--card)}
+.bin h3{font-size:26px;margin-bottom:8px}
+.bin.p{border-color:var(--blue)}
+.bin.o{border-color:var(--coral)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{background:var(--sun2);border-radius:12px;padding:4px 12px;font-weight:800;font-size:16px}
+.now{text-align:center;display:grid;gap:10px;justify-items:center}
+.now .pic svg{width:150px}
+.now .name{font:800 30px "Baloo 2",sans-serif}
+.two{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.mys{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:18px;display:grid;gap:10px;align-content:start}
+.card h3{font-size:24px}
+.card ul{margin:0;padding-left:1.1em}
+.ans{font-size:20px;font-weight:800;color:var(--ok);min-height:1.6em}
+.frame{background:var(--card);border-left:8px solid var(--sun);border-radius:14px;padding:12px 18px;font-size:20px;font-weight:700;margin-bottom:20px}
+.frame em{font-style:normal;color:var(--blue)}
+:root[data-theme=dark] .frame em{color:#8fb0ff}
+.check{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px 24px;list-style:none;padding:0;margin:0}
+.check label{display:flex;gap:12px;align-items:flex-start;font-weight:700;cursor:pointer}
+.check input{width:26px;height:26px;flex:none;accent-color:var(--blue);margin-top:2px}
+.note{color:var(--soft);font-size:14px;margin-top:18px}
+@media(max-width:900px){.board{grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}.tile .w{font-size:19px}.bins{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.now{grid-column:1/-1;order:-1}}
+@media(max-width:600px){.board{grid-template-columns:repeat(2,minmax(0,1fr))}.tile .w{font-size:22px}.game{grid-template-columns:minmax(0,1fr)}.pic svg{width:140px}.steps{grid-template-columns:minmax(0,1fr);gap:14px}.steps li{display:grid;grid-template-columns:54px minmax(0,1fr);gap:0 12px;text-align:left;align-items:center}.steps li::before{margin:0;grid-row:span 2}.steps li::after{display:none}.bins{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease-out}@keyframes pop{0%{transform:scale(.85)}60%{transform:scale(1.06)}100%{transform:scale(1)}}}
+</style>
+</head>
+<body>
+
+<header class="band top">
+  <div class="wrap">
+    <div>
+      <h1>Unit 5 review: Material things</h1>
+      <p>Lesson 42. Review the words and sentences, then do the 45-minute Unit 5 test.</p>
+      <nav aria-label="Activities">
+        <a href="#words">1. Materials</a><a href="#from">2. Comes from</a><a href="#madeof">3. Made of</a><a href="#recycle">4. Recycling plastic</a><a href="#guess">5. I think…</a><a href="#ready">Test checklist</a>
+      </nav>
+    </div>
+    <div class="score" aria-live="polite">Class stars: <b id="stars">0</b></div>
+  </div>
+</header>
+
+<section class="band" id="words">
+  <div class="wrap">
+    <div class="head">
+      <div><h2>1. Materials</h2><p>Point and say: <span class="lang">It's wood.</span> Hide the words, then click a card to check.</p></div>
+      <div class="two"><button id="hideAll">Hide the words</button><button id="showAll">Show the words</button></div>
+    </div>
+    <div class="board" id="board"></div>
+  </div>
+</section>
+
+<section class="band alt" id="from">
+  <div class="wrap">
+    <div class="head"><div><h2>2. Where does it come from?</h2><p>Choose the answer. Then the class reads the sentence aloud.</p></div></div>
+    <div class="frame">Wood <em>comes from</em> trees. &nbsp; Fur <em>comes from</em> animals.</div>
+    <div class="game">
+      <div class="pic" id="fromPic"></div>
+      <div>
+        <div class="q" id="fromQ"></div>
+        <div class="opts" id="fromOpts"></div>
+        <div class="fb" id="fromFb" aria-live="polite"></div>
+        <div class="row"><button class="main" id="fromNext">Next</button><span id="fromCount"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="madeof">
+  <div class="wrap">
+    <div class="head"><div><h2>3. What is it made of?</h2><p>One thing: <span class="lang">It's made of…</span> Two or more things: <span class="lang">They're made of…</span></p></div></div>
+    <div class="frame">What <em>is it</em> made of? It's made of wood. &nbsp; What <em>are they</em> made of? They're made of chocolate.</div>
+    <div class="game">
+      <div class="pic" id="madePic"></div>
+      <div>
+        <div class="q" id="madeQ"></div>
+        <div class="opts" id="madeOpts"></div>
+        <div class="fb" id="madeFb" aria-live="polite"></div>
+        <div class="row"><button class="main" id="madeNext">Next</button><span id="madeCount"></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band blueb" id="recycle">
+  <div class="wrap">
+    <div class="head"><div><h2>4. Recycling plastic</h2><p>Read the steps together. What can old plastic bottles become?</p></div></div>
+    <ol class="steps">
+      <li><b>Collect</b><span>Put bottles in the recycling bin.</span></li>
+      <li><b>Wash</b><span>Clean the plastic.</span></li>
+      <li><b>Cut</b><span>Cut it into small pieces.</span></li>
+      <li><b>Melt</b><span>Heat the pieces.</span></li>
+      <li><b>Make</b><span>Make new things.</span></li>
+    </ol>
+    <div class="newthings"><b>New things:</b><span>T-shirts</span><span>bags</span><span>toys</span><span>pens</span><span>park benches</span></div>
+    <h3 style="font-size:26px;margin-bottom:12px">Sort it: is it made of plastic?</h3>
+    <div class="bins">
+      <div class="bin p"><h3>Plastic bin</h3><div class="chips" id="binP"></div></div>
+      <div class="now" id="sortNow"></div>
+      <div class="bin o"><h3>Not plastic</h3><div class="chips" id="binO"></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="guess">
+  <div class="wrap">
+    <div class="head"><div><h2>5. Guess the material</h2><p>Read the clues. Students answer: <span class="lang">I think it's made of…</span> Then show the answer.</p></div></div>
+    <div class="mys" id="mys"></div>
+  </div>
+</section>
+
+<section class="band alt" id="ready">
+  <div class="wrap">
+    <div class="head"><div><h2>Ready for the Unit 5 test?</h2><p>45 minutes. Check each point with the class before you start.</p></div></div>
+    <ul class="check" id="check"></ul>
+    <p class="note">Sources in activity 2 are simplified for young learners (for example, plastic comes from oil and glass comes from sand).</p>
+  </div>
+</section>
+
+<script>
+{
+const ic={
+wood:'<rect x="10" y="22" width="36" height="22" rx="4" fill="#9a5b2a"/><path d="M14 28h22M16 36h18" stroke="#7a4420" stroke-width="2"/><ellipse cx="46" cy="33" rx="8" ry="11" fill="#e8b67c"/><ellipse cx="46" cy="33" rx="5" ry="7" fill="none" stroke="#9a5b2a" stroke-width="1.8"/><circle cx="46" cy="33" r="1.8" fill="#9a5b2a"/>',
+paper:'<path d="M18 10h20l10 10v34H18z" fill="#fff" stroke="#9aa3c0" stroke-width="2"/><path d="M38 10v10h10" fill="#e3e7f3" stroke="#9aa3c0" stroke-width="2"/><path d="M23 28h19M23 34h19M23 40h19M23 46h12" stroke="#7d95d8" stroke-width="2"/>',
+plastic:'<path d="M27 12h10v6l5 6v28a4 4 0 0 1-4 4H26a4 4 0 0 1-4-4V24l5-6z" fill="#8fdcf5"/><rect x="26" y="7" width="12" height="7" rx="2" fill="#1f5bd6"/><rect x="22" y="32" width="20" height="10" fill="#1f5bd6"/><path d="M26 26v24" stroke="#fff" stroke-width="2.5" opacity=".7"/>',
+metal:'<rect x="20" y="14" width="24" height="38" fill="#b7bfcc"/><rect x="20" y="14" width="7" height="38" fill="#dfe4ec"/><rect x="38" y="14" width="6" height="38" fill="#8d96a6"/><ellipse cx="32" cy="14" rx="12" ry="4" fill="#cfd5df" stroke="#8d96a6" stroke-width="1.5"/><ellipse cx="32" cy="52" rx="12" ry="4" fill="#8d96a6"/><rect x="20" y="26" width="24" height="12" fill="#ff5a4e"/>',
+glass:'<path d="M18 12h28l-4 40H22z" fill="#c9f0f4" stroke="#5bbccb" stroke-width="2"/><path d="M21 30h22l-2 22H23z" fill="#8fdde6"/><path d="M24 16l2 30" stroke="#fff" stroke-width="3"/>',
+fur:'<g fill="#e08a3c"><circle cx="22" cy="30" r="10"/><circle cx="34" cy="24" r="11"/><circle cx="44" cy="32" r="10"/><circle cx="28" cy="40" r="10"/><circle cx="40" cy="42" r="9"/></g><path d="M20 28l-4-3M34 20l1-5M46 30l5-2M27 44l-3 4M40 46l2 5" stroke="#b5631f" stroke-width="2"/>',
+wool:'<circle cx="30" cy="34" r="17" fill="#e8484b"/><path d="M15 30c8-6 20-6 30 2M16 40c10-6 20-4 28 4M24 18c-4 10-2 22 6 32M36 18c4 8 4 20-2 32" stroke="#ff9a9c" stroke-width="2" fill="none"/><path d="M45 40c6 4 4 10 10 12" stroke="#e8484b" stroke-width="3" fill="none"/>',
+cotton:'<path d="M32 58V38" stroke="#6b4a2b" stroke-width="3"/><path d="M22 40l10 4 10-4" fill="#8a5d34"/><g fill="#fff" stroke="#c9cddb" stroke-width="1.5"><circle cx="24" cy="30" r="9"/><circle cx="40" cy="30" r="9"/><circle cx="32" cy="20" r="10"/><circle cx="32" cy="34" r="8"/></g>',
+chocolate:'<rect x="14" y="14" width="36" height="38" rx="4" fill="#6b3a1e"/><g fill="#8a4d29"><rect x="18" y="18" width="12" height="9" rx="2"/><rect x="34" y="18" width="12" height="9" rx="2"/><rect x="18" y="31" width="12" height="9" rx="2"/><rect x="34" y="31" width="12" height="9" rx="2"/></g><path d="M14 44l10 2 8-3 10 3 8-2v8H14z" fill="#e9e3d4"/>',
+rubber:'<circle cx="32" cy="32" r="20" fill="#23262f"/><circle cx="32" cy="32" r="9" fill="#b7bfcc"/><circle cx="32" cy="32" r="3" fill="#23262f"/><g stroke="#4a4f5c" stroke-width="3"><path d="M32 12v6M32 46v6M12 32h6M46 32h6M18 18l4 4M42 42l4 4M46 18l-4 4M18 46l4-4"/></g>'
+};
+const svg=(k,label)=>`<svg viewBox="0 0 64 64" role="img" aria-label="${label||k}">${ic[k]}</svg>`;
+const mats=Object.keys(ic);
+const $=id=>document.getElementById(id);
+let stars=0;
+const star=()=>{stars++;const s=$('stars');s.textContent=stars;s.classList.remove('pop');void s.offsetWidth;s.classList.add('pop')};
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const cap=s=>s[0].toUpperCase()+s.slice(1);
+
+/* 1. board */
+$('board').innerHTML=mats.map(m=>`<button class="tile" data-m="${m}" aria-label="Material card">${svg(m)}<span class="w">${m}</span></button>`).join('');
+const words=()=>[...document.querySelectorAll('#board .w')];
+$('hideAll').onclick=()=>words().forEach(w=>w.classList.add('hid'));
+$('showAll').onclick=()=>words().forEach(w=>w.classList.remove('hid'));
+$('board').onclick=e=>{const t=e.target.closest('.tile');if(t)t.querySelector('.w').classList.toggle('hid')};
+
+/* 2. comes from */
+const from=[['wood','trees'],['paper','trees'],['fur','animals'],['wool','sheep'],['cotton','plants'],['chocolate','cocoa beans'],['glass','sand'],['plastic','oil'],['metal','rocks'],['rubber','trees']];
+const sources=['trees','animals','sheep','plants','cocoa beans','sand','oil','rocks'];
+let fq=shuffle(from),fi=0,fDone=false;
+function showFrom(){
+  const [m,src]=fq[fi];fDone=false;
+  $('fromPic').innerHTML=svg(m)+`<b>${m}</b>`;
+  $('fromQ').textContent=`Where does ${m} come from?`;
+  const opts=shuffle([src,...shuffle(sources.filter(s=>s!==src)).slice(0,3)]);
+  $('fromOpts').innerHTML=opts.map(o=>`<button data-o="${o}">${o}</button>`).join('');
+  $('fromFb').textContent='';$('fromCount').textContent=`Question ${fi+1} of ${fq.length}`;
+}
+$('fromOpts').onclick=e=>{
+  const b=e.target.closest('button');if(!b||fDone)return;
+  const [m,src]=fq[fi];
+  if(b.dataset.o===src){b.className='right';fDone=true;star();$('fromFb').innerHTML=`<span class="say">${cap(m)} comes from ${src}.</span>`}
+  else{b.className='wrong';$('fromFb').textContent='Try again!'}
+};
+$('fromNext').onclick=()=>{fi=(fi+1)%fq.length;if(fi===0)fq=shuffle(from);showFrom()};
+showFrom();
+
+/* 3. made of */
+const made=[['a table','wood',0],['a scarf','wool',0],['bottles','plastic',1],['a window','glass',0],['a T-shirt','cotton',0],['coins','metal',1],['a book','paper',0],['chocolate eggs','chocolate',1],['tyres','rubber',1],['a fur hat','fur',0],['newspapers','paper',1],['a spoon','metal',0]];
+let mq=shuffle(made),mi=0,mDone=false;
+function showMade(){
+  const [o,m,pl]=mq[mi];mDone=false;
+  $('madePic').innerHTML=`<svg viewBox="0 0 64 64" role="img" aria-label="Hidden material"><circle cx="32" cy="32" r="30" fill="#ffd23f"/><text x="32" y="44" text-anchor="middle" font-size="36" font-weight="800" fill="#18203f" font-family="Baloo 2,sans-serif">?</text></svg><b>${o}</b>`;
+  $('madeQ').textContent=pl?`${cap(o)}: what are they made of?`:`${cap(o)}: what is it made of?`;
+  const opts=shuffle([m,...shuffle(mats.filter(x=>x!==m)).slice(0,3)]);
+  $('madeOpts').innerHTML=opts.map(x=>`<button data-o="${x}">${x}</button>`).join('');
+  $('madeFb').textContent='';$('madeCount').textContent=`Question ${mi+1} of ${mq.length}`;
+}
+$('madeOpts').onclick=e=>{
+  const b=e.target.closest('button');if(!b||mDone)return;
+  const [o,m,pl]=mq[mi];
+  if(b.dataset.o===m){b.className='right';mDone=true;star();$('madePic').innerHTML=svg(m)+`<b>${o}</b>`;$('madeFb').innerHTML=`<span class="say">${pl?"They're":"It's"} made of ${m}.</span>`}
+  else{b.className='wrong';$('madeFb').textContent='Try again!'}
+};
+$('madeNext').onclick=()=>{mi=(mi+1)%mq.length;if(mi===0)mq=shuffle(made);showMade()};
+showMade();
+
+/* 4. sort */
+const items=[['a water bottle','plastic'],['a glass jar','glass'],['a yogurt pot','plastic'],['a drink can','metal'],['a plastic bag','plastic'],['a newspaper','paper'],['a toy car','plastic'],['a wool hat','wool'],['a wooden spoon','wood'],['a straw','plastic']];
+let sq=shuffle(items),si=0;
+function showSort(){
+  const n=$('sortNow');
+  if(si>=sq.length){n.innerHTML=`<div class="name">All sorted!</div><button class="main" id="sortAgain">Play again</button>`;$('sortAgain').onclick=()=>{sq=shuffle(items);si=0;$('binP').innerHTML='';$('binO').innerHTML='';showSort()};return}
+  const [o,m]=sq[si];
+  n.innerHTML=`<div class="pic">${svg(m)}</div><div class="name">${o}</div><div class="two"><button id="toP">Plastic bin</button><button id="toO">Not plastic</button></div><div class="fb" id="sortFb" aria-live="polite"></div>`;
+  const go=isP=>{
+    const ok=(m==='plastic')===isP;
+    if(!ok){$('sortFb').innerHTML=`Look again! It's made of ${m}.`;return}
+    star();$(isP?'binP':'binO').insertAdjacentHTML('beforeend',`<span class="chip pop">${o}</span>`);si++;showSort();
+  };
+  $('toP').onclick=()=>go(true);$('toO').onclick=()=>go(false);
+}
+showSort();
+
+/* 5. mystery */
+const mys=[
+ ['It is hard and cold.','You can see through it.','A window is made of it.','glass'],
+ ['It is soft and warm.','It comes from sheep.','A scarf is made of it.','wool'],
+ ['It is brown and sweet.','It comes from cocoa beans.','You can eat it.','chocolate'],
+ ['It is light.','It comes from oil.','We can recycle it to make T-shirts.','plastic'],
+ ['It is hard and brown.','It comes from trees.','A chair is made of it.','wood'],
+ ['It is black and it bends.','Tyres are made of it.','It comes from trees too.','rubber']
+];
+$('mys').innerHTML=mys.map((c,i)=>`<div class="card"><h3>Mystery ${i+1}</h3><ul><li>${c[0]}</li><li>${c[1]}</li><li>${c[2]}</li></ul><button data-i="${i}">Show the answer</button><div class="ans" id="ans${i}"></div></div>`).join('');
+$('mys').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=mys[b.dataset.i][3];$('ans'+b.dataset.i).textContent=`It's made of ${m}.`;b.remove()};
+
+/* checklist */
+const chk=['I can name 10 materials.','I can say where materials come from: Wood comes from trees.','I can ask: What is it made of? What are they made of?','I can answer: It\'s made of… / They\'re made of…','I can guess: I think it\'s made of…','I can say how we recycle plastic.'];
+$('check').innerHTML=chk.map((t,i)=>`<li><label for="c${i}"><input type="checkbox" id="c${i}">${t}</label></li>`).join('');
+}
+</script>
+</body>
+</html>

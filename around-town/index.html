@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Around Town: Game On!</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, playful arcade game for 11–13 year olds, readable from the back row
+   IDEA: a toy town board game (race) and a TV-style mystery box show (Kaboom)
+   PICTURE: the boards themselves: a road snaking through town with car tokens; a wall of numbered boxes
+   COLOUR and TYPE: night-city navy, bus yellow, neon team colours; Fredoka + Nunito
+   LAYOUT: game switcher + team bar on top, board left, dice/turn panel right; pop-up challenge cards */
+:root{color-scheme:dark;--bg:#14183a;--bg2:#1f2560;--card:#fff8ea;--ink:#1b1f2a;--soft:#5d6474;--sun:#ffc93c;--onbg:#f4f1ff;
+--pl:#3b82f6;--go:#16a34a;--pc:#8a5cf6;--inv:#ec4899;--luck:#f59e0b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 70% -10%,#3a2f8f 0,transparent 60%),var(--bg);color:var(--onbg);font:17px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+h1,h2,h3,.big{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;background:var(--card);color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+.wrap{margin:0 auto;padding:1.2vh max(1.6vw,10px);height:100vh;height:100dvh;display:flex;flex-direction:column;gap:1vh}
+header{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;flex:none}
+header h1{font-size:clamp(22px,min(3vw,4.2vh),40px)}header h1 span{color:var(--sun)}
+.nav{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.nav button{background:rgba(255,255,255,.12);color:var(--onbg)}
+.nav button[aria-pressed=true]{background:var(--sun);color:var(--ink)}
+.teams{display:flex;flex-wrap:wrap;gap:10px;flex:none}
+.team{flex:1 1 170px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.08);border:3px solid transparent;border-radius:16px;padding:.5vh 12px}
+.team.on{border-color:var(--sun);background:rgba(255,201,60,.14);box-shadow:0 0 24px rgba(255,201,60,.35)}
+.team .dot{width:clamp(30px,4.6vh,40px);height:clamp(30px,4.6vh,40px);border-radius:12px;display:grid;place-items:center;font-size:24px;flex:none}
+.team input{flex:1;font:800 17px Nunito;border:0;background:none;color:var(--onbg);padding:4px 0}
+.team .sc{font:700 clamp(24px,4vh,34px)/1 Fredoka;min-width:1.6em;text-align:right}
+.team .sh{font-size:20px}
+.tset{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.tset button,.icbtn{background:rgba(255,255,255,.12);color:var(--onbg);min-height:40px}
+.hintsw{display:inline-flex;align-items:center;gap:8px;font-weight:800;background:rgba(255,255,255,.12);border-radius:14px;padding:8px 12px;min-height:40px;cursor:pointer}
+.hintsw input{width:20px;height:20px;accent-color:var(--sun)}
+.game{display:none;flex:1;min-height:0}.game.on{display:block}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(240px,21vw,320px);gap:1.4vw;height:100%}
+.panel{background:var(--bg2);border-radius:24px;padding:1.8vh 16px;display:flex;flex-direction:column;gap:1.4vh;box-shadow:0 8px 0 rgba(0,0,0,.25);min-height:0;overflow:hidden}
+.turn{font:700 clamp(20px,3.4vh,28px)/1.1 Fredoka;text-align:center}
+.turn small{display:block;font:800 14px Nunito;opacity:.7;margin-bottom:4px}
+.go{background:var(--sun);color:var(--ink);font:700 clamp(20px,3.4vh,26px) Fredoka;padding:1.4vh;box-shadow:0 6px 0 #c9931a;width:100%}
+.go:active{transform:translateY(4px);box-shadow:0 2px 0 #c9931a}
+/* dice */
+.dice{width:clamp(70px,13vh,110px);height:clamp(70px,13vh,110px);flex:none;margin:0 auto;background:#fff;border-radius:22px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:14px;gap:4px;box-shadow:inset 0 -8px 0 #ddd,0 8px 0 rgba(0,0,0,.3)}
+.dice i{border-radius:50%;background:transparent}.dice i.on{background:#1b1f2a}
+.dice.roll{animation:shake .12s linear infinite}
+@keyframes shake{0%{transform:rotate(-12deg) scale(1.05)}50%{transform:rotate(12deg) scale(.95)}100%{transform:rotate(-12deg) scale(1.05)}}
+.legend{display:grid;gap:.6vh;font-size:clamp(12px,1.8vh,14px);font-weight:800}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend b{width:clamp(20px,3vh,26px);height:clamp(20px,3vh,26px);border-radius:8px;display:grid;place-items:center;font-size:15px;flex:none}
+/* board */
+.board{position:relative;height:100%;background:#2e7d4f;border-radius:28px;padding:clamp(8px,1.8vh,18px);box-shadow:0 8px 0 rgba(0,0,0,.3);
+background-image:radial-gradient(circle at 20% 30%,#3a9460 0 8%,transparent 9%),radial-gradient(circle at 80% 70%,#3a9460 0 6%,transparent 7%);overflow:hidden}
+.board svg.road{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tiles{position:relative;height:100%;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(5,minmax(0,1fr));gap:clamp(8px,min(2vw,2.6vh),26px)}
+.tile{overflow:hidden;border-radius:16px;background:#fff;color:var(--ink);display:grid;place-items:center;text-align:center;padding:4px;position:relative;box-shadow:0 5px 0 rgba(0,0,0,.25);border:4px solid var(--tc)}
+.tile .ic{font-size:clamp(18px,min(3vw,5vh),44px);line-height:1}
+.tile .lb{font:800 clamp(10px,min(1.1vw,1.8vh),15px)/1.05 Nunito;margin-top:2px}
+.tile .n{position:absolute;top:2px;left:6px;font:700 11px Fredoka;opacity:.5}
+.tile.t-place{background:#e8f0ff}.tile.t-q{background:#f1ebff}.tile.t-inv{background:#ffe6f2}.tile.t-luck{background:#fff3d1}
+.tile.t-start,.tile.t-finish{background:repeating-conic-gradient(#1b1f2a 0 25%,#fff 0 50%) 0 0/20px 20px;color:#fff}
+.tile.t-start .lb,.tile.t-finish .lb{background:#1b1f2a;border-radius:6px;padding:1px 6px}
+.tile.flash{animation:pop .6s 2}
+@keyframes pop{50%{transform:scale(1.12)}}
+.token{position:absolute;width:clamp(28px,min(3.4vw,5.4vh),48px);height:clamp(28px,min(3.4vw,5.4vh),48px);border-radius:50%;display:grid;place-items:center;font-size:clamp(17px,2vw,24px);border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.35);transition:left .22s,top .22s,transform .22s;transform:translate(-50%,-60%);z-index:3}
+.token.me{transform:translate(-50%,-75%) scale(1.15);z-index:4}
+.pos{display:grid;gap:.6vh}
+.pos div{display:flex;justify-content:space-between;background:rgba(255,255,255,.08);border-radius:10px;padding:.5vh 10px;font-weight:800;font-size:clamp(13px,2vh,17px)}
+/* kaboom */
+.boxes{display:grid;height:100%;grid-template-columns:repeat(6,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr));gap:clamp(8px,min(1.4vw,2vh),16px);padding-bottom:8px}
+.box{border-radius:18px;font:700 clamp(26px,min(4vw,7vh),60px) Fredoka;color:#fff;box-shadow:0 7px 0 rgba(0,0,0,.35);position:relative;padding:0;transition:transform .15s}
+.box:hover:not(:disabled){transform:translateY(-4px) rotate(-2deg)}
+.box:disabled{opacity:1}
+.box.done{background:#2a2f55!important;color:#fff;font-size:clamp(14px,min(2vw,3vh),24px);box-shadow:inset 0 0 0 3px rgba(255,255,255,.12)}
+.box.done .pe{display:block;font-size:clamp(22px,min(3.4vw,5vh),44px)}
+.box .pe{display:none}
+.box.burn{background:#3a1c2a!important}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(8,10,30,.72);display:none;place-items:center;padding:16px;z-index:20;backdrop-filter:blur(3px)}
+.modal.on{display:grid}
+.mc{background:var(--card);color:var(--ink);border-radius:28px;max-width:min(1100px,70vw);width:100%;padding:clamp(18px,3vw,34px);box-shadow:0 14px 0 rgba(0,0,0,.35);animation:in .35s cubic-bezier(.2,1.4,.4,1);max-height:94vh;overflow:auto}
+@keyframes in{from{transform:scale(.6) rotate(-4deg);opacity:0}}
+.chip{display:inline-block;color:#fff;border-radius:999px;padding:4px 14px;font:700 18px Fredoka;margin-bottom:10px}
+.mq{font:700 clamp(26px,min(4vw,6.2vh),72px)/1.12 Fredoka;margin:6px 0 10px}
+.big-e{font-size:clamp(60px,min(10vw,14vh),150px);line-height:1;text-align:center}
+.hint{background:#fff;border:3px dashed var(--soft);border-radius:16px;padding:10px 14px;font:800 clamp(18px,min(2vw,3.4vh),36px)/1.3 Nunito;color:#334}
+body.nohint .hint{display:none}
+.ans{background:#e7f8ec;border-radius:16px;padding:10px 14px;font:800 clamp(18px,min(2.2vw,3.6vh),38px)/1.3 Nunito;color:#14532d;margin-top:10px}
+.bar{height:14px;background:#eadfc8;border-radius:99px;overflow:hidden;margin:14px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#16a34a,#ffc93c,#e5484d);width:100%}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.acts .ok{background:#16a34a;color:#fff;font-size:22px;padding:12px 22px}
+.acts .no{background:#e5484d;color:#fff;font-size:22px;padding:12px 22px}
+.acts .mid{background:#eadfc8}
+.acts .tg{color:#fff}
+.prize{text-align:center;font:700 clamp(40px,7vw,80px)/1 Fredoka;margin:10px 0}
+.prize small{display:block;font:800 22px Nunito;color:var(--soft);margin-top:10px}
+.shake{animation:sk .5s}
+@keyframes sk{20%{transform:translate(-14px,6px)}40%{transform:translate(12px,-8px)}60%{transform:translate(-10px,4px)}80%{transform:translate(8px,-4px)}}
+/* tug */
+.tugwrap{display:flex;flex-direction:column;height:100%;gap:1.2vh}
+.arena{order:2;flex:0 0 34%;min-height:0;background:linear-gradient(#5fb0ff 0 62%,#4caf50 62% 100%);border-radius:28px;position:relative;overflow:hidden;box-shadow:0 8px 0 rgba(0,0,0,.3)}
+.arena svg{position:absolute;inset:0;width:100%;height:100%}
+#tugg{transition:transform .5s cubic-bezier(.3,1.6,.5,1) .12s}
+.pp,.rope,.flag,.puff,.pop{transform-box:fill-box}
+.pp{transform-origin:50% 100%}
+@keyframes strain{from{transform:rotate(-2deg)}to{transform:rotate(2deg) translateY(-2px)}}
+.winL .L .pp{animation:heaveL .8s cubic-bezier(.2,.9,.3,1) var(--d)}
+.winR .R .pp{animation:heaveR .8s cubic-bezier(.2,.9,.3,1) var(--d)}
+.winL .R .pp{animation:stumbleR .8s ease-out var(--d)}
+.winR .L .pp{animation:stumbleL .8s ease-out var(--d)}
+@keyframes heaveL{0%{transform:none}35%{transform:rotate(-14deg) translate(-10px,3px)}100%{transform:none}}
+@keyframes heaveR{0%{transform:none}35%{transform:rotate(14deg) translate(10px,3px)}100%{transform:none}}
+@keyframes stumbleR{0%{transform:none}35%{transform:rotate(-10deg) translate(-12px,3px)}100%{transform:none}}
+@keyframes stumbleL{0%{transform:none}35%{transform:rotate(10deg) translate(12px,3px)}100%{transform:none}}
+.rope{transform-origin:50% 50%}
+.twang .rope{animation:twang .7s ease-out}
+@keyframes twang{0%{transform:none}25%{transform:translateY(-5px)}55%{transform:translateY(3px)}100%{transform:none}}
+.flag{transform-origin:0% 100%}
+.winL .flag{animation:flagL .8s ease-out}.winR .flag{animation:flagR .8s ease-out}
+@keyframes flagL{40%{transform:rotate(-14deg)}100%{transform:none}}
+@keyframes flagR{40%{transform:rotate(14deg)}100%{transform:none}}
+.puff{transform-origin:50% 50%;animation:puff .9s ease-out forwards}
+@keyframes puff{from{transform:scale(.3);opacity:.9}to{transform:scale(2.4) translate(var(--dx),-14px);opacity:0}}
+.pop{transform-origin:50% 50%;animation:popt .9s cubic-bezier(.2,1.6,.4,1) forwards}
+@keyframes popt{0%{transform:scale(.2);opacity:0}25%{transform:scale(1.15);opacity:1}70%{transform:scale(1);opacity:1}100%{transform:scale(1) translateY(-20px);opacity:0}}
+.loseL .L .pp{animation:fallL .9s ease-in forwards}.loseR .R .pp{animation:fallR .9s ease-in forwards}
+@keyframes fallL{to{transform:rotate(75deg) translate(20px,10px)}}@keyframes fallR{to{transform:rotate(-75deg) translate(-20px,10px)}}
+.cheerL .L .pp,.cheerR .R .pp{animation:cheer .45s ease-in-out 4 alternate;animation-delay:var(--d)}
+@keyframes cheer{to{transform:translateY(-26px)}}
+.jerk{animation:jerk .35s}
+@keyframes jerk{50%{transform:translateY(-6px)}}
+.tugq{order:1;flex:1;min-height:0;background:var(--card);color:var(--ink);border-radius:24px;padding:2vh 24px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center;text-align:center}
+.tugbar{order:3}
+.tugq .mq{margin:.6vh 0;font-size:clamp(30px,min(4.6vw,8vh),96px);line-height:1.1}
+.tugq .hint{display:inline-block;font-size:clamp(15px,2.4vh,26px);padding:4px 14px;margin-top:6px;border-width:2px}
+.ansbar{margin-top:1vh;font:800 clamp(16px,2.8vh,30px) Nunito;padding:6px 22px;border-radius:14px;background:#eadfc8;color:#1b1f2a;border:3px dashed #b9a98a;min-height:44px}
+.ansbar.open{background:#e7f8ec;color:#14532d;border:3px solid #16a34a}
+.tugq .chip{font-size:clamp(15px,2.2vh,22px)}
+.pull{font:700 clamp(20px,3.2vh,32px) Fredoka;color:#fff;padding:1.6vh 22px;border-radius:20px;box-shadow:0 6px 0 rgba(0,0,0,.3);min-width:clamp(150px,15vw,240px)}
+.pull:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
+.pull small{display:block;font:800 13px Nunito;opacity:.85}
+.tugbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;flex:none}
+.tugbar select{font:800 16px Nunito;border-radius:12px;padding:8px;min-height:40px}
+.tugbar button{background:rgba(255,255,255,.12);color:var(--onbg)}
+.tugbar .nextq{background:var(--sun);color:var(--ink);font-size:20px}
+canvas#cf{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:30}
+details{margin-top:18px;background:rgba(255,255,255,.07);border-radius:18px;padding:12px 18px}
+details summary{cursor:pointer;font-weight:800;font-size:18px}
+details li{margin:5px 0}
+.panel .note{margin:0;font-size:clamp(12px,1.8vh,14px);opacity:.8}
+@media(min-width:901px){body{overflow:hidden}}
+@media(max-height:680px){.legend{display:none}}
+@media(max-width:900px){.mc{max-width:100%}.wrap{height:auto;min-height:100vh}.layout{grid-template-columns:minmax(0,1fr);height:auto}.board{height:auto}.tiles{height:auto;grid-template-rows:none;grid-auto-rows:78px}.boxes{height:auto;grid-template-rows:none;grid-auto-rows:90px}.nav{margin-left:0}}
+@media(max-width:560px){.tiles{gap:6px;grid-auto-rows:58px}.tile .lb{display:none}.boxes{grid-template-columns:repeat(4,minmax(0,1fr))}.board{padding:10px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Around Town: <span>Game On!</span></h1>
+  <div class="nav" id="nav">
+    <button aria-pressed="true" data-g="race">🚗 Race Around Town</button>
+    <button aria-pressed="false" data-g="boom">💣 Kaboom Boxes</button>
+    <button aria-pressed="false" data-g="tug">🪢 Tug of War</button>
+  </div>
+  <div class="tset">
+  <button id="tminus">− team</button><button id="tplus">+ team</button>
+  <label class="hintsw"><input type="checkbox" id="hints" checked> Show hints</label>
+  <button class="icbtn" id="howbtn">❓ How to play</button>
+  <button class="icbtn" id="fsbtn">⛶ Full screen</button>
+</div>
+</header>
+
+<div class="teams" id="teams"></div>
+
+<!-- RACE -->
+<section class="game on" id="g-race">
+  <div class="layout">
+    <div class="board" id="board"><svg class="road" id="road"></svg><div class="tiles" id="tiles"></div><div id="tokens"></div></div>
+    <aside class="panel">
+      <div class="turn" id="rturn"></div>
+      <div class="dice" id="dice"></div>
+      <button class="go" id="roll">🎲 ROLL!</button>
+      <div class="pos" id="rpos"></div>
+      <div class="legend">
+        <span><b style="background:var(--pl)">🏢</b>Place: what are you going to do here?</span>
+        <span><b style="background:var(--pc)">?</b>Grammar challenge</span>
+        <span><b style="background:var(--inv)">✉️</b>Invite another team</span>
+        <span><b style="background:var(--luck)">🎁</b>Mystery: good or bad luck!</span>
+      </div>
+      <p class="note">Get it right: stay. Get it wrong: drive back! First to the finish wins.</p>
+      <button id="rreset" style="margin-top:auto;background:rgba(255,255,255,.12);color:var(--onbg)">New race</button>
+    </aside>
+  </div>
+</section>
+
+<!-- KABOOM -->
+<section class="game" id="g-boom">
+  <div class="layout">
+    <div class="boxes" id="boxes"></div>
+    <aside class="panel">
+      <div class="turn" id="kturn"></div>
+      <p style="margin:0">Pick a box. Answer the question. Right? Open the box! 😈</p>
+      <div class="legend">
+        <span><b style="background:#16a34a">⭐</b>+1 to +5 points</span>
+        <span><b style="background:#8a5cf6">✖️</b>DOUBLE your points</span>
+        <span><b style="background:#ec4899">🦹</b>STEAL 3 from a team</span>
+        <span><b style="background:#3b82f6">🔄</b>SWAP scores with a team</span>
+        <span><b style="background:#0ea5e9">🛡️</b>SHIELD: blocks a bomb</span>
+        <span><b style="background:#e5484d">💣</b>KABOOM! Back to zero</span>
+      </div>
+      <p class="note">Wrong answer? Another team can steal the question and the box!</p>
+      <button id="kreset" style="margin-top:auto;background:rgba(255,255,255,.12);color:var(--onbg)">New game</button>
+    </aside>
+  </div>
+</section>
+
+<!-- TUG -->
+<section class="game" id="g-tug">
+  <div class="tugwrap">
+    <div class="arena"><svg id="tugsvg" viewBox="0 0 1000 320" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div class="tugq">
+      <button class="pull" id="pullL"></button>
+      <div><span class="chip" id="tchip" style="background:var(--pl)">Get ready!</span> <span class="tu" id="ttu" style="font-weight:800;color:#e5484d"></span>
+        <div class="mq" id="tq">Press NEXT QUESTION. First team to shout the right answer pulls!</div>
+        <div class="hint" id="th" hidden></div><div><button class="ansbar" id="ta" hidden aria-live="polite">👀 Click to see the answer</button></div></div>
+      <button class="pull" id="pullR"></button>
+    </div>
+    <div class="tugbar">
+      <select id="tl" aria-label="Left team"></select><b>vs</b><select id="tr" aria-label="Right team"></select>
+      <button class="nextq" id="tnext">▶ NEXT QUESTION <small style="font-size:12px">(space)</small></button>
+      <button id="tshow">👀 Answer</button>
+      <button id="treset">New match</button>
+      <span style="font-size:14px;opacity:.8">Keys: A = left pulls · L = right pulls</span>
+    </div>
+  </div>
+</section>
+</div>
+
+<template id="notes"><span class="chip" style="background:var(--pl)">Teacher notes · Unit 10, pp. 94–95</span><ul>
+    <li><b>Race Around Town (20–25 min):</b> Teams roll and drive round the town. <b>Place squares</b> (concert hall, car park, shopping mall, bus station, police station, post office, football stadium, sports centre): say what you're <i>going to</i> do there, or describe it without saying its name. <b>? squares</b>: <i>be going to</i> and present continuous challenges like the book exercises. <b>✉️ squares</b>: invite another team, and they accept ("I'd love to") or refuse with an arrangement ("I'm sorry, I can't. I'm playing football"). <b>🎁 squares</b>: taxis, traffic jams, police, swaps…</li>
+    <li><b>Kaboom Boxes (15–20 min):</b> 24 boxes, each with a question and a hidden prize. Wrong answer: another team can steal. Great for the end of the lesson.</li>
+    <li><b>Tug of War (10–15 min):</b> Two teams face each other. A quick question appears and the first team to shout the right answer pulls the rope one step (press their button, or A / L on the keyboard). Pull the flag over your line, 5 steps, to win. Great for fast back-and-forth at the end.</li>
+    <li>You decide if an answer is right: press ✓ or ✗. "Show answer" gives you a model answer. Turn off <b>Show hints</b> to make it harder.</li>
+  </ul><div class="acts"><button class="ok" id="nclose">Got it</button></div></template>
+<div class="modal" id="modal"><div class="mc" id="mc"></div></div>
+<canvas id="cf"></canvas>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+/* ================= SOUND ================= */
+let ac;
+function tone(f,d,type='square',vol=.06,when=0,slide){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const t=ac.currentTime+when,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(slide)o.frequency.exponentialRampToValueAtTime(slide,t+d);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+const sfx={
+  step:()=>tone(520,.08,'triangle',.08),
+  good:()=>[523,659,784,1046].forEach((f,i)=>tone(f,.18,'square',.05,i*.09)),
+  bad:()=>{tone(220,.35,'sawtooth',.06);tone(160,.45,'sawtooth',.06,.18)},
+  roll:()=>{for(let i=0;i<8;i++)tone(300+Math.random()*400,.04,'square',.04,i*.08)},
+  siren:()=>{for(let i=0;i<4;i++){tone(700,.25,'sine',.07,i*.5,1000);tone(1000,.25,'sine',.07,i*.5+.25,700)}},
+  boom:()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const n=ac.sampleRate*.8,b=ac.createBuffer(1,n,ac.sampleRate),d=b.getChannelData(0);for(let i=0;i<n;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/n,2.5);const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.5;s.buffer=b;s.connect(g).connect(ac.destination);s.start()}catch(e){}tone(90,.6,'sine',.2,0,30)},
+  win:()=>[523,523,523,659,587,659,784].forEach((f,i)=>tone(f,i===6?.6:.15,'square',.06,i*.16)),
+  pop:()=>tone(880,.12,'sine',.08,0,1400),
+  coin:()=>{tone(988,.08,'square',.05);tone(1319,.25,'square',.05,.08)},
+};
+
+/* ================= CONFETTI ================= */
+const cv=$('#cf'),cx=cv.getContext('2d');let parts=[],cfOn=false;
+function confetti(){cv.width=innerWidth;cv.height=innerHeight;for(let i=0;i<180;i++)parts.push({x:Math.random()*cv.width,y:-20-Math.random()*cv.height*.5,vx:(Math.random()-.5)*4,vy:2+Math.random()*4,r:Math.random()*6,c:pick(['#ffc93c','#ff6b4a','#16a39a','#8a5cf6','#3b82f6','#ec4899']),a:Math.random()*6});if(!cfOn){cfOn=true;requestAnimationFrame(cfLoop)}}
+function cfLoop(){cx.clearRect(0,0,cv.width,cv.height);parts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;cx.save();cx.translate(p.x,p.y);cx.rotate(p.a);cx.fillStyle=p.c;cx.fillRect(-5,-3,10,6);cx.restore()});parts=parts.filter(p=>p.y<cv.height+20);if(parts.length)requestAnimationFrame(cfLoop);else{cfOn=false;cx.clearRect(0,0,cv.width,cv.height)}}
+
+/* ================= TEAMS ================= */
+const TCOL=['#ff6b4a','#16a39a','#8a5cf6','#f2a91c'],TCAR=['🚗','🚕','🚙','🛵'];
+let teams=[{n:'Team A'},{n:'Team B'}];
+try{const s=JSON.parse(localStorage.getItem('at2-teams'));if(Array.isArray(s)&&s.length>1&&s.length<5)teams=s.map(t=>({n:String(t.n||'Team')}))}catch(e){}
+const saveT=()=>{try{localStorage.setItem('at2-teams',JSON.stringify(teams))}catch(e){}};
+let game='race';
+function drawTeams(){
+  const turn=game==='race'?R.turn:game==='boom'?K.turn:-1;
+  $('#teams').innerHTML=teams.map((t,i)=>`<div class="team${i===turn?' on':''}"><span class="dot" style="background:${TCOL[i]}">${TCAR[i]}</span><input value="${esc(t.n)}" data-i="${i}" aria-label="Team name"><span class="sh">${game==='boom'&&K.shield[i]?'🛡️':''}</span><span class="sc">${game==='race'?(R.pos[i]>=LAST?'🏁':R.pos[i]):game==='tug'?'🏆'+T.wins[i]:K.score[i]}</span></div>`).join('');
+}
+$('#teams').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null){teams[+i].n=e.target.value||'Team';saveT();refreshTurn()}});
+$('#tplus').onclick=()=>{if(teams.length<4){teams.push({n:'Team '+'ABCD'[teams.length]});saveT();resetAll()}};
+$('#tminus').onclick=()=>{if(teams.length>2){teams.pop();saveT();resetAll()}};
+$('#hints').onchange=e=>document.body.classList.toggle('nohint',!e.target.checked);
+$('#nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;game=b.dataset.g;$$('#nav button').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#g-race').classList.toggle('on',game==='race');$('#g-boom').classList.toggle('on',game==='boom');$('#g-tug').classList.toggle('on',game==='tug');if(game==='tug')drawTug();refreshTurn();if(game==='race')requestAnimationFrame(layoutBoard)});
+const tn=i=>esc(teams[i].n);
+
+/* ================= QUESTION BANK ================= */
+const CAT={pl:['Places','var(--pl)'],go:['be going to','var(--go)'],pc:['Arrangements','var(--pc)'],inv:['Invitations','var(--inv)']};
+const PLACES=[
+  {n:'concert hall',e:'🎵',d:'listen to my favourite band',c:'You go here to listen to music.'},
+  {n:'car park',e:'🅿️',d:'park the car',c:'You leave your car here.'},
+  {n:'shopping mall',e:'🛍️',d:'buy some new trainers',c:'You go here to buy clothes.'},
+  {n:'bus station',e:'🚌',d:'catch a bus to the city centre',c:'You catch a bus here.'},
+  {n:'police station',e:'🚓',d:'report my lost phone',c:'You go here if someone steals your bag.'},
+  {n:'post office',e:'📮',d:'send a letter to my grandma',c:'You go here to send a letter.'},
+  {n:'football stadium',e:'🏟️',d:'watch a football match',c:'You go here to watch a football match.'},
+  {n:'sports centre',e:'🎾',d:'play basketball with my friends',c:'You go here to play tennis or swim.'},
+];
+const BANK=[
+  {c:'go',q:'Make a question: you / watch TV / tonight',h:'Are you going to …?',a:'Are you going to watch TV tonight?'},
+  {c:'go',q:'Make it negative: I / eat / so much chocolate',h:"I'm not going to …",a:"I'm not going to eat so much chocolate."},
+  {c:'go',q:'My sister and I ___ going to study at the High School.',h:'am / is / are?',a:'are'},
+  {c:'go',q:'He ___ going to work for a big company.',h:'am / is / are?',a:"is ('s)"},
+  {c:'go',q:'"Are they going to play?" Give a short answer: Yes, …',h:'Yes, they …',a:'Yes, they are.'},
+  {c:'go',q:'"Is she going to come?" Give a short answer: No, …',h:'No, she …',a:"No, she isn't."},
+  {c:'go',q:'Tell us TWO things you are going to do this weekend.',h:"I'm going to … and I'm going to …",a:"e.g. I'm going to play football and I'm going to visit my cousins."},
+  {c:'go',q:'Make a question: what / you / do / this year',h:'What are you …?',a:'What are you going to do this year?'},
+  {c:'go',q:'Fix the mistake: "She are going to visit her cousins."',h:'she → ?',a:'She is going to visit her cousins.'},
+  {c:'go',q:'Make it negative: we / be late / again',h:"We aren't …",a:"We aren't going to be late again."},
+  {c:'go',q:'My parents ___ (go out) more often.',h:'… going to …',a:'are going to go out'},
+  {c:'go',q:'Ask someone on another team about "learn something new this year". They answer!',h:'Are you going to …? Yes, I am. / No, I\'m not.',a:"Are you going to learn something new this year? Yes, I am. / No, I'm not."},
+  {c:'go',q:'My brother ___ (not play) with me anymore.',h:"isn't …",a:"isn't going to play"},
+  {c:'go',q:'Ask a follow-up! "I\'m going to watch TV tonight." → What …?',h:'What are you going to …?',a:'What are you going to watch?'},
+  {c:'pc',q:'Oliver ___ (not come) to my house this afternoon.',h:"isn't + -ing",a:"isn't coming"},
+  {c:'pc',q:'Sara and I ___ (do) our homework together after school.',h:'are + -ing',a:'are doing'},
+  {c:'pc',q:'We ___ (not visit) our grandparents on Sunday.',h:"aren't + -ing",a:"aren't visiting"},
+  {c:'pc',q:'___ your class ___ (go) on a trip next week?',h:'Is … -ing?',a:'Is your class going on a trip next week?'},
+  {c:'pc',q:'My brother ___ (play) in the basketball final on Monday.',h:'is + -ing',a:'is playing'},
+  {c:'pc',q:'What ___ you ___ (do) this afternoon?',h:'are … -ing',a:'What are you doing this afternoon?'},
+  {c:'pc',q:'Answer for real: What are you doing on Saturday afternoon?',h:"On Saturday afternoon I'm …ing …",a:"e.g. I'm playing football with my friends."},
+  {c:'pc',q:'Which is right? "What are you doing tonight?" or "What do you do tonight?"',h:'Plans for tonight = present continuous',a:'What are you doing tonight?'},
+  {c:'pc',q:'Fix the mistake: "I meet Emily at the bus station tomorrow."',h:"I'm …ing",a:"I'm meeting Emily at the bus station tomorrow."},
+  {c:'pc',q:'Make a question: you / go / to Dan\'s party / on Saturday',h:'Are you …ing …?',a:"Are you going to Dan's party on Saturday?"},
+  {c:'pc',q:'Tom ___ (have) dinner with his dad on Friday.',h:'is + -ing',a:'is having'},
+  {c:'pc',q:'Tell us ONE real arrangement you have this week. Say the day!',h:"On Thursday I'm …ing …",a:"e.g. On Friday I'm having dinner with my grandparents."},
+  {c:'inv',q:'Invite another team to go to the cinema with you.',h:'Would you like to …? / Do you want to …?',a:'Would you like to go to the cinema with me?'},
+  {c:'inv',q:'ACCEPT this: "Would you like to play tennis on Sunday?"',h:"I'd love to. That would …",a:"I'd love to. That would be great!"},
+  {c:'inv',q:'REFUSE this, with an arrangement: "Do you want to come to my house on Saturday?"',h:"I'm sorry, I can't. I'm busy. I'm …ing",a:"I'm sorry, I can't. I'm busy. I'm visiting my grandparents."},
+  {c:'inv',q:'Invite your TEACHER to go to a burger bar. (Teacher answers!)',h:'Would you like to …?',a:'Would you like to go to a burger bar with me?'},
+  {c:'inv',q:'Complete: "I\'d ___ to. That would be great."',h:'l _ _ e',a:'love'},
+  {c:'inv',q:'Complete: "I\'m sorry, I ___. I\'m busy."',h:"c _ _ ' t",a:"can't"},
+  {c:'inv',q:'Complete: "___ you like to go to the theatre with me?"',h:'W _ _ _ _',a:'Would'},
+  {c:'inv',q:'Complete: "Do you ___ to watch a DVD at my house?"',h:'w _ _ t',a:'want'},
+  {c:'pl',q:'Where are you? "You catch a bus here."',h:"It's the …",a:'the bus station'},
+  {c:'pl',q:'Where are you? "Fans shout and sing here."',h:"It's the …",a:'the football stadium'},
+  {c:'pl',q:'Where are you? "You buy stamps and send letters here."',h:"It's the …",a:'the post office'},
+  {c:'pl',q:'Name THREE places in a town in 10 seconds! GO!',h:'concert hall, …',a:'e.g. car park, police station, shopping mall'},
+  {c:'pl',q:'Spell it! S _ _ _ _ _   C _ _ _ _ _ (a place for sport)',h:'S-P-O-…',a:'S-P-O-R-T-S  C-E-N-T-R-E'},
+  {c:'pl',q:'Describe the CONCERT HALL without saying "concert" or "hall". Your team guesses!',h:'You go here to …',a:'e.g. You go here to listen to music.'},
+];
+let pool=[];
+const nextQ=()=>{if(!pool.length)pool=shuffle(BANK);return pool.pop()};
+
+/* ================= MODAL ================= */
+let barT=null;
+function modal(html,shake){$('#mc').innerHTML=html;$('#modal').classList.add('on');if(shake){$('#mc').classList.remove('shake');void $('#mc').offsetWidth;$('#mc').classList.add('shake')}}
+function close(){$('#modal').classList.remove('on');clearTimeout(barT)}
+function startBar(sec){clearTimeout(barT);const i=$('#mc .bar i');if(!i)return;i.style.transition='none';i.style.width='100%';void i.offsetWidth;i.style.transition=`width ${sec}s linear`;i.style.width='0%';barT=setTimeout(()=>{sfx.bad();const t=$('#mc .tu');if(t)t.textContent="⏰ Time's up!"},sec*1000)}
+function qHTML(q,team,extra=''){const c=CAT[q.c];return `<span class="chip" style="background:${c[1]}">${c[0]}</span> <b style="font-size:18px">${tn(team)}</b> <span class="tu" style="font-weight:800;color:#e5484d"></span>
+  ${q.e?`<div class="big-e">${q.e}</div>`:''}<div class="mq">${esc(q.q)}</div>${q.h?`<div class="hint">💡 ${esc(q.h)}</div>`:''}
+  <div class="ans" id="ans" hidden>✅ ${esc(q.a)}</div><div class="bar"><i></i></div>${extra}`}
+$('#mc').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(b){$('#ans').hidden=false;b.remove()}});
+
+/* ================= RACE ================= */
+const TYPES={start:['🏁','START','#1b1f2a'],finish:['🏆','FINISH','#1b1f2a'],q:['?','Challenge','var(--pc)'],inv:['✉️','Invite','var(--inv)'],luck:['🎁','Mystery','var(--luck)']};
+const LAYOUT=['start','q','luck',0,'q','inv',1,'q','luck',2,'q','inv',3,'q','luck',4,'q','q',5,'inv','luck',6,'q','q',7,'luck','inv','q','q','finish'];
+const LAST=LAYOUT.length-1;
+const R={pos:[],skip:[],turn:0,busy:false};
+const sqType=i=>typeof LAYOUT[i]==='number'?'place':LAYOUT[i];
+const placeIdx=n=>LAYOUT.indexOf(PLACES.findIndex(p=>p.n===n));
+function buildBoard(){
+  $('#tiles').innerHTML=LAYOUT.map((s,i)=>{
+    const row=Math.floor(i/6),col=row%2===0?i%6:5-i%6;
+    let ic,lb,tc,t=sqType(i);
+    if(t==='place'){const p=PLACES[s];ic=p.e;lb=p.n;tc='var(--pl)'}else[ic,lb,tc]=TYPES[t];
+    return `<div class="tile t-${t}" data-i="${i}" style="grid-row:${row+1};grid-column:${col+1};--tc:${tc}"><span class="n">${i}</span><div><div class="ic">${ic}</div><div class="lb">${esc(lb)}</div></div></div>`;
+  }).join('');
+  $('#tokens').innerHTML=teams.map((t,i)=>`<div class="token" id="tk${i}" style="background:${TCOL[i]}">${TCAR[i]}</div>`).join('');
+  layoutBoard();
+}
+function layoutBoard(){
+  const tl=$('#tiles'),ox=tl.offsetLeft,oy=tl.offsetTop;
+  const pts=LAYOUT.map((_,i)=>{const t=$(`.tile[data-i="${i}"]`);return[ox+t.offsetLeft+t.offsetWidth/2,oy+t.offsetTop+t.offsetHeight/2]});
+  const d='M'+pts.map(p=>p.join(' ')).join(' L');
+  const b=$('#board');$('#road').setAttribute('viewBox',`0 0 ${b.clientWidth} ${b.clientHeight}`);
+  $('#road').innerHTML=`<path d="${d}" fill="none" stroke="#3b3f4a" stroke-width="34" stroke-linejoin="round" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="12 12" stroke-linejoin="round" opacity=".8"/>`;
+  teams.forEach((_,i)=>placeToken(i));
+}
+function placeToken(i){
+  const tk=$('#tk'+i);if(!tk)return;const tl=$('#tiles'),t=$(`.tile[data-i="${Math.min(R.pos[i],LAST)}"]`);if(!t)return;
+  const same=teams.map((_,j)=>j).filter(j=>Math.min(R.pos[j],LAST)===Math.min(R.pos[i],LAST)),k=same.indexOf(i),n=same.length;
+  const off=n>1?(k-(n-1)/2)*Math.min(26,t.offsetWidth/n):0;
+  tk.style.left=(tl.offsetLeft+t.offsetLeft+t.offsetWidth/2+off)+'px';tk.style.top=(tl.offsetTop+t.offsetTop+t.offsetHeight/2)+'px';
+  tk.classList.toggle('me',i===R.turn);
+}
+new ResizeObserver(()=>{if(game==='race')layoutBoard()}).observe($('#board'));
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+const drawDice=n=>{$('#dice').innerHTML=Array.from({length:9},(_,i)=>`<i class="${PIPS[n].includes(i)?'on':''}"></i>`).join('')};
+function drawPos(){$('#rpos').innerHTML=teams.map((t,i)=>({i,p:R.pos[i]})).sort((a,b)=>b.p-a.p).map((o,k)=>`<div><span>${['🥇','🥈','🥉','4️⃣'][k]} ${TCAR[o.i]} ${tn(o.i)}${R.skip[o.i]?' 😴':''}</span><span>${o.p>=LAST?'🏁':'sq '+o.p}</span></div>`).join('')}
+function refreshTurn(){
+  drawTeams();
+  $('#rturn').innerHTML=`<small>Your turn</small><span style="color:${TCOL[R.turn]}">${TCAR[R.turn]} ${tn(R.turn)}</span>`;
+  $('#kturn').innerHTML=`<small>Your turn</small><span style="color:${TCOL[K.turn]}">${TCAR[K.turn]} ${tn(K.turn)}</span>`;
+  drawPos();teams.forEach((_,i)=>placeToken(i));
+}
+async function moveBy(i,n){const dir=Math.sign(n);for(let s=0;s<Math.abs(n);s++){const np=R.pos[i]+dir;if(np<0||np>LAST)break;R.pos[i]=np;placeToken(i);sfx.step();await sleep(230)}drawPos();drawTeams()}
+async function moveTo(i,target){await moveBy(i,target-R.pos[i])}
+function endTurn(){close();if(R.pos.some(p=>p>=LAST))return;let n=R.turn;for(let k=0;k<teams.length;k++){n=(n+1)%teams.length;if(R.skip[n]){R.skip[n]=false;continue}break}R.turn=n;R.busy=false;refreshTurn()}
+async function roll(){
+  if(R.busy)return;R.busy=true;const me=R.turn;
+  $('#dice').classList.add('roll');sfx.roll();for(let k=0;k<10;k++){drawDice(1+Math.floor(Math.random()*6));await sleep(70)}
+  const n=1+Math.floor(Math.random()*6);drawDice(n);$('#dice').classList.remove('roll');await sleep(250);
+  const from=R.pos[me];await moveBy(me,n);
+  if(R.pos[me]>=LAST)return win(me);
+  const tile=$(`.tile[data-i="${R.pos[me]}"]`);tile.classList.add('flash');setTimeout(()=>tile.classList.remove('flash'),1300);
+  await sleep(350);land(me,from);
+}
+function judge(team,from,q,extraBtns=''){
+  modal(qHTML(q,team)+`<div class="acts"><button class="ok" id="ok">✓ Correct: stay!</button><button class="no" id="no">✗ Wrong: drive back</button>${extraBtns}<button class="mid" data-show>👀 Show answer</button></div>`);
+  startBar(30);
+  $('#ok').onclick=()=>{sfx.good();endTurn()};
+  $('#no').onclick=async()=>{sfx.bad();close();await moveTo(team,from);endTurn()};
+}
+function land(me,from){
+  const t=sqType(R.pos[me]);
+  if(t==='place'){const p=PLACES[LAYOUT[R.pos[me]]];
+    const q=Math.random()<.65?{c:'pl',e:p.e,q:`You're at the ${p.n.toUpperCase()}! What are you going to do here?`,h:"I'm going to …",a:`e.g. I'm going to ${p.d}.`}
+      :{c:'pl',e:'🤫',q:`Secret place! One player looks, then describes it to the team without saying the name.`,h:'You go here to … / People … here.',a:`It's the ${p.n}! (${p.c})`};
+    return judge(me,from,q);}
+  if(t==='q')return judge(me,from,nextQ());
+  if(t==='inv'){const o=(me+1)%teams.length,a=pick(['go to the cinema','play tennis','go to a burger bar','come to my house','go to the theatre','watch a DVD','go to a football match','go shopping at the mall']),d=pick(['on Saturday morning','on Saturday afternoon','on Sunday morning','on Sunday afternoon']);
+    const q={c:'inv',e:'✉️',q:`Invite ${teams[o].n} to ${a} ${d}! ${teams[o].n}: accept OR refuse with an arrangement.`,h:`Would you like to ${a} ${d}? → I'd love to! / I'm sorry, I can't. I'm …ing`,a:`Would you like to ${a} ${d}? — I'd love to. That would be great! / I'm sorry, I can't. I'm busy. I'm visiting my grandparents.`};
+    return judge(me,from,q,`<button class="tg" id="rep" style="background:${TCOL[o]}">⭐ Great reply: ${tn(o)} +2 squares</button>`),
+      $('#rep').onclick=async e=>{e.target.disabled=true;sfx.coin();await moveBy(o,2)};}
+  if(t==='luck')return luck(me);
+  endTurn();
+}
+const LUCK=[
+  {e:'🚕',t:'TAXI! Zoom forward 3 squares!',f:async m=>{sfx.good();await moveBy(m,3)}},
+  {e:'🚦',t:'TRAFFIC JAM! Go back 2 squares.',f:async m=>{sfx.bad();await moveBy(m,-2)}},
+  {e:'🚓',t:'POLICE! Go to the police station!',f:async m=>{sfx.siren();await moveTo(m,placeIdx('police station'))}},
+  {e:'🚌',t:'Catch the bus! Go to the bus station.',f:async m=>{sfx.good();await moveTo(m,placeIdx('bus station'))}},
+  {e:'😴',t:'You missed the bus… miss your next turn!',f:async m=>{sfx.bad();R.skip[m]=true}},
+  {e:'🔄',t:'SWAP places with the team in the lead!',f:async m=>{const lead=R.pos.indexOf(Math.max(...R.pos.filter((_,j)=>j!==m)));if(lead<0||lead===m)return;const a=R.pos[m];R.pos[m]=R.pos[lead];R.pos[lead]=a;sfx.pop();teams.forEach((_,i)=>placeToken(i))}},
+  {e:'🧲',t:'Bad day! The leading team goes back 3.',f:async m=>{const mx=Math.max(...R.pos),lead=R.pos.indexOf(mx);sfx.bad();await moveBy(lead,-3)}},
+  {e:'🎲',t:'Lucky! Roll again!',f:async m=>{sfx.good();R.again=true}},
+  {e:'🛴',t:'Scooter! Forward 2 squares.',f:async m=>{sfx.good();await moveBy(m,2)}},
+];
+function luck(me){
+  const L=pick(LUCK);
+  modal(`<span class="chip" style="background:var(--luck)">Mystery</span> <b style="font-size:18px">${tn(me)}</b><div class="big-e">${L.e}</div><div class="mq" style="text-align:center">${esc(L.t)}</div><div class="acts" style="justify-content:center"><button class="ok" id="lk">OK!</button></div>`,true);
+  if(L.e==='🚓')sfx.siren();
+  $('#lk').onclick=async()=>{close();R.again=false;await L.f(me);if(R.pos[me]>=LAST)return win(me);if(R.again){R.busy=false;R.again=false;return}endTurn()};
+}
+function win(i){sfx.win();confetti();modal(`<div class="big-e">🏆</div><div class="mq" style="text-align:center">${tn(i)} WINS THE RACE!</div><div class="acts" style="justify-content:center"><button class="ok" id="again">Play again</button></div>`);$('#again').onclick=()=>{close();resetRace()}}
+function resetRace(){R.pos=teams.map(()=>0);R.skip=teams.map(()=>false);R.turn=0;R.busy=false;drawDice(1);buildBoard();refreshTurn()}
+$('#roll').onclick=roll;$('#rreset').onclick=resetRace;
+
+/* ================= KABOOM ================= */
+const K={score:[],shield:[],turn:0,boxes:[]};
+const PRIZES=[...Array(4).fill({t:'pts',v:1}),...Array(5).fill({t:'pts',v:2}),...Array(4).fill({t:'pts',v:3}),...Array(2).fill({t:'pts',v:5}),{t:'x2'},{t:'x2'},{t:'steal',v:3},{t:'steal',v:3},{t:'swap'},{t:'shield'},{t:'bomb'},{t:'bomb'},{t:'pts',v:4}];
+const PL=p=>({pts:['⭐','+'+p.v],x2:['✖️2','DOUBLE!'],steal:['🦹','STEAL 3'],swap:['🔄','SWAP!'],shield:['🛡️','SHIELD'],bomb:['💣','KABOOM!']}[p.t]);
+const BOXC=['#ff6b4a','#16a39a','#8a5cf6','#3b82f6','#ec4899','#f59e0b'];
+function resetBoom(){K.score=teams.map(()=>0);K.shield=teams.map(()=>false);K.turn=0;const pr=shuffle(PRIZES);K.boxes=pr.map(p=>({p,s:'closed'}));drawBoxes();refreshTurn()}
+function drawBoxes(){$('#boxes').innerHTML=K.boxes.map((b,i)=>{const l=PL(b.p);return b.s==='closed'?`<button class="box" style="background:${BOXC[i%6]}" data-b="${i}">${i+1}</button>`:`<button class="box done${b.s==='burn'?' burn':''}" disabled><span class="pe">${l[0]}</span>${b.s==='burn'?'missed':esc(l[1])}</button>`}).join('')}
+$('#boxes').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(b){sfx.pop();askBox(+b.dataset.b,K.turn,[])}});
+function askBox(bi,team,tried){
+  const q=K.boxes[bi].q||(K.boxes[bi].q=nextQ());
+  modal(qHTML(q,team,`<p style="margin:0;font-weight:800">Box ${bi+1}</p>`)+`<div class="acts"><button class="ok" id="ok">✓ Correct: open the box!</button><button class="no" id="no">✗ Wrong</button><button class="mid" data-show>👀 Show answer</button></div>`);
+  startBar(30);
+  $('#ok').onclick=()=>{clearTimeout(barT);sfx.good();openBox(bi,team)};
+  $('#no').onclick=()=>{clearTimeout(barT);sfx.bad();
+    const can=teams.map((_,j)=>j).filter(j=>j!==team&&!tried.includes(j)&&j!==K.turn);
+    const steal=K.turn!==team?[]:teams.map((_,j)=>j).filter(j=>j!==K.turn);
+    const list=(tried.length?can:steal);
+    modal(`<div class="big-e">🙈</div><div class="mq" style="text-align:center">Wrong! Can another team steal it?</div><div class="acts" style="justify-content:center">${list.map(j=>`<button class="tg" data-st="${j}" style="background:${TCOL[j]}">${TCAR[j]} ${tn(j)} steals!</button>`).join('')}<button class="mid" id="nobody">Nobody: burn the box</button></div>`,true);
+    $$('[data-st]').forEach(x=>x.onclick=()=>askBox(bi,+x.dataset.st,[...tried,team]));
+    $('#nobody').onclick=()=>{K.boxes[bi].s='burn';const l=PL(K.boxes[bi].p);modal(`<div class="big-e">${l[0]}</div><div class="mq" style="text-align:center">It was… ${esc(l[1])}</div><div class="acts" style="justify-content:center"><button class="ok" id="nx">Next team</button></div>`);$('#nx').onclick=nextK;drawBoxes()};
+  };
+}
+function openBox(bi,team){
+  const p=K.boxes[bi].p,l=PL(p);K.boxes[bi].s='done';drawBoxes();
+  const others=teams.map((_,j)=>j).filter(j=>j!==team);
+  let body='',btns=`<button class="ok" id="nx">Next team →</button>`,shake=false;
+  if(p.t==='pts'){K.score[team]+=p.v;sfx.coin();body=`<small>${tn(team)} gets ${p.v} point${p.v>1?'s':''}!</small>`}
+  if(p.t==='x2'){K.score[team]*=2;sfx.good();body=`<small>${tn(team)}'s points are DOUBLED!</small>`}
+  if(p.t==='shield'){K.shield[team]=true;sfx.coin();body=`<small>${tn(team)} is safe from the next bomb.</small>`}
+  if(p.t==='bomb'){if(K.shield[team]){K.shield[team]=false;sfx.pop();body=`<small>🛡️ The shield saves ${tn(team)}! Phew!</small>`}else{K.score[team]=0;sfx.boom();shake=true;body=`<small>${tn(team)} goes back to ZERO! 💥</small>`}}
+  if(p.t==='steal'||p.t==='swap'){sfx.good();body=`<small>Choose a team:</small>`;btns=others.map(j=>`<button class="tg" data-tg="${j}" style="background:${TCOL[j]}">${TCAR[j]} ${tn(j)} (${K.score[j]})</button>`).join('')}
+  modal(`<div class="prize"><div class="big-e">${l[0]}</div>${esc(l[1])}${body}</div><div class="acts" style="justify-content:center">${btns}</div>`,shake);
+  if(p.t==='bomb'&&shake)document.body.classList.add('shake'),setTimeout(()=>document.body.classList.remove('shake'),600);
+  drawTeams();
+  const nx=$('#nx');if(nx)nx.onclick=nextK;
+  $$('[data-tg]').forEach(x=>x.onclick=()=>{const j=+x.dataset.tg;
+    if(p.t==='steal'){const v=Math.min(3,K.score[j]);K.score[j]-=v;K.score[team]+=v;sfx.coin()}
+    else{const a=K.score[team];K.score[team]=K.score[j];K.score[j]=a;sfx.pop()}
+    nextK()});
+}
+function nextK(){close();drawTeams();if(K.boxes.every(b=>b.s!=='closed')){const mx=Math.max(...K.score),w=teams.map((_,i)=>i).filter(i=>K.score[i]===mx);sfx.win();confetti();modal(`<div class="big-e">🏆</div><div class="mq" style="text-align:center">${w.map(tn).join(' & ')} WIN${w.length>1?'':'S'}!</div><p style="text-align:center;font-weight:800">${teams.map((t,i)=>`${tn(i)}: ${K.score[i]}`).join(' · ')}</p><div class="acts" style="justify-content:center"><button class="ok" id="again">Play again</button></div>`);$('#again').onclick=()=>{close();resetBoom()};return}
+  K.turn=(K.turn+1)%teams.length;refreshTurn()}
+$('#kreset').onclick=resetBoom;
+
+$('#howbtn').onclick=()=>{modal($('#notes').innerHTML);$('#nclose').onclick=close};
+$('#fsbtn').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch(e){$('#fsbtn').textContent='Press F11 for full screen'}};
+document.addEventListener('fullscreenchange',()=>{$('#fsbtn').textContent=document.fullscreenElement?'⤡ Exit full screen':'⛶ Full screen'});
+/* ================= TUG OF WAR ================= */
+const TUG=[
+ {c:'go',q:'Short answer: "Are you going to play?" Yes, …',a:'Yes, I am.'},
+ {c:'go',q:'Short answer: "Is he going to come?" No, …',a:"No, he isn't."},
+ {c:'go',q:'Short answer: "Are they going to win?" Yes, …',a:'Yes, they are.'},
+ {c:'go',q:'Make it negative: "She\'s going to cook."',a:"She isn't going to cook."},
+ {c:'go',q:'Make it negative: "We\'re going to walk."',a:"We aren't going to walk."},
+ {c:'go',q:'Make a question: "You\'re going to swim."',a:'Are you going to swim?'},
+ {c:'go',q:'I ___ going to tidy my room.',a:'am (\'m)'},
+ {c:'go',q:'They ___ going to visit relatives.',a:'are (\'re)'},
+ {c:'go',q:'My dad ___ going to buy a new car.',a:'is (\'s)'},
+ {c:'go',q:'Make a question: "He\'s going to write a blog."',a:'Is he going to write a blog?'},
+ {c:'pc',q:'-ing form: SWIM',a:'swimming'},{c:'pc',q:'-ing form: HAVE',a:'having'},{c:'pc',q:'-ing form: COME',a:'coming'},
+ {c:'pc',q:'-ing form: MEET',a:'meeting'},{c:'pc',q:'-ing form: SIT',a:'sitting'},{c:'pc',q:'-ing form: WRITE',a:'writing'},{c:'pc',q:'-ing form: GET',a:'getting'},
+ {c:'pc',q:'I ___ (meet) Emily at 5 o\'clock.',a:"I'm meeting"},
+ {c:'pc',q:'She ___ (not come) to the party.',a:"isn't coming"},
+ {c:'pc',q:'We ___ (play) football on Saturday.',a:"We're playing"},
+ {c:'pc',q:'___ you ___ (do) anything tonight?',a:'Are you doing'},
+ {c:'pc',q:'They ___ (have) a party on Friday.',a:"They're having"},
+ {c:'pc',q:'He ___ (not work) tomorrow.',a:"isn't working"},
+ {c:'inv',q:'Say YES to an invitation! (4 words)',a:"I'd love to. / That would be great!"},
+ {c:'inv',q:'Say NO politely to an invitation!',a:"I'm sorry, I can't. I'm busy."},
+ {c:'inv',q:'Start an invitation: "___ you like to …?"',a:'Would'},
+ {c:'inv',q:'Start an invitation: "Do you ___ to …?"',a:'want'},
+ {c:'inv',q:'Invite the other team to play tennis! FAST!',a:'Would you like to play tennis?'},
+ {c:'inv',q:'Invite the other team to a burger bar! FAST!',a:'Do you want to go to a burger bar?'},
+ {c:'pl',e:'🚓',q:'What place is this?',a:'police station'},{c:'pl',e:'📮',q:'What place is this?',a:'post office'},
+ {c:'pl',e:'🏟️',q:'What place is this?',a:'football stadium'},{c:'pl',e:'🅿️',q:'What place is this?',a:'car park'},
+ {c:'pl',e:'🛍️',q:'What place is this?',a:'shopping mall'},{c:'pl',e:'🚌',q:'What place is this?',a:'bus station'},
+ {c:'pl',e:'🎵',q:'What place is this?',a:'concert hall'},{c:'pl',e:'🎾',q:'What place is this?',a:'sports centre'},
+ {c:'pl',q:'You go here to send a letter.',a:'post office'},{c:'pl',q:'You leave your car here.',a:'car park'},
+ {c:'pl',q:'You go here to watch a match.',a:'football stadium'},{c:'pl',q:'Spell it: C-A-R  P-_-_-_',a:'P-A-R-K'},
+];
+const TUGHINT={go:'be going to',pc:'present continuous',inv:'inviting',pl:'places'};
+const WIN=5,T={step:0,l:0,r:1,wins:[],pool:[],cur:null,open:false,over:false};
+let tugT=null;
+function fig(x,col,dir,i){const lean=dir*-14;return `<g transform="translate(${x} 0)"><g class="pp" style="--d:${i*.07}s"><g transform="rotate(${lean} 0 250)">
+ <line x1="-12" y1="250" x2="${-dir*18}" y2="296" stroke="#1b1f2a" stroke-width="9" stroke-linecap="round"/><line x1="12" y1="250" x2="${dir*20}" y2="296" stroke="#1b1f2a" stroke-width="9" stroke-linecap="round"/>
+ <rect x="-22" y="168" width="44" height="88" rx="20" fill="${col}"/><circle cx="0" cy="140" r="26" fill="#f2c6a0"/>
+ <circle cx="${dir*8}" cy="136" r="3.5" fill="#1b1f2a"/><path d="M${dir*2} 150 q${dir*7} 5 ${dir*13} 0" stroke="#1b1f2a" stroke-width="3" fill="none"/>
+ <path d="M-26 128 q26 -30 52 0" fill="#2b1d14"/><line x1="0" y1="190" x2="${dir*40}" y2="200" stroke="#f2c6a0" stroke-width="10" stroke-linecap="round"/></g></g></g>`}
+function drawTug(){
+  const L=T.l,Rr=T.r,cl=TCOL[L],cr=TCOL[Rr];
+  const people='<g class="L">'+[0,1,2].map(i=>fig(260+i*68,cl,-1,i)).join('')+'</g><g class="R">'+[0,1,2].map(i=>fig(740-i*68,cr,1,i)).join('')+'</g>';
+  $('#tugsvg').innerHTML=`
+   <rect x="0" y="198" width="1000" height="122" fill="none"/>
+   ${[...Array(9)].map((_,i)=>`<circle cx="${60+i*115}" cy="${40+(i%3)*14}" r="${18+(i%2)*8}" fill="#fff" opacity=".7"/>`).join('')}
+   <line x1="${500-WIN*60}" y1="96" x2="${500-WIN*60}" y2="320" stroke="${cl}" stroke-width="8" stroke-dasharray="14 10"/>
+   <line x1="${500+WIN*60}" y1="96" x2="${500+WIN*60}" y2="320" stroke="${cr}" stroke-width="8" stroke-dasharray="14 10"/>
+   <line x1="500" y1="230" x2="500" y2="320" stroke="#fff" stroke-width="6"/>
+   <text x="${500-WIN*60}" y="80" stroke="#1b1f2a" stroke-width="6" paint-order="stroke" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="34" fill="#fff">⬅ ${tn(L)}</text>
+   <text x="${500+WIN*60}" y="80" stroke="#1b1f2a" stroke-width="6" paint-order="stroke" text-anchor="middle" font-family="Fredoka" font-weight="700" font-size="34" fill="#fff">${tn(Rr)} ➡</text>
+   <g id="tugg" style="transform:translateX(${-T.step*60}px)">
+     <g class="rope"><path d="M-700 198 Q500 ${206-Math.abs(T.step)} 1700 198" stroke="#a0703c" stroke-width="12" fill="none"/>
+     <path d="M-700 198 Q500 ${206-Math.abs(T.step)} 1700 198" stroke="#c9975a" stroke-width="4" stroke-dasharray="10 8" fill="none"/></g>
+     <g class="flag"><path d="M500 196 l0 -50 l40 14 l-40 14" fill="#e5484d" stroke="#1b1f2a" stroke-width="3"/></g>
+     ${people}
+   </g><g id="fx"></g>`;
+  $('#pullL').style.background=cl;$('#pullR').style.background=cr;
+  $('#pullL').innerHTML=`<small>A</small>⬅ ${tn(L)} pulls!`;$('#pullR').innerHTML=`<small>L</small>${tn(Rr)} pulls! ➡`;
+  const opts=teams.map((t,i)=>`<option value="${i}">${tn(i)}</option>`).join('');
+  $('#tl').innerHTML=opts;$('#tr').innerHTML=opts;$('#tl').value=L;$('#tr').value=Rr;
+}
+function tugQ(){
+  if(T.over)return;if(!T.pool.length)T.pool=shuffle(TUG);T.cur=T.pool.pop();T.open=true;const q=T.cur,c=CAT[q.c];
+  $('#tchip').textContent=c[0];$('#tchip').style.background=c[1];$('#ttu').textContent='';
+  $('#tq').innerHTML=(q.e?`<span style="font-size:1.6em">${q.e}</span> `:'')+esc(q.q);
+  $('#th').hidden=false;$('#th').textContent='💡 '+TUGHINT[q.c];setAns(false);$('#ta').hidden=false;
+  sfx.pop();clearTimeout(tugT);tugT=setTimeout(()=>{if(T.open){$('#ttu').textContent="⏰ Time's up!";sfx.bad();T.open=false}},15000);
+}
+async function pull(side){
+  if(T.over)return;clearTimeout(tugT);T.open=false;
+  T.step+=side==='L'?1:-1;
+  tone(190,.35,'sawtooth',.07,0,80);tone(140,.25,'square',.05,.05,70);setTimeout(sfx.coin,250);
+  const g=$('#tugg'),off=-T.step*60;
+  g.classList.remove('winL','winR','twang');void g.getBoundingClientRect();
+  g.classList.add(side==='L'?'winL':'winR','twang');g.style.transform=`translateX(${off}px)`;
+  setTimeout(()=>g.classList.remove('winL','winR','twang'),900);
+  const xs=side==='L'?[260,328,396]:[604,672,740],dx=side==='L'?'-10px':'10px';
+  $('#fx').insertAdjacentHTML('beforeend',xs.map((x,i)=>`<circle class="puff" cx="${x+off+(side==='L'?18:-18)}" cy="296" r="7" fill="#d9c7a1" style="--dx:${dx};animation-delay:${.1+i*.06}s"/>`).join(''));
+  setTimeout(()=>{const f=$('#fx');if(f)f.innerHTML=''},1300);
+  if(Math.abs(T.step)>=WIN){T.over=true;const w=T.step>0?T.l:T.r;T.wins[w]++;drawTeams();await sleep(950);g.classList.add(T.step>0?'loseR':'loseL',T.step>0?'cheerL':'cheerR');sfx.boom();await sleep(1100);sfx.win();confetti();
+    modal(`<div class="big-e">🪢🏆</div><div class="mq" style="text-align:center">${tn(w)} WINS THE TUG OF WAR!</div><div class="acts" style="justify-content:center"><button class="ok" id="again">Rematch</button></div>`);
+    $('#again').onclick=()=>{close();resetTug(false)};return}
+  await sleep(700);tugQ();
+}
+function resetTug(full){T.step=0;T.over=false;T.open=false;clearTimeout(tugT);if(full!==false){T.wins=teams.map(()=>0);T.l=0;T.r=1}
+  $('#tq').textContent='Press NEXT QUESTION. First team to shout the right answer pulls!';$('#th').hidden=true;$('#ta').hidden=true;setAns(false);$('#tchip').textContent='Get ready!';$('#tchip').style.background='var(--pl)';drawTug();drawTeams()}
+$('#pullL').onclick=()=>pull('L');$('#pullR').onclick=()=>pull('R');
+$('#tnext').onclick=tugQ;const setAns=open=>{const b=$('#ta');b.classList.toggle('open',open);b.textContent=open&&T.cur?'✅ '+T.cur.a:'👀 Click to see the answer'};
+$('#ta').onclick=()=>setAns(!$('#ta').classList.contains('open'));$('#tshow').onclick=()=>setAns(true);$('#treset').onclick=()=>resetTug(true);
+$('#tl').onchange=e=>{const v=+e.target.value;if(v===T.r)T.r=T.l;T.l=v;resetTug(false)};
+$('#tr').onchange=e=>{const v=+e.target.value;if(v===T.l)T.l=T.r;T.r=v;resetTug(false)};
+document.addEventListener('keydown',e=>{if(game!=='tug'||$('#modal').classList.contains('on')||/INPUT|SELECT/.test(e.target.tagName))return;
+  const k=e.key.toLowerCase();if(k==='a')pull('L');else if(k==='l')pull('R');else if(k===' '){e.preventDefault();tugQ()}});
+
+function resetAll(){resetRace();resetBoom();resetTug(true)}
+resetAll();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,416 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Time Machine 2050</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Layout: one-screen projector game. Status bar with a flip-clock year, one question card, feedback strip. Single dark look on purpose. */
+:root{
+  --bg:#12141b; --panel:#1b1f2a; --panel-2:#232838; --ink:#eef0f5; --muted:#9ba2b4; --line:#30364a;
+  --amber:#f2a93b; --amber-ink:#2a1a03; --teal:#3cc9b0; --good:#4fd18b; --bad:#ff7a6b;
+  --display:"Bricolage Grotesque","Avenir Next",system-ui,sans-serif;
+  --body:Inter,system-ui,-apple-system,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:15px;margin:0;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px}
+button,input{font:inherit;color:inherit}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.app{height:100%;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--display);font-weight:800;font-size:1.25rem}
+.brand span{color:var(--amber)}
+.clock{display:flex;align-items:center;gap:8px}
+.clock small{font-size:.65rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.digits{display:flex;gap:3px}
+.digit{font-family:var(--mono);font-weight:600;font-size:1.5rem;width:1.15em;text-align:center;background:var(--panel-2);color:var(--amber);
+  border-radius:5px;padding:2px 0;position:relative;box-shadow:inset 0 -2px 0 rgba(0,0,0,.35)}
+.digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.45)}
+.digit.flip{animation:flip .4s ease}
+@keyframes flip{0%{transform:rotateX(0)}50%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.stats{display:flex;gap:16px;align-items:center}
+.stat{display:flex;flex-direction:column;align-items:flex-end;line-height:1.1}
+.stat small{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
+.stat b{font-family:var(--mono);font-size:1.15rem;font-variant-numeric:tabular-nums}
+.lives{display:flex;gap:4px;padding-top:3px}
+.life{width:14px;height:14px;border-radius:50%;background:var(--amber)}
+.life.lost{background:transparent;box-shadow:inset 0 0 0 2px var(--line)}
+
+.track{display:flex;gap:6px}
+.stage{flex:1;display:flex;flex-direction:column;gap:5px;min-width:0}
+.stage .meter{height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.stage .fill{height:100%;background:var(--amber);width:0;transition:width .3s}
+.stage span{font-size:.68rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage.now span{color:var(--ink)}
+
+.card{flex:1;min-height:0;background:var(--panel);border-radius:16px;padding:clamp(18px,4vw,36px);display:flex;flex-direction:column;gap:18px;overflow:auto}
+.task{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.task b{font-family:var(--display);font-weight:800;font-size:1rem;color:var(--teal)}
+.task span{font-size:.85rem;color:var(--muted)}
+.rule{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.rule em{font-style:normal;color:var(--amber)}
+.q{font-family:var(--display);font-weight:500;font-size:clamp(1.35rem,3.4vw,2.2rem);line-height:1.25;margin:0;text-wrap:pretty}
+.gap{display:inline-block;min-width:4.5em;border-bottom:3px solid var(--amber);color:var(--amber);font-weight:800;text-align:center;padding:0 4px}
+.verb{color:var(--muted);font-size:.8em}
+
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:var(--panel-2);border:2px solid var(--line);border-radius:12px;padding:16px 18px;text-align:left;cursor:pointer;
+  font-size:clamp(1.05rem,2.2vw,1.35rem);font-weight:600;display:flex;gap:12px;align-items:center;transition:border-color .15s,transform .15s}
+.opt:hover:not(:disabled){border-color:var(--amber);transform:translateY(-2px)}
+.opt .k{font-family:var(--mono);font-size:.8rem;color:var(--muted);border:1px solid var(--line);border-radius:5px;padding:1px 7px}
+.opt:disabled{cursor:default}
+.opt.right{border-color:var(--good);background:rgba(79,209,139,.12)}
+.opt.wrong{border-color:var(--bad);background:rgba(255,122,107,.12)}
+
+.chunks{display:flex;flex-wrap:wrap;gap:10px}
+.chunk{background:var(--panel-2);border:2px solid var(--line);border-radius:10px;padding:10px 14px;cursor:pointer;
+  font-family:var(--display);font-size:clamp(1.15rem,2.8vw,1.7rem);font-weight:500;transition:border-color .15s}
+.chunk:hover:not(:disabled){border-color:var(--amber)}
+.chunk:disabled{cursor:default}
+.chunk.right{border-color:var(--good);background:rgba(79,209,139,.12)}
+.chunk.wrong{border-color:var(--bad);background:rgba(255,122,107,.12)}
+.chunk s{color:var(--bad)}
+.chunk ins{text-decoration:none;color:var(--good);font-weight:800;margin-left:6px}
+
+.answer{min-height:64px;border:2px dashed var(--line);border-radius:12px;padding:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.answer:empty::before{content:"Tap the words in the right order";color:var(--muted);font-size:.95rem;padding-left:6px}
+.tiles{display:flex;flex-wrap:wrap;gap:8px}
+.tile{background:var(--panel-2);border:2px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;font-weight:600;font-size:clamp(1rem,2.3vw,1.25rem)}
+.tile:hover:not(:disabled){border-color:var(--amber)}
+.answer .tile{background:var(--amber);color:var(--amber-ink);border-color:var(--amber)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+
+.typein{display:flex;gap:10px;flex-wrap:wrap}
+.typein input{flex:1;min-width:0;background:var(--panel-2);border:2px solid var(--line);border-radius:10px;padding:14px 16px;font-size:1.25rem}
+.typein input.right{border-color:var(--good)} .typein input.wrong{border-color:var(--bad)}
+
+.btn{background:var(--amber);color:var(--amber-ink);border:0;border-radius:10px;padding:12px 22px;font-family:var(--display);font-weight:800;font-size:1.05rem;cursor:pointer}
+.btn:hover{filter:brightness(1.08)}
+.btn:disabled{opacity:.4;cursor:default;filter:none}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 2px var(--line)}
+
+.feedback{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:12px}
+.fb{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.verdict{font-family:var(--display);font-weight:800;font-size:1.3rem}
+.verdict.good{color:var(--good)} .verdict.bad{color:var(--bad)}
+.full{font-size:1.05rem} .full b{color:var(--amber)}
+.why{font-size:.9rem;color:var(--muted)}
+.hint{color:var(--muted)}
+
+.overlay{position:fixed;inset:0;background:rgba(10,12,18,.94);display:grid;place-items:center;z-index:10;overflow:auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+.panel{max-width:600px;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:28px;display:flex;flex-direction:column;gap:14px;text-align:center}
+.panel h1,.panel h2{font-family:var(--display);font-weight:800;margin:0;line-height:1.05;text-wrap:balance}
+.panel h1{font-size:2.5rem} .panel h1 span{color:var(--amber)}
+.panel h2{font-size:2rem}
+.panel p{margin:0;color:var(--muted);line-height:1.5}
+.levels{display:flex;flex-direction:column;gap:6px;text-align:left}
+.levels button{display:flex;gap:10px;align-items:baseline;border:1px solid var(--line);border-radius:8px;padding:10px 14px;background:var(--panel-2);
+  cursor:pointer;text-align:left;font-size:1rem;font-weight:600;transition:border-color .15s}
+.levels button:hover{border-color:var(--amber)}
+.stage{background:none;border:0;padding:4px 0;cursor:pointer;text-align:left}
+.stage:hover span{color:var(--amber)}
+.menu-btn{padding:8px 14px;font-size:.9rem}
+.panel .row{justify-content:center}
+.levels b{font-family:var(--mono);color:var(--amber);font-size:.85rem}
+.formula{font-family:var(--mono);font-size:1.05rem;color:var(--ink)}
+.formula em{font-style:normal;color:var(--amber)}
+.big{font-family:var(--mono);font-size:3.2rem;font-weight:600;color:var(--amber);line-height:1}
+
+@media (max-width:640px){
+  .opts{grid-template-columns:1fr}
+  .stage span{display:none}
+  .digit{font-size:1.2rem}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+
+<div class="app">
+  <div class="bar">
+    <div class="brand">Time Machine <span>2050</span></div>
+    <div class="clock" aria-label="Time machine year"><small>Year</small><div class="digits" id="digits"></div></div>
+    <div class="stats">
+      <button class="btn ghost menu-btn" id="menuBtn" type="button">Levels</button>
+      <div class="stat"><small>Lives</small><div class="lives" id="lives"></div></div>
+      <div class="stat"><small>Score</small><b id="score">0</b></div>
+    </div>
+  </div>
+
+  <div class="track" id="track"></div>
+
+  <main class="card" id="card"></main>
+
+  <div class="feedback" aria-live="polite">
+    <div class="fb" id="fb"><span class="hint">Every correct answer moves the time machine one year into the future.</span></div>
+    <button class="btn" id="next" type="button" hidden>Next →</button>
+  </div>
+</div>
+
+<div class="overlay" id="startScreen">
+  <div class="panel">
+    <h1>Time Machine <span>2050</span></h1>
+    <p>Travel into the future with the future perfect. Each correct answer moves you one year forward. You get 3 lives for each level.</p>
+    <div class="formula">will / won't + <em>have</em> + <em>past participle</em></div>
+    <p>Pick any level to play it now:</p>
+    <div class="levels" id="levelMenu">
+      <button type="button" data-lv="0"><b>1</b>Choose the right form</button>
+      <button type="button" data-lv="1"><b>2</b>Negatives and questions</button>
+      <button type="button" data-lv="2"><b>3</b>Spot the mistake</button>
+      <button type="button" data-lv="3"><b>4</b>Build the sentence</button>
+      <button type="button" data-lv="4"><b>5</b>Write it yourself</button>
+    </div>
+    <button class="btn" id="startBtn" type="button">Play all levels from 1</button>
+  </div>
+</div>
+
+<div class="overlay" id="endScreen" hidden>
+  <div class="panel">
+    <h2 id="endTitle">Game over</h2>
+    <div class="big" id="endYear">2026</div>
+    <p id="endMsg"></p>
+    <div class="row">
+      <button class="btn" id="againBtn" type="button">Play again</button>
+      <button class="btn ghost" id="chooseBtn" type="button">Choose a level</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const LEVELS = [
+  {name:"Choose the right form", type:"mc", tip:"Pick the future perfect: will + have + past participle.", qs:[
+    {t:"By 2030, the government ___ lots of new houses.", o:["will have built","will have build","has built","will built"]},
+    {t:"By the end of the year, he ___ more than £3 million.", o:["will have earned","will have earn","will earned","has earned"]},
+    {t:"By the time I'm 35, I ___ in IT for over ten years.", o:["will have worked","will have working","will work","have worked"]},
+    {t:"By 6 pm, we ___ all our homework.", o:["will have finished","will have finish","will finished","are finishing"]},
+    {t:"By next summer, my sister ___ her first car.", o:["will have bought","will have buyed","will buy","has bought"]},
+    {t:"By the time the film starts, they ___ all the popcorn.", o:["will have eaten","will have ate","will have eat","will eaten"]},
+    {t:"By 2050, scientists ___ a cure for the common cold.", o:["will have found","will have find","will found","will have founded"]}
+  ]},
+  {name:"Negatives and questions", type:"mc", tip:"Negative: won't have + past participle. Question: Will + subject + have + past participle?", qs:[
+    {t:"The test is from 9 to 12. At 10 o'clock, I ___ it.", o:["won't have finished","will have not finish","haven't finished","won't have finish"]},
+    {t:"___ you ___ your project by Friday?", o:["Will / have finished","Have / will finished","Will / finished","Will / have finish"]},
+    {t:"Don't call at 7. We ___ dinner yet.", o:["won't have had","won't have have","will have not had","don't have had"]},
+    {t:"How much money ___ by the end of the month?", o:["will you have saved","you will have saved","will you have save","will have you saved"]},
+    {t:"She ___ the report by Monday. She's on holiday!", o:["won't have written","won't have wrote","will not has written","won't written"]},
+    {t:"By 2040, ___ humans ___ on Mars?", o:["will / have landed","have / will landed","will / landed","will / have land"]}
+  ]},
+  {name:"Spot the mistake", type:"spot", tip:"One part of each sentence is wrong. Click it.", qs:[
+    {c:["By 2030,","I","will have","buy","my first house."], w:3, f:"bought", y:"After will have, use the past participle: bought."},
+    {c:["By the end of the year,","she","will has","earned","£50,000."], w:2, f:"will have", y:"It's always will have, never will has, even with he, she and it."},
+    {c:["By next June,","they","will have","finish","the new hospital."], w:3, f:"finished", y:"After will have, use the past participle: finished."},
+    {c:["By 6 pm,","he","will","written","ten emails."], w:2, f:"will have", y:"Don't forget have: will have written."},
+    {c:["By 2050,","robots","will have took","many","people's jobs."], w:2, f:"will have taken", y:"Take is irregular: take, took, taken. Use taken."},
+    {c:["In ten years,","I","will have became","a lawyer."], w:2, f:"will have become", y:"Become is irregular: become, became, become."},
+    {c:["By the time","we","will arrive,","the film","will have started."], w:2, f:"arrive,", y:"After by the time, use the present simple: by the time we arrive."}
+  ]},
+  {name:"Build the sentence", type:"build", tip:"Tap the words in the right order. Tap a word again to send it back.", qs:[
+    {w:["By 2035,","I","will","have","become","a","doctor."]},
+    {w:["She","won't","have","finished","her","homework","by","six."]},
+    {w:["Will","you","have","saved","enough","money","by","summer?"]},
+    {w:["The","company","will","have","hired","twenty","new","employees."]},
+    {w:["By","the","time","I'm","30,","I","will","have","travelled","a","lot."]},
+    {w:["They","won't","have","paid","their","workers","by","Friday."]}
+  ]},
+  {name:"Write it yourself", type:"type", tip:"Type the future perfect form of the verb in brackets.", qs:[
+    {t:"By 2030, the government ___ (build) lots of new houses.", a:["will have built","'ll have built"]},
+    {t:"If I work really hard, I ___ (do) my homework by the time the match starts.", a:["will have done","'ll have done"]},
+    {t:"By that time, I ___ (buy) my first house.", a:["will have bought","'ll have bought"]},
+    {t:"I hope that three years from now, I ___ (visit) one or two other countries.", a:["will have visited","'ll have visited"]},
+    {t:"The test is from 9 to 12, so at 10 o'clock I ___ (not finish) it.", a:["won't have finished","will not have finished"]},
+    {t:"By the end of the month, she ___ (save) £200.", a:["will have saved","'ll have saved"]},
+    {t:"By Friday, they ___ (not pay) the workers.", a:["won't have paid","will not have paid"]}
+  ]}
+];
+const PER = 5, START_YEAR = 2026;
+const $ = id => document.getElementById(id);
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;");
+const norm = s => s.toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?,]/g,"").replace(/\s+/g," ").trim();
+
+let lv=0, qi=0, set=[], score=0, lives=3, year=START_YEAR, locked=false, built=[];
+
+function renderYear(flip){
+  const d=String(year).split("");
+  const box=$("digits");
+  if(!box.children.length) box.innerHTML=d.map(x=>`<span class="digit">${x}</span>`).join("");
+  [...box.children].forEach((el,i)=>{
+    if(el.textContent!==d[i]){ el.textContent=d[i]; if(flip){ el.classList.remove("flip"); void el.offsetWidth; el.classList.add("flip"); } }
+  });
+}
+function renderStats(){
+  $("score").textContent=score;
+  $("lives").innerHTML=[0,1,2].map(i=>`<span class="life${i<lives?"":" lost"}"></span>`).join("");
+  $("track").innerHTML=LEVELS.map((L,i)=>{
+    const pct = i<lv ? 100 : i===lv ? (qi/PER)*100 : 0;
+    return `<button type="button" class="stage${i===lv?" now":""}" data-lv="${i}" aria-label="Go to level ${i+1}: ${L.name}"><div class="meter"><div class="fill" style="width:${pct}%"></div></div><span>${i+1}. ${L.name}</span></button>`;
+  }).join("");
+  $("track").querySelectorAll(".stage").forEach(b=>b.addEventListener("click",()=>jump(+b.dataset.lv)));
+}
+
+function startLevel(){
+  qi=0;
+  set=shuffle(LEVELS[lv].qs).slice(0,PER);
+  showQ();
+}
+
+function head(L){
+  return `<div class="task"><b>Level ${lv+1} · ${L.name}</b><span>Question ${qi+1} of ${PER}</span></div>
+    <div class="rule">${L.tip.replace(/(will \+ have \+ past participle|won't have \+ past participle)/g,"<em>$1</em>")}</div>`;
+}
+function gapText(t){
+  return esc(t).replace(/___ \(([^)]*)\)/,'<span class="gap">?</span> <span class="verb">($1)</span>').replace(/___/g,'<span class="gap">?</span>');
+}
+
+function showQ(){
+  locked=false; built=[];
+  const L=LEVELS[lv], q=set[qi], card=$("card");
+  $("next").hidden=true;
+  $("fb").innerHTML=`<span class="hint">${L.type==="mc"?"Click an answer or press 1–4.":L.type==="type"?"Type your answer and press Enter.":L.type==="spot"?"Click the part that is wrong.":"Build the sentence, then press Check."}</span>`;
+  renderStats();
+  if(L.type==="mc"){
+    q._opts = shuffle(q.o);
+    card.innerHTML = head(L)+`<p class="q">${gapText(q.t)}</p>
+      <div class="opts">${q._opts.map((o,i)=>`<button class="opt" type="button" data-i="${i}"><span class="k">${i+1}</span><span>${esc(o.replace(" / "," … "))}</span></button>`).join("")}</div>`;
+    card.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>answerMC(+b.dataset.i)));
+  } else if(L.type==="spot"){
+    card.innerHTML = head(L)+`<div class="chunks">${q.c.map((c,i)=>`<button class="chunk" type="button" data-i="${i}">${esc(c)}</button>`).join("")}</div>`;
+    card.querySelectorAll(".chunk").forEach(b=>b.addEventListener("click",()=>answerSpot(+b.dataset.i)));
+  } else if(L.type==="build"){
+    let order; do{ order=shuffle(q.w.map((_,i)=>i)); } while(order.every((v,i)=>v===i));
+    q._order=order;
+    card.innerHTML = head(L)+`<div class="answer" id="answer"></div><div class="tiles" id="tiles"></div>
+      <div class="row"><button class="btn" id="check" type="button" disabled>Check</button><button class="btn ghost" id="reset" type="button">Start again</button></div>`;
+    drawTiles();
+    $("check").addEventListener("click",answerBuild);
+    $("reset").addEventListener("click",()=>{ if(!locked){ built=[]; drawTiles(); } });
+  } else {
+    card.innerHTML = head(L)+`<p class="q">${gapText(q.t)}</p>
+      <form class="typein" id="typeForm" autocomplete="off"><input id="typeBox" type="text" aria-label="Your answer" placeholder="will have …" spellcheck="false"><button class="btn" type="submit">Check</button></form>`;
+    $("typeForm").addEventListener("submit",e=>{ e.preventDefault(); answerType(); });
+    $("typeBox").focus({preventScroll:true});
+  }
+}
+
+function drawTiles(){
+  const q=set[qi];
+  $("answer").innerHTML = built.map((wi,pos)=>`<button class="tile" type="button" data-pos="${pos}">${esc(q.w[wi])}</button>`).join("");
+  $("tiles").innerHTML = q._order.filter(wi=>!built.includes(wi)).map(wi=>`<button class="tile" type="button" data-w="${wi}">${esc(q.w[wi])}</button>`).join("");
+  $("answer").querySelectorAll(".tile").forEach(b=>b.addEventListener("click",()=>{ if(locked) return; built.splice(+b.dataset.pos,1); drawTiles(); }));
+  $("tiles").querySelectorAll(".tile").forEach(b=>b.addEventListener("click",()=>{ if(locked) return; built.push(+b.dataset.w); drawTiles(); }));
+  $("check").disabled = built.length!==q.w.length;
+}
+
+function fillSentence(t, ans){
+  const parts = ans.split(" / ");
+  let i=0;
+  let out = t.replace(/___ \([^)]*\)/, ()=>`<b>${esc(ans)}</b>`);
+  out = out.replace(/___/g, ()=>`<b>${esc(parts[i++]||"")}</b>`);
+  return out.replace(/^<b>(\w)/, (m,c)=>"<b>"+c.toUpperCase());
+}
+
+function answerMC(i){
+  if(locked) return; locked=true;
+  const q=set[qi], chosen=q._opts[i], correct=q.o[0], ok=chosen===correct;
+  document.querySelectorAll(".opt").forEach((b,k)=>{ b.disabled=true; if(q._opts[k]===correct) b.classList.add("right"); else if(k===i) b.classList.add("wrong"); });
+  finish(ok, fillSentence(esc(q.t).replace(/&amp;/g,"&"), correct));
+}
+function answerSpot(i){
+  if(locked) return; locked=true;
+  const q=set[qi], ok=i===q.w;
+  document.querySelectorAll(".chunk").forEach((b,k)=>{
+    b.disabled=true;
+    if(k===q.w){ b.classList.add("right"); b.innerHTML=`<s>${esc(q.c[k])}</s><ins>${esc(q.f)}</ins>`; }
+    else if(k===i) b.classList.add("wrong");
+  });
+  const fixed=q.c.map((c,k)=>k===q.w?`<b>${esc(q.f)}</b>`:esc(c)).join(" ");
+  finish(ok, fixed, q.y);
+}
+function answerBuild(){
+  if(locked) return; locked=true;
+  const q=set[qi], ok=built.every((wi,pos)=>q.w[wi]===q.w[pos]);
+  document.querySelectorAll(".tile").forEach(b=>b.disabled=true);
+  $("check").disabled=true; $("reset").disabled=true;
+  finish(ok, `<b>${esc(q.w.join(" "))}</b>`);
+}
+function answerType(){
+  if(locked) return;
+  const q=set[qi], box=$("typeBox"), v=norm(box.value);
+  if(!v){ box.focus(); return; }
+  locked=true;
+  const ok=q.a.some(a=>norm(a)===v || norm("i "+a)===v);
+  box.classList.add(ok?"right":"wrong"); box.disabled=true;
+  finish(ok, fillSentence(esc(q.t), q.a[0]), ok?"":`You wrote: "${esc(box.value.trim())}".`);
+}
+
+function finish(ok, sentence, why){
+  if(ok){ score++; year++; renderYear(true); } else lives--;
+  qi++;
+  renderStats();
+  $("fb").innerHTML=`<span class="verdict ${ok?"good":"bad"}">${ok?"Correct! +1 year":"Not quite. −1 life"}</span>
+    <span class="full">${sentence}</span>${why?`<span class="why">${why}</span>`:""}`;
+  const nx=$("next");
+  if(lives<=0) nx.textContent="See result";
+  else if(qi>=PER) nx.textContent = lv===LEVELS.length-1 ? "Finish" : `Level ${lv+2} →`;
+  else nx.textContent="Next →";
+  nx.hidden=false; nx.focus({preventScroll:true});
+}
+
+function next(){
+  if(lives<=0) return end(false);
+  if(qi<PER) return showQ();
+  if(lv===LEVELS.length-1) return end(true);
+  lv++; startLevel();
+}
+
+let lastWon=false;
+function end(won){
+  lastWon=won;
+  $("againBtn").textContent = won ? "Play all again" : `Try level ${lv+1} again`;
+  $("endTitle").textContent = won ? "You made it to the future!" : "Time machine broken!";
+  $("endYear").textContent = year;
+  $("endMsg").textContent = won
+    ? `You finished level 5 with ${score} correct answers and travelled to ${year}. By now, you'll have mastered the future perfect!`
+    : `You reached level ${lv+1} (${LEVELS[lv].name}) with ${score} correct answers. Try again and go further into the future.`;
+  $("endScreen").hidden=false;
+  $("againBtn").focus({preventScroll:true});
+}
+
+function jump(i){
+  lv=i; lives=3;
+  $("startScreen").hidden=true; $("endScreen").hidden=true;
+  startLevel();
+}
+function start(){
+  score=0; year=START_YEAR;
+  renderYear(false);
+  jump(0);
+}
+function showMenu(){
+  $("endScreen").hidden=true;
+  $("startScreen").hidden=false;
+}
+
+$("next").addEventListener("click",next);
+$("startBtn").addEventListener("click",start);
+$("againBtn").addEventListener("click",()=> lastWon ? start() : jump(lv));
+$("chooseBtn").addEventListener("click",showMenu);
+$("menuBtn").addEventListener("click",showMenu);
+$("levelMenu").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>jump(+b.dataset.lv)));
+document.addEventListener("keydown",e=>{
+  if(!$("startScreen").hidden||!$("endScreen").hidden) return;
+  const L=LEVELS[lv];
+  if(!locked && L.type==="mc" && /^[1-4]$/.test(e.key)){ answerMC(+e.key-1); }
+  else if(locked && e.key==="Enter" && document.activeElement!==$("next")){ e.preventDefault(); next(); }
+});
+
+// Sample question behind the start screen so the page is complete at rest.
+renderYear(false);
+set=shuffle(LEVELS[0].qs).slice(0,PER);
+showQ();
+</script>
+
+</body></html>

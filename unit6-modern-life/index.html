@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 6 Modern Life Games</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Luckiest+Guy&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: Kid's Box 4 classroom — bright, comic-book, chunky outlines
+   IDEA: a comic-book page — every game sits in a big inked panel with speech-bubble headings
+   PICTURE: the game panel itself, with hand-drawn gadget and transport icons
+   COLOUR and TYPE: sky-blue halftone ground, red panel frame, sunshine yellow, lime green; Luckiest Guy + Baloo 2 + Nunito
+   LAYOUT: badge + title bubble, star counter, game picker strip, then the big panel; stacks on phones */
+:root{color-scheme:light dark;--sky:light-dark(#3cc4f0,#0d3b57);--bg:#ffd400;--ink:light-dark(#1b1b1b,#f5f1e6);--body:light-dark(#e4202b,#b3121c);--scr:light-dark(#ffffff,#1f2a3a);--soft:light-dark(#fff6c7,#2c3a4f);--acc:#e4202b;--lime:#8cc63f;--ok:#2e9e3e;--line:#141414}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(circle,rgba(255,255,255,.28) 2px,transparent 2.5px) 0 0/18px 18px,var(--sky);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+h1{font:400 clamp(30px,6vw,48px)/1.05 'Luckiest Guy','Baloo 2',sans-serif;text-wrap:balance;letter-spacing:.5px;color:#1b1b1b;background:#fff;border:4px solid var(--line);border-radius:28px;padding:12px 20px 8px;position:relative;box-shadow:6px 6px 0 var(--line)}
+h1:after{content:'';position:absolute;left:38px;bottom:-26px;border:12px solid transparent;border-top:14px solid var(--line)}
+.badge{display:inline-block;background:var(--acc);color:#fff;border:4px solid var(--line);border-radius:14px;padding:4px 14px;font:400 20px 'Luckiest Guy',sans-serif;transform:rotate(-3deg);margin-bottom:10px;box-shadow:4px 4px 0 var(--line)}
+.badge b{color:var(--bg);font-weight:400}
+.sub{background:var(--lime);color:#1b1b1b;display:inline-block;border:3px solid var(--line);border-radius:12px;padding:2px 12px;margin-top:26px!important}
+.screen h2{font-family:'Luckiest Guy','Baloo 2',sans-serif;font-weight:400;letter-spacing:.5px;color:var(--acc)}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(18px,3vw,36px) max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:16px}
+.sub{margin:6px 0 0;font-weight:700}
+.stars{background:var(--bg);color:#1b1b1b;border:4px solid var(--line);box-shadow:4px 4px 0 var(--line);border-radius:999px;padding:8px 18px;font:800 22px "Baloo 2",sans-serif;white-space:nowrap}
+.console{background:var(--body);border:4px solid var(--line);border-radius:34px;padding:clamp(12px,2.4vw,24px);box-shadow:0 10px 0 var(--line)}
+.picker{display:flex;gap:8px;overflow-x:auto;padding-bottom:10px;scroll-snap-type:x mandatory}
+.picker button{flex:none;scroll-snap-align:start;background:#fff;color:#1b1b1b;border:3px solid var(--line);border-radius:16px;padding:8px 14px;font:800 15px Nunito,sans-serif;min-height:44px;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.picker button[aria-selected=true]{background:var(--bg);color:#1b1b1b}
+.picker button:nth-child(4n+2)[aria-selected=false]{background:#d9f1ff}.picker button:nth-child(4n+3)[aria-selected=false]{background:#e3f5cf}
+.screen{background:var(--scr);border:4px solid var(--line);border-radius:22px;padding:clamp(14px,3vw,28px);min-height:440px}
+.screen h2{font-size:clamp(24px,4vw,32px);margin-bottom:4px}
+.how{margin:0 0 16px;opacity:.85}
+button.b{font:800 17px Nunito,sans-serif;border:3px solid var(--line);border-radius:14px;padding:10px 16px;min-height:48px;cursor:pointer;background:var(--bg);color:#1b1b1b;box-shadow:0 4px 0 var(--line)}
+:root[data-theme=dark] button.b{color:#1b1b1b}
+button.b:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid var(--acc);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.tile{background:var(--soft);border:3px solid var(--line);border-radius:18px;padding:10px;text-align:center;cursor:pointer;color:var(--ink);font:800 17px Nunito,sans-serif;min-height:120px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+.tile svg,.card svg,.pic svg{width:64px;height:64px}
+.tile.ok{background:#c9f5df;color:#1b1b1b}.tile.bad{background:#ffd3c9;color:#1b1b1b}
+.tile.sel{outline:4px solid var(--acc)}
+.tile.hide>*{visibility:hidden}.tile.hide{background:repeating-linear-gradient(45deg,var(--acc) 0 10px,#c8141e 10px 20px)}
+.card{display:flex;flex-direction:column;align-items:center;gap:10px;padding:20px;background:var(--soft);border:4px solid var(--line);box-shadow:6px 6px 0 var(--line);border-radius:22px;max-width:420px;margin:0 auto}
+.card svg{width:150px;height:150px}
+.big{font-size:clamp(34px,7vw,52px)}
+.pic{display:flex;justify-content:center}.pic svg{width:120px;height:120px}
+.slots{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.slot,.let{width:46px;height:52px;border:3px solid var(--line);border-radius:12px;display:grid;place-items:center;font:800 24px "Baloo 2",sans-serif;background:var(--soft);color:var(--ink)}
+.let{cursor:pointer;background:var(--bg);color:#1b1b1b;box-shadow:0 4px 0 var(--line)}
+.let:disabled{opacity:.25}
+.opts{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));margin-top:14px}
+.opts button{text-align:start}
+.opts button.ok{background:#8ee8bd}.opts button.bad{background:#ffb4a3}
+.msg{min-height:30px;font-weight:800;margin-top:12px}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--acc)}
+.bar{height:14px;border:3px solid var(--line);border-radius:99px;overflow:hidden;background:var(--soft);margin:10px 0}
+.bar i{display:block;height:100%;background:var(--lime);transition:width 1s linear}
+.story{font-size:19px;line-height:2.1}
+.story select{font:800 17px Nunito,sans-serif;border:3px solid var(--line);border-radius:10px;padding:2px 6px;min-height:40px;background:var(--soft);color:var(--ink)}
+.story select.ok{background:#c9f5df;color:#1b1b1b}.story select.bad{background:#ffd3c9;color:#1b1b1b}
+.chat{display:flex;flex-direction:column;gap:10px;margin-bottom:6px}
+.bub{max-width:80%;padding:10px 14px;border:3px solid var(--line);border-radius:18px;background:var(--soft)}
+.bub.r{align-self:flex-end;background:var(--bg);color:#1b1b1b}
+.bub b{display:block;font-size:13px}
+.done{text-align:center;padding:30px 10px}
+.foot{margin-top:22px;font-size:14px;font-weight:700;opacity:.8}
+@media(max-width:600px){.screen{min-height:380px}.slot,.let{width:40px;height:46px;font-size:21px}.tile{min-height:104px}.tile svg{width:52px;height:52px}}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{0%{transform:scale(.9)}60%{transform:scale(1.05)}100%{transform:scale(1)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><span class="badge">Kid's Box <b>4</b> · Unit 6</span><h1>Modern life: game time!</h1><p class="sub">Gadgets, past verbs and getting around</p></div>
+ <div class="stars" id="stars" aria-live="polite">★ 0</div>
+</header>
+<div class="console">
+ <div class="picker" role="tablist" id="picker"></div>
+ <section class="screen" id="screen" aria-live="polite"></section>
+</div>
+<p class="foot">Made from your Unit 6 "Modern life" test, with extra Kid's Box 4 technology words (screen, internet, app). Not an official Cambridge product. Listening games use your device's voice, so turn the sound on.</p>
+</div>
+<script>
+{
+const S='stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"';
+const ic={
+dvd:`<circle cx="50" cy="50" r="40" ${S}/><circle cx="50" cy="50" r="10" ${S}/><path d="M28 34a28 28 0 0 1 14-10" ${S}/>`,
+ebook:`<rect x="24" y="10" width="52" height="80" rx="8" ${S}/><path d="M34 26h32M34 38h32M34 50h32M34 62h20" ${S}/><circle cx="50" cy="80" r="3" fill="currentColor"/>`,
+laptop:`<rect x="20" y="20" width="60" height="42" rx="5" ${S}/><path d="M8 76h84l-8-12H16z" ${S}/>`,
+email:`<rect x="12" y="24" width="76" height="52" rx="6" ${S}/><path d="M12 28l38 28 38-28" ${S}/>`,
+mouse:`<rect x="30" y="30" width="40" height="60" rx="20" ${S}/><path d="M50 30v20M50 30c0-12 10-14 10-24" ${S}/>`,
+button:`<circle cx="50" cy="50" r="40" ${S}/><path d="M50 26v24M36 34a22 22 0 1 0 28 0" ${S}/>`,
+mp3:`<rect x="30" y="12" width="40" height="66" rx="8" ${S}/><circle cx="50" cy="56" r="10" ${S}/><rect x="38" y="22" width="24" height="16" rx="3" ${S}/><path d="M30 70c-14 4-18 14-14 20M70 70c14 4 18 14 14 20" ${S}/>`,
+camera:`<rect x="12" y="30" width="76" height="50" rx="8" ${S}/><circle cx="50" cy="55" r="14" ${S}/><path d="M36 30l6-10h16l6 10" ${S}/>`,
+map:`<path d="M12 22l24-8 28 10 24-8v62l-24 8-28-10-24 8z" ${S}/><path d="M36 14v62M64 24v62" ${S}/>`,
+world:`<circle cx="50" cy="50" r="38" ${S}/><path d="M12 50h76M50 12c-14 16-14 60 0 76M50 12c14 16 14 60 0 76" ${S}/>`,
+mobile:`<rect x="30" y="8" width="40" height="84" rx="8" ${S}/><path d="M44 18h12" ${S}/><circle cx="50" cy="80" r="3" fill="currentColor"/>`,
+fish:`<path d="M14 50c16-24 46-24 58 0-12 24-42 24-58 0zM72 50l16-14v28z" ${S}/><circle cx="32" cy="46" r="3" fill="currentColor"/>`,
+trees:`<path d="M30 14L12 52h36zM30 52v24M70 20L50 62h40zM70 62v20" ${S}/>`,
+train:`<rect x="22" y="12" width="56" height="60" rx="12" ${S}/><path d="M22 44h56M34 86l8-14M66 86l-8-14" ${S}/><circle cx="36" cy="58" r="3" fill="currentColor"/><circle cx="64" cy="58" r="3" fill="currentColor"/>`,
+car:`<path d="M10 64V50l12-4 10-16h36l10 16 12 4v14z" ${S}/><circle cx="30" cy="68" r="9" ${S}/><circle cx="70" cy="68" r="9" ${S}/>`,
+bus:`<rect x="10" y="22" width="80" height="48" rx="8" ${S}/><path d="M10 44h80M30 22v22M50 22v22M70 22v22" ${S}/><circle cx="28" cy="74" r="7" ${S}/><circle cx="72" cy="74" r="7" ${S}/>`,
+boat:`<path d="M10 62h80l-12 18H22zM50 62V14l26 40H50" ${S}/>`,
+bike:`<circle cx="24" cy="64" r="16" ${S}/><circle cx="76" cy="64" r="16" ${S}/><path d="M24 64l16-28h26l10 28M40 36l12 28 14-28M36 30h12" ${S}/>`,
+screen:`<rect x="10" y="14" width="80" height="54" rx="5" ${S}/><path d="M40 86h20M50 68v18" ${S}/>`,
+internet:`<circle cx="50" cy="50" r="38" ${S}/><path d="M24 60c8-12 18-12 26 0s18 12 26 0M30 40c6-8 14-8 20 0s14 8 20 0" ${S}/>`,
+app:`<rect x="14" y="14" width="30" height="30" rx="8" ${S}/><rect x="56" y="14" width="30" height="30" rx="8" ${S}/><rect x="14" y="56" width="30" height="30" rx="8" ${S}/><rect x="56" y="56" width="30" height="30" rx="8" ${S}/>`,
+walk:`<circle cx="54" cy="16" r="8" ${S}/><path d="M52 28l-8 28 14 14 4 20M44 56l-10 34M48 36l-16 10M50 36l18 10" ${S}/>`
+};
+const svg=k=>`<svg viewBox="0 0 100 100" aria-hidden="true">${ic[k]}</svg>`;
+const V=[['dvd','DVD'],['ebook','e-book'],['laptop','laptop'],['email','email'],['mouse','mouse'],['button','button'],['mp3','MP3 player'],['camera','camera'],['map','map'],['world','the world'],['mobile','mobile'],['fish','fish'],['trees','trees'],['screen','screen'],['internet','internet'],['app','app']];
+const T=[['train','train'],['car','car'],['bus','bus'],['boat','boat'],['bike','bike'],['walk','walking']];
+const PAST=[['get','got'],['go','went'],['have','had'],['say','said'],['buy','bought'],['choose','chose'],['know','knew'],['read','read'],['bring','brought'],['think','thought'],['take','took'],['see','saw'],['make','made'],['come','came'],['write','wrote'],['ride','rode'],['find','found'],['tell','told'],['clean','cleaned'],['watch','watched'],['play','played'],['listen','listened']];
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=s=>document.querySelector(s);const scr=$('#screen');
+let stars=0;try{stars=+localStorage.getItem('u6stars')||0}catch(e){}
+const star=n=>{stars+=n;$('#stars').textContent='★ '+stars;try{localStorage.setItem('u6stars',stars)}catch(e){}};star(0);
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+const done=(txt,again)=>{scr.innerHTML=`<div class="done pop"><p class="big">Well done! ★</p><p>${txt}</p><button class="b" id="again">Play again</button></div>`;$('#again').onclick=again};
+
+const G={
+learn:{n:'Flashcards',run(){let i=0;const all=[...V,...T];const draw=()=>{const [k,w]=all[i];scr.innerHTML=`<h2>Flashcards</h2><p class="how">Look, listen and say the word.</p><div class="card pop">${svg(k)}<div class="big" id="w">${w}</div><div class="row"><button class="b" id="p">◀ Back</button><button class="b" id="s">🔊 Listen</button><button class="b" id="n">Next ▶</button></div><span>${i+1} / ${all.length}</span></div>`;$('#s').onclick=()=>say(w);$('#p').onclick=()=>{i=(i+all.length-1)%all.length;draw()};$('#n').onclick=()=>{i=(i+1)%all.length;draw()}};draw()}},
+
+memory:{n:'Memory match',run(){const set=sh(V).slice(0,6);let cards=sh([...set.map(([k,w])=>({id:k,h:svg(k)})),...set.map(([k,w])=>({id:k,h:w}))]);let open=[],found=0,tries=0;
+scr.innerHTML=`<h2>Memory match</h2><p class="how">Find a picture and its word. Tries: <b id="t">0</b></p><div class="grid" id="g">${cards.map((c,i)=>`<button class="tile hide" data-i="${i}"><span>${c.h}</span></button>`).join('')}</div>`;
+$('#g').onclick=e=>{const b=e.target.closest('.tile');if(!b||!b.classList.contains('hide')||open.length==2)return;b.classList.remove('hide');open.push(b);if(open.length<2)return;tries++;$('#t').textContent=tries;const [a,c]=open;if(cards[a.dataset.i].id==cards[c.dataset.i].id){a.classList.add('ok');c.classList.add('ok');open=[];found++;star(1);if(found==6)setTimeout(()=>done(`You found all 6 pairs in ${tries} tries.`,()=>G.memory.run()),700)}else setTimeout(()=>{a.classList.add('hide');c.classList.add('hide');open=[]},900)}}},
+
+spell:{n:'Spell it',run(){const list=sh(V.filter(v=>!v[1].includes(' ')&&!v[1].includes('-'))).slice(0,6);let q=0,score=0;const next=()=>{if(q==list.length)return done(`You spelled ${score} of ${list.length} words right.`,()=>G.spell.run());const [k,w]=list[q];const W=w.toUpperCase();let typed=[];
+scr.innerHTML=`<h2>Spell it</h2><p class="how">Tap the letters to spell the word. Word ${q+1} of ${list.length}.</p><div class="pic pop">${svg(k)}</div><div class="slots" id="sl">${[...W].map(()=>'<span class="slot"></span>').join('')}</div><div class="slots" id="lt">${sh([...W]).map((l,i)=>`<button class="let" data-l="${l}">${l}</button>`).join('')}</div><div class="row" style="justify-content:center"><button class="b" id="u">↩ Undo</button><button class="b" id="h">🔊 Hint</button></div><div class="msg" id="m"></div>`;
+const sl=[...document.querySelectorAll('.slot')];const used=[];
+$('#lt').onclick=e=>{const b=e.target.closest('.let');if(!b||b.disabled||typed.length==W.length)return;b.disabled=true;used.push(b);typed.push(b.dataset.l);sl[typed.length-1].textContent=b.dataset.l;if(typed.length==W.length){const ok=typed.join('')==W;const m=$('#m');m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Correct! ★':`Not quite. It's ${W}.`;if(ok){score++;star(1)}say(w);q++;setTimeout(next,1500)}};
+$('#u').onclick=()=>{if(!used.length||typed.length==W.length)return;used.pop().disabled=false;typed.pop();sl[typed.length].textContent=''};$('#h').onclick=()=>say(w)};next()}},
+
+past:{n:'Past tense race',run(){let t=60,score=0,timer;scr.innerHTML=`<h2>Past tense race</h2><p class="how">Choose the past form. How many can you get in 60 seconds?</p><div class="bar"><i id="bar" style="width:100%"></i></div><div class="row" style="justify-content:space-between"><b>Time: <span id="tm">60</span>s</b><b>Score: <span id="sc">0</span></b></div><div id="q"></div><div class="msg" id="m"></div>`;
+const ask=()=>{const [b,p]=PAST[Math.random()*PAST.length|0];const wrong=sh([b+'ed',b.replace(/e$/,'')+'ed',...PAST.map(x=>x[1]).filter(x=>x!=p)]).filter((x,i,a)=>x!=p&&a.indexOf(x)==i).slice(0,3);$('#q').innerHTML=`<p class="big pop" style="text-align:center;margin-top:16px">${b} → ?</p><div class="opts">${sh([p,...wrong]).map(o=>`<button class="b" data-o="${o}">${o}</button>`).join('')}</div>`;
+$('#q').querySelector('.opts').onclick=e=>{const btn=e.target.closest('button');if(!btn||t<=0)return;const ok=btn.dataset.o==p;const m=$('#m');m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Yes! ★':`${b} → ${p}`;if(ok){score++;$('#sc').textContent=score;star(1)}ask()}};
+ask();timer=setInterval(()=>{t--;$('#tm')?($('#tm').textContent=t,$('#bar').style.width=t/60*100+'%'):clearInterval(timer);if(t<=0){clearInterval(timer);done(`Time's up! You got ${score} past verbs right.`,()=>G.past.run())}},1000);G.past.stop=()=>clearInterval(timer)}},
+
+story:{n:'Listen & complete',run(){const parts=['Anna ',['got'],' up at 8 o’clock on Saturday. She ',['had'],' breakfast with her brother. Then she ',['went'],' to the shop by bus. She wanted a camera. She ',['saw'],' a red one and a black one. Her brother ',['said'],' the black one was better, so she ',['chose'],' it. She ',['bought'],' some batteries too, and she ',['took'],' lots of photos in the park!'];
+const bank=sh(parts.filter(p=>Array.isArray(p)).map(p=>p[0]));const text=parts.map(p=>Array.isArray(p)?p[0]:p).join('');
+scr.innerHTML=`<h2>Listen & complete</h2><p class="how">Listen to the story. Choose the missing past verbs, then check.</p><div class="row"><button class="b" id="l">🔊 Listen</button><button class="b" id="ck">✓ Check</button></div><p class="story" id="st">${parts.map((p,i)=>Array.isArray(p)?`<select data-a="${p[0]}" aria-label="gap"><option value="">…</option>${bank.map(o=>`<option>${o}</option>`).join('')}</select>`:p).join('')}</p><div class="msg" id="m"></div>`;
+$('#l').onclick=()=>say(text);$('#ck').onclick=()=>{let ok=0;const s=[...scr.querySelectorAll('select')];s.forEach(x=>{const r=x.value==x.dataset.a;x.className=r?'ok':'bad';ok+=r});const m=$('#m');m.className='msg '+(ok==s.length?'ok':'bad');m.textContent=`${ok} / ${s.length} correct`+(ok==s.length?' ★★★':'. Red ones need another try.');if(ok==s.length&&!G.story.got){G.story.got=1;star(3)}}}},
+
+riddle:{n:'What is it?',run(){const R=sh([['You can listen to music on this.','mp3'],['People catch these in the sea.','fish'],['You can write or read this message on a computer.','email'],['These are green and there are lots of them in a forest.','trees'],['This has all the streets in a town or city on it.','map'],['You can turn this on and get information from the internet.','laptop'],['You can take photos with this.','camera'],['You can call your friends on this.','mobile'],['You press this to turn a computer on.','button'],['You can read books on this, but it is not paper.','ebook'],['You click this to move around the computer screen.','mouse'],['You can watch a film on this round disc.','dvd'],['You look at this to see pictures on a computer.','screen'],['You download this to play a game on a tablet.','app']]).slice(0,8);let q=0,score=0;const name=k=>V.find(v=>v[0]==k)[1];
+const next=()=>{if(q==R.length)return done(`You got ${score} of ${R.length} riddles.`,()=>G.riddle.run());const [c,a]=R[q];const opts=sh([a,...sh(V.map(v=>v[0]).filter(k=>k!=a)).slice(0,3)]);
+scr.innerHTML=`<h2>What is it?</h2><p class="how">Read the clue and tap the right picture. ${q+1} of ${R.length}.</p><p class="big pop" style="font-size:clamp(24px,4.5vw,34px)">${c}</p><div class="grid" id="g" style="margin-top:16px">${opts.map(k=>`<button class="tile" data-k="${k}">${svg(k)}<span>${name(k)}</span></button>`).join('')}</div><div class="msg" id="m"></div>`;
+$('#g').onclick=e=>{const b=e.target.closest('.tile');if(!b||scr.dataset.lock)return;scr.dataset.lock=1;const ok=b.dataset.k==a;b.classList.add(ok?'ok':'bad');if(!ok)scr.querySelector(`[data-k="${a}"]`).classList.add('ok');const m=$('#m');m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Correct! ★':`It's ${name(a)}.`;if(ok){score++;star(1)}q++;setTimeout(()=>{delete scr.dataset.lock;next()},1400)}};next()}},
+
+travel:{n:'How did they go?',run(){const P=['the park','school','the beach','the zoo','the cinema','Grandma’s house','the shop','the island'];const kids=['Mary','Tom','Lily','Peter','Anna','John'];const Q=sh(P).slice(0,6).map(p=>{const t=T[Math.random()*T.length|0];const k=kids[Math.random()*kids.length|0];return [`${k} went to ${p} ${t[0]=='walk'?'on foot. ' + k + ' walked':'by '+t[1]}.`,t[0]]});let q=0,score=0;
+const next=()=>{if(q==Q.length)return done(`You got ${score} of ${Q.length} right.`,()=>G.travel.run());const [s,a]=Q[q];
+scr.innerHTML=`<h2>How did they go?</h2><p class="how">Listen, then tap how they travelled. ${q+1} of ${Q.length}.</p><div class="row"><button class="b" id="l">🔊 Listen</button><button class="b" id="sh">Show the words</button></div><p id="tx" style="font-weight:800;min-height:28px"></p><div class="grid" id="g">${T.map(([k,w])=>`<button class="tile" data-k="${k}">${svg(k)}<span>${w}</span></button>`).join('')}</div><div class="msg" id="m"></div>`;
+$('#l').onclick=()=>say(s);$('#sh').onclick=()=>$('#tx').textContent=s;setTimeout(()=>say(s),300);
+$('#g').onclick=e=>{const b=e.target.closest('.tile');if(!b||scr.dataset.lock)return;scr.dataset.lock=1;const ok=b.dataset.k==a;b.classList.add(ok?'ok':'bad');if(!ok)scr.querySelector(`[data-k="${a}"]`).classList.add('ok');$('#tx').textContent=s;const m=$('#m');m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Correct! ★':'Listen again next time!';if(ok){score++;star(1)}q++;setTimeout(()=>{delete scr.dataset.lock;next()},1800)}};next()}},
+
+chat:{n:'Chat choice',run(){const C=[['Lily','I got a new tablet for my birthday!',['Wow, that’s great!','What’s the matter?','Give me a pen!']],['John','Where did you get it from?',['The shop in Duck Street.','On Monday morning.','No, it’s for me.']],['John','Can you play games on it?',['Yes, you can.','I like to read.','It’s Tuesday.']],['John','What colour did you choose?',['I chose a blue one!','I read two books.','I’m thirsty.']],['Lily','Would you like to come and watch a film on it?',['Good idea!','Here you are!','See you yesterday!']],['John','Did you buy a camera too?',['No, I didn’t.','It’s small and white.','Yes, I can.']]];let q=0,score=0,log='';
+const next=()=>{if(q==C.length)return done(`You chose ${score} of ${C.length} best answers.`,()=>G.chat.run());const [who,line,ans]=C[q];const other=who=='Lily'?'John':'Lily';
+scr.innerHTML=`<h2>Chat choice</h2><p class="how">Lily and John are talking. Choose the best answer for ${other}.</p><div class="chat">${log}<div class="bub pop"><b>${who}</b>${line}</div></div><div class="opts" id="o">${sh(ans).map(a=>`<button class="b">${a}</button>`).join('')}</div><div class="msg" id="m"></div>`;
+$('#o').onclick=e=>{const b=e.target.closest('button');if(!b||scr.dataset.lock)return;scr.dataset.lock=1;const ok=b.textContent==ans[0];b.classList.add(ok?'ok':'bad');[...$('#o').children].find(x=>x.textContent==ans[0]).classList.add('ok');const m=$('#m');m.className='msg '+(ok?'ok':'bad');m.textContent=ok?'Perfect! ★':`Best answer: "${ans[0]}"`;if(ok){score++;star(1)}log+=`<div class="bub"><b>${who}</b>${line}</div><div class="bub r"><b>${other}</b>${ans[0]}</div>`;q++;setTimeout(()=>{delete scr.dataset.lock;next()},1500)}};next()}}
+};
+
+const keys=Object.keys(G);
+$('#picker').innerHTML=keys.map(k=>`<button role="tab" id="tab-${k}" data-k="${k}" aria-selected="false">${G[k].n}</button>`).join('');
+const open=k=>{G.past.stop&&G.past.stop();try{speechSynthesis.cancel()}catch(e){}delete scr.dataset.lock;document.querySelectorAll('#picker button').forEach(b=>b.setAttribute('aria-selected',b.dataset.k==k));G[k].run();if(location.hash.slice(1)!=k)history.replaceState(null,'','#'+k)};
+$('#picker').onclick=e=>{const b=e.target.closest('button');if(b)open(b.dataset.k)};
+$('#picker').onkeydown=e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=keys.indexOf(document.activeElement.dataset.k);const n=keys[(i+(e.key=='ArrowRight'?1:keys.length-1))%keys.length];open(n);$('#tab-'+n).focus();$('#tab-'+n).scrollIntoView({block:'nearest',inline:'nearest'})};
+const h=location.hash.slice(1);open(keys.includes(h)?h:'learn');
+}
+</script>
+</body>
+</html>

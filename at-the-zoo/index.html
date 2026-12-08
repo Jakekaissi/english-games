@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>At the Zoo Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: cheerful classroom game show, big friendly targets, short instructions
+   IDEA: a zoo map whose empty enclosures fill with animals as you answer
+   PICTURE: the illustrated zoo itself, at the top, is the game board
+   COLOUR and TYPE: jungle green field, sunshine yellow, coral accent; Fredoka titles, Nunito body
+   LAYOUT: game first, then a tabbed workbook of six practice exercises */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff7e2,#0f2419);--ink:light-dark(#1c2a21,#f4f0df);--soft:light-dark(#5b6b60,#b9c4b6);
+--card:light-dark(#ffffff,#183427);--line:light-dark(#eadfbf,#2b4a3a);
+--green:#1e6b3c;--leaf:#2f8f4e;--sun:#ffc93c;--coral:#ff6b4a;--ok:#2f9e57;--bad:#e0483a;--chip:light-dark(#fff3cf,#244536)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.band{background:var(--green);color:#fff8e0;padding-bottom:18px}
+header h1{font-size:clamp(34px,6vw,52px)}
+header h1 span{color:var(--sun)}
+header p{margin:.4em 0 0;max-width:62ch;color:#d8ecd9}
+button{font:inherit;cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:8px 16px;font-weight:800;color:inherit}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.btn{background:var(--sun);color:#2b2200;box-shadow:0 3px 0 #d39b10}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #d39b10}
+.ghost{background:transparent;border:2px solid var(--line)}
+#game{background:linear-gradient(var(--green) 0 120px,var(--bg) 120px)}
+.board{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:22px;align-items:stretch}
+.zoo{background:var(--card);border-radius:24px;overflow:hidden;box-shadow:0 10px 30px #0003}
+.zoo svg{display:block;width:100%;height:auto}
+.slot .pop{transform-box:fill-box;transform-origin:center bottom;animation:pop .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.quiz{background:var(--card);border-radius:24px;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px #0002}
+.stats{display:flex;gap:10px;flex-wrap:wrap;font-weight:800;color:var(--soft)}
+.stats b{color:var(--ink)}
+.tag{display:inline-block;background:var(--chip);border-radius:99px;padding:2px 12px;font-size:14px;font-weight:800}
+#q{font-size:clamp(22px,3vw,28px);font-family:Fredoka,sans-serif;font-weight:600;min-height:2.3em}
+.opts{display:grid;gap:10px}
+.opt{background:var(--chip);text-align:left;font-size:19px;border:2px solid transparent;padding:12px 16px}
+.opt:hover{border-color:var(--sun)}
+.opt.right{background:var(--ok);color:#fff}.opt.wrong{background:var(--bad);color:#fff}
+#fb{min-height:1.6em;font-weight:800}
+.ok{color:var(--ok)}.no{color:var(--bad)}
+.fact{background:light-dark(#e9f6ec,#1d4030);border-radius:14px;padding:10px 14px;font-weight:700}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 22px}
+.tabs button{background:var(--card);border:2px solid var(--line)}
+.tabs button[aria-selected=true]{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{background:var(--card);border-radius:24px;padding:clamp(18px,3vw,32px);box-shadow:0 6px 20px #0001}
+.panel h3{font-size:28px;margin-bottom:6px}
+.panel .how{color:var(--soft);margin:0 0 16px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.row label{font-weight:800;min-width:6.5em}
+input[type=text],select{font:inherit;font-size:17px;min-height:44px;border:2px solid var(--line);border-radius:12px;padding:6px 10px;background:var(--bg);color:var(--ink);flex:1}
+input.right,select.right{border-color:var(--ok);background:light-dark(#e6f6ea,#1c3f2b)}
+input.wrong,select.wrong{border-color:var(--bad);background:light-dark(#fde8e5,#4a2422)}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.score{font-weight:800;font-size:19px}
+.story{background:var(--chip);border-radius:18px;padding:16px 20px;max-width:70ch}
+.tf{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.tf .b{display:flex;gap:6px}
+.tf button{background:var(--chip);border:2px solid transparent;min-width:64px}
+.tf button.sel{border-color:var(--ink)}
+.corr{grid-column:1/-1;font-weight:700;color:var(--ok)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
+.tile{background:var(--chip);font-size:21px;font-family:Fredoka,sans-serif;min-height:64px;border:2px solid transparent}
+.tile.sel{border-color:var(--coral)}.tile.done{background:var(--ok);color:#fff;opacity:.85}
+.tile.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.pic{border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:10px}
+.pic svg{width:100%;height:auto;background:light-dark(#eaf6fb,#163246);border-radius:12px}
+.line{min-height:64px;border:2px dashed var(--line);border-radius:16px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chip{background:var(--chip);border:2px solid var(--line);font-size:19px}
+.buckets{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin-top:14px}
+.bucket{background:var(--bg);border:3px solid var(--line);border-radius:18px;padding:12px;min-height:150px;text-align:left;display:block;width:100%;font-weight:500}
+.bucket h4{margin:0 0 8px;font:600 21px Fredoka,sans-serif}
+.bucket .chip{margin:3px}
+.chip.right{background:var(--ok);color:#fff}.chip.wrong{background:var(--bad);color:#fff}
+.chip.sel{border-color:var(--coral);background:light-dark(#ffe0d8,#5a2c22)}
+.opinion{margin-top:24px;border-top:2px dashed var(--line);padding-top:18px}
+#opOut{font:600 24px Fredoka,sans-serif;margin:10px 0}
+footer{color:var(--soft);font-size:14px;text-align:center;padding:20px 16px 40px}
+@media(max-width:760px){.board{grid-template-columns:minmax(0,1fr)}#game{background:linear-gradient(var(--green) 0 80px,var(--bg) 80px)}}
+@media(max-width:520px){.buckets{grid-template-columns:minmax(0,1fr)}.row label{min-width:0;flex-basis:100%}}
+@media(prefers-reduced-motion:reduce){.slot .pop,.tile.shake{animation:none}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="dol" viewBox="0 0 100 100"><g transform="rotate(-15 50 55)"><ellipse cx="50" cy="56" rx="36" ry="16" fill="#4aa3df"/><ellipse cx="54" cy="62" rx="26" ry="8" fill="#d8eef9"/><path d="M84 52l13 5-13 5z" fill="#4aa3df"/><path d="M42 43l8-17 9 19z" fill="#3a8cc4"/><path d="M17 56L3 44l3 25z" fill="#3a8cc4"/><circle cx="72" cy="51" r="3.2" fill="#1b1b1b"/></g></symbol></svg>
+
+<header class="band"><div class="wrap">
+  <h1>At the <span>Zoo</span></h1>
+  <p>Unit 7 practice: superlatives (the biggest, the most exciting), past simple irregular verbs, out of / into / around / along, and the <b>oo</b> sounds in <i>zoo</i> and <i>good</i>.</p>
+</div></header>
+
+<section class="band" id="game" aria-label="Zoo quiz game"><div class="wrap board">
+  <div class="zoo"><svg id="zoo" viewBox="0 0 800 400" role="img" aria-label="Zoo map with eight enclosures"></svg></div>
+  <div class="quiz">
+    <h2 style="font-size:32px">Open the zoo!</h2>
+    <div class="stats"><span>Animals <b id="sA">0</b>/8</span><span>Oops <b id="sO">0</b></span><span id="qType" class="tag">Superlatives</span></div>
+    <div id="q" aria-live="polite"></div>
+    <div class="opts" id="opts"></div>
+    <div id="fb" aria-live="polite"></div>
+    <div id="fact" class="fact" hidden></div>
+    <div class="actions" style="margin-top:auto"><button class="btn" id="next" hidden>Next question</button><button class="ghost" id="restart">Start again</button></div>
+  </div>
+</div></section>
+
+<section class="band" style="padding-top:8px" aria-label="Practice exercises"><div class="wrap">
+  <h2 style="font-size:clamp(30px,4vw,42px)">Practice workbook</h2>
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <div id="panels"></div>
+</div></section>
+<footer>Original practice activities written for the Unit 7 topics. Tap the speaker buttons to hear words (uses your device's voice).</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const say=t=>{try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.speak(u)}catch(e){}};
+
+/* ---------- animals ---------- */
+const E=(x,y,g)=>`<circle cx="${x-g}" cy="${y}" r="6" fill="#fff"/><circle cx="${x+g}" cy="${y}" r="6" fill="#fff"/><circle cx="${x-g+1}" cy="${y+1}" r="3.2" fill="#1b1b1b"/><circle cx="${x+g+1}" cy="${y+1}" r="3.2" fill="#1b1b1b"/>`;
+const mane=()=>{let m='';for(let i=0;i<12;i++){const a=i*Math.PI/6;m+=`<circle cx="${(50+34*Math.cos(a)).toFixed(1)}" cy="${(54+34*Math.sin(a)).toFixed(1)}" r="12" fill="#b8571a"/>`}return m};
+const ANIMALS=[
+ {n:'Lion',fact:'Lions are the loudest big cats. You can hear a roar 8 km away!',svg:()=>mane()+`<circle cx="50" cy="54" r="34" fill="#c8661f"/><circle cx="50" cy="56" r="25" fill="#f4b63a"/><ellipse cx="50" cy="67" rx="12" ry="8" fill="#fde3a1"/>${E(50,50,10)}<path d="M45 61h10l-5 6z" fill="#5a2a0c"/>`},
+ {n:'Elephant',fact:'Elephants are the biggest animals on land.',svg:()=>`<ellipse cx="20" cy="50" rx="20" ry="27" fill="#8996a8"/><ellipse cx="80" cy="50" rx="20" ry="27" fill="#8996a8"/><ellipse cx="22" cy="50" rx="12" ry="18" fill="#e6a9b5"/><ellipse cx="78" cy="50" rx="12" ry="18" fill="#e6a9b5"/><circle cx="50" cy="46" r="26" fill="#a7b2c2"/><path d="M42 58c0 22 4 34 16 34 5 0 6-7 2-8-8-2-8-12-8-26z" fill="#a7b2c2"/>${E(50,42,11)}`},
+ {n:'Giraffe',fact:'Giraffes are the tallest animals in the world.',svg:()=>`<path d="M40 12v16M60 12v16" stroke="#9c6a2b" stroke-width="5" stroke-linecap="round"/><circle cx="40" cy="11" r="5" fill="#7a4e1d"/><circle cx="60" cy="11" r="5" fill="#7a4e1d"/><ellipse cx="22" cy="36" rx="11" ry="6" fill="#f2c14e"/><ellipse cx="78" cy="36" rx="11" ry="6" fill="#f2c14e"/><ellipse cx="50" cy="50" rx="24" ry="28" fill="#f6c94f"/><circle cx="35" cy="32" r="5" fill="#c58a3a"/><circle cx="65" cy="36" r="6" fill="#c58a3a"/><circle cx="57" cy="25" r="4" fill="#c58a3a"/><ellipse cx="50" cy="70" rx="17" ry="12" fill="#e8b071"/><circle cx="44" cy="70" r="2.4" fill="#5a3a16"/><circle cx="56" cy="70" r="2.4" fill="#5a3a16"/>${E(50,46,11)}`},
+ {n:'Tiger',fact:'Tigers are the biggest cats in the world.',svg:()=>`<circle cx="26" cy="26" r="11" fill="#e8781e"/><circle cx="74" cy="26" r="11" fill="#e8781e"/><circle cx="26" cy="26" r="5" fill="#fff3e0"/><circle cx="74" cy="26" r="5" fill="#fff3e0"/><circle cx="50" cy="54" r="32" fill="#f28a24"/><ellipse cx="38" cy="68" rx="14" ry="11" fill="#fff6e8"/><ellipse cx="62" cy="68" rx="14" ry="11" fill="#fff6e8"/><path d="M50 24v12M42 26l2 9M58 26l-2 9M20 50h10M21 58h8M80 50H70M79 58h-8" stroke="#2a1a10" stroke-width="3.5" stroke-linecap="round"/>${E(50,50,12)}<path d="M45 61h10l-5 6z" fill="#e2637a"/>`},
+ {n:'Dolphin',fact:'Dolphins are some of the cleverest animals in the sea.',svg:()=>`<use href="#dol" x="0" y="0" width="100" height="100"/>`},
+ {n:'Parrot',fact:'Parrots are some of the most colourful birds.',svg:()=>`<path d="M50 60c-8 14-6 30 0 36 6-6 8-22 0-36z" fill="#e63f3f"/><ellipse cx="50" cy="60" rx="23" ry="27" fill="#2f86e0"/><ellipse cx="39" cy="65" rx="10" ry="17" fill="#1f5fae"/><circle cx="50" cy="33" r="20" fill="#3b97f0"/><path d="M53 33c12 0 16 9 9 17-2-6-6-8-12-8z" fill="#ffc53d"/><circle cx="44" cy="28" r="6" fill="#fff"/><circle cx="45" cy="29" r="3.2" fill="#1b1b1b"/>`},
+ {n:'Bear',fact:'Polar bears are the biggest bears.',svg:()=>`<circle cx="26" cy="26" r="13" fill="#7a4b2a"/><circle cx="74" cy="26" r="13" fill="#7a4b2a"/><circle cx="26" cy="26" r="6" fill="#c08a5e"/><circle cx="74" cy="26" r="6" fill="#c08a5e"/><circle cx="50" cy="54" r="32" fill="#8b5a33"/><ellipse cx="50" cy="68" rx="15" ry="12" fill="#d6a679"/><ellipse cx="50" cy="63" rx="6" ry="4.5" fill="#2a1a10"/>${E(50,48,12)}`},
+ {n:'Baboon',fact:'Baboons are some of the biggest monkeys.',svg:()=>`<circle cx="50" cy="48" r="34" fill="#8c7a58"/><circle cx="17" cy="48" r="9" fill="#d9a3a3"/><circle cx="83" cy="48" r="9" fill="#d9a3a3"/><ellipse cx="50" cy="66" rx="16" ry="20" fill="#e78c8f"/><ellipse cx="45" cy="77" rx="2.5" ry="3.5" fill="#6b2a2f"/><ellipse cx="55" cy="77" rx="2.5" ry="3.5" fill="#6b2a2f"/>${E(50,40,11)}`}
+];
+const pos=i=>({x:24+(i%4)*192,y:96+Math.floor(i/4)*150});
+function drawZoo(filled){
+  let s=`<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3f4"/><stop offset="1" stop-color="#d9f2fb"/></linearGradient></defs>
+  <rect width="800" height="400" fill="url(#sky)"/><circle cx="720" cy="44" r="28" fill="#ffd54a"/>
+  <g fill="#fff" opacity=".9"><ellipse cx="120" cy="40" rx="44" ry="14"/><ellipse cx="150" cy="30" rx="26" ry="14"/><ellipse cx="470" cy="34" rx="36" ry="11"/></g>
+  <path d="M0 110q120-50 240 0t260 0 300-10V400H0z" fill="#6cc070"/><path d="M0 130q200-40 400 0t400 0V400H0z" fill="#4fa95a"/>
+  <path d="M0 250h800v18H0z" fill="#e9cf91"/>
+  <g><rect x="290" y="62" width="220" height="34" rx="10" fill="#7a4b2a"/><text x="400" y="86" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="22" font-weight="700" fill="#ffe9a8">CITY ZOO</text></g>`;
+  ANIMALS.forEach((a,i)=>{const p=pos(i),on=i<filled;
+    s+=`<g class="slot" transform="translate(${p.x} ${p.y})"><rect width="172" height="138" rx="16" fill="${on?'#fff6dc':'#e9f3e1'}" stroke="#2f6b3f" stroke-width="3"/>`;
+    s+=on?`<g class="${i===filled-1?'pop':''}"><g transform="translate(41 4) scale(.9)">${a.svg()}</g></g>`
+         :`<text x="86" y="76" text-anchor="middle" font-family="Fredoka,sans-serif" font-size="46" font-weight="700" fill="#9cc29a">?</text>`;
+    for(let k=0;k<9;k++)s+=`<rect x="${6+k*20}" y="96" width="5" height="40" rx="2" fill="#7a4b2a" opacity=".7"/>`;
+    s+=`<rect x="4" y="100" width="164" height="5" fill="#7a4b2a" opacity=".7"/><rect x="36" y="112" width="100" height="22" rx="8" fill="${on?'#ffc93c':'#cfe0c9'}"/><text x="86" y="128" text-anchor="middle" font-family="Nunito,sans-serif" font-weight="800" font-size="14" fill="#2b2200">${on?a.n:'Empty'}</text></g>`});
+  $('#zoo').innerHTML=s;
+}
+
+/* ---------- game questions ---------- */
+const Q=[
+['Superlatives','The cheetah is ___ land animal.','the quickest','the quicker','the most quick'],
+['Superlatives','Blue whales are ___ animals in the world.','the biggest','the bigest','the most big'],
+['Superlatives','I think tigers are ___ animals.','the most beautiful','the beautifulest','the more beautiful'],
+['Superlatives','Dolphins are ___ than monkeys.','cleverer','cleverest','the cleverest'],
+['Superlatives','good → ___','the best','the goodest','the better'],
+['Superlatives','exciting → ___','the most exciting','the excitingest','the more exciting'],
+['Superlatives','ugly → ___','the ugliest','the uglyest','the uglier'],
+['Superlatives','dangerous → ___','the most dangerous','the dangerousest','the more dangerous'],
+['Superlatives','A mouse is one of ___ animals.','the smallest','the most small','the smaller'],
+['Superlatives','My brother is ___ at football in our family.','the best','the most good','the goodest'],
+['Past simple','Yesterday we ___ to the zoo.','went','goed','go'],
+['Past simple','The lizard ___ a fly.','caught','catched','catch'],
+['Past simple','Dad ___ us to the zoo in his car.','drove','drived','drive'],
+['Past simple','The dolphin ___ around the pool.','swam','swimmed','swims'],
+['Past simple','The lion ___ all afternoon.','slept','sleeped','sleep'],
+['Past simple','I ___ a picture of the giraffe.','drew','drawed','draw'],
+['Past simple','The keeper ___ fish to the dolphins.','fed','feeded','feed'],
+['Past simple','The parrot ___ into the tree.','flew','flied','fly'],
+['Past simple','We ___ a toy parrot at the shop.','bought','buyed','buy'],
+['Past simple','She ___ an ice cream by the lake.','ate','eated','eat'],
+['Past simple','Grandma ___ on a bench.','sat','sitted','sit'],
+['Past simple','The monkeys ___ up the tree.','ran','runned','run'],
+['Past simple','We ___ a baby elephant!','saw','seed','see'],
+['Past simple','My cousin ___ with us to the zoo.','came','comed','come'],
+['Questions','What did he ___?','buy','bought','buys'],
+['Questions','He ___ buy an ice cream.','didn’t','don’t','wasn’t'],
+['Questions','___ you see the tigers?','Did','Do','Was'],
+['Questions','Where ___ the children go?','did','do','went'],
+['Prepositions','The dolphin jumped ___ the water and up into the air.','out of','into','along'],
+['Prepositions','The dolphin jumped back ___ the pool. Splash!','into','out of','along'],
+['Prepositions','The fish swam ___ the round pool, again and again.','around','into','out of'],
+['Prepositions','The ducks swam ___ the long river.','along','out of','into'],
+['Sounds','Which word has the same sound as zoo?','blue','good','foot'],
+['Sounds','Which word has the same sound as good?','wood','moon','flew'],
+['Sounds','Which word has the same oo as foot?','stood','baboon','food'],
+['Sounds','Which word rhymes with flew?','blue','wood','look']
+];
+let deck=[],cur=null,got=0,oops=0,locked=false;
+function newGame(){deck=shuffle(Q);got=0;oops=0;drawZoo(0);ask()}
+function ask(){
+  if(!deck.length)deck=shuffle(Q);
+  cur=deck.pop();locked=false;
+  $('#qType').textContent=cur[0];$('#q').textContent=cur[1];
+  $('#opts').innerHTML=shuffle(cur.slice(2)).map(o=>`<button class="opt">${o}</button>`).join('');
+  $('#fb').textContent='';$('#fact').hidden=true;$('#next').hidden=true;
+  $('#sA').textContent=got;$('#sO').textContent=oops;
+}
+$('#opts').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||locked)return;locked=true;
+  const right=b.textContent===cur[2];
+  [...$('#opts').children].forEach(x=>{if(x.textContent===cur[2])x.classList.add('right')});
+  if(right){got++;drawZoo(got);const a=ANIMALS[got-1];
+    $('#fb').innerHTML=`<span class="ok">Great! The ${a.n.toLowerCase()} is in the zoo.</span>`;
+    $('#fact').textContent=a.fact;$('#fact').hidden=false;}
+  else{oops++;b.classList.add('wrong');$('#fb').innerHTML=`<span class="no">Not quite. The answer is “${cur[2]}”.</span>`}
+  $('#sA').textContent=got;$('#sO').textContent=oops;
+  if(got>=8){const stars=oops===0?3:oops<4?2:1;
+    $('#q').textContent=`You opened the zoo! ${'★'.repeat(stars)}${'☆'.repeat(3-stars)}`;
+    $('#opts').innerHTML='';$('#fb').innerHTML=`<span class="ok">All 8 animals with ${oops} oops.</span>`;
+    $('#next').hidden=false;$('#next').textContent='Play again';}
+  else{$('#next').hidden=false;$('#next').textContent='Next question';$('#next').focus()}
+});
+$('#next').onclick=()=>got>=8?newGame():ask();
+$('#restart').onclick=newGame;
+newGame();
+
+/* ---------- workbook ---------- */
+const TABS=[['sup','Superlatives'],['read','Read & correct'],['pairs','Verb pairs'],['prep','Prepositions'],['build','Build it'],['sound','Sound sort']];
+$('#tabs').innerHTML=TABS.map(([id,t],i)=>`<button role="tab" id="t-${id}" aria-selected="${i===0}" data-t="${id}">${t}</button>`).join('');
+$('#panels').innerHTML=TABS.map(([id],i)=>`<div class="panel" role="tabpanel" id="p-${id}" ${i?'hidden':''}></div>`).join('');
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  for(const x of $('#tabs').children)x.setAttribute('aria-selected',x===b);
+  for(const p of $('#panels').children)p.hidden=p.id!=='p-'+b.dataset.t});
+
+/* 1 superlatives */
+const SUP=[['quick','the quickest'],['big','the biggest'],['small','the smallest'],['long','the longest'],['loud','the loudest'],['clever','the cleverest'],['ugly','the ugliest'],['good','the best'],['exciting','the most exciting'],['beautiful','the most beautiful'],['dangerous','the most dangerous'],['boring','the most boring']];
+const OPA=['shark','bear','kangaroo','rabbit','tiger','dolphin','snake','giraffe'],OPJ=['beautiful','exciting','boring','clever','ugly','dangerous','big','quick'];
+const supOf=w=>(SUP.find(s=>s[0]===w)||[])[1];
+$('#p-sup').innerHTML=`<h3>Make it the most!</h3><p class="how">Write the superlative. Short words add <b>-est</b>, long words use <b>the most</b>. Watch out for <i>big</i>, <i>ugly</i> and <i>good</i>!</p>
+<div class="grid2">${SUP.map(([w],i)=>`<div class="row"><label for="s${i}">${w}</label><input type="text" id="s${i}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="the ..."></div>`).join('')}</div>
+<div class="actions"><button class="btn" id="supC">Check</button><button class="ghost" id="supR">Clear</button><span class="score" id="supS" aria-live="polite"></span></div>
+<div class="opinion"><h3 style="font-size:24px">What do you think?</h3><p class="how">Choose an animal and a word. Then say your sentence to a friend.</p>
+<div class="row"><select id="opA" aria-label="Animal">${OPA.map(a=>`<option>${a}</option>`).join('')}</select><select id="opJ" aria-label="Adjective">${OPJ.map(a=>`<option>${a}</option>`).join('')}</select><button class="ghost" id="opSay">Hear it</button></div>
+<div id="opOut"></div></div>`;
+const norm=v=>{v=v.toLowerCase().replace(/\s+/g,' ').trim();return v&&!v.startsWith('the ')?'the '+v:v};
+$('#supC').onclick=()=>{let n=0;SUP.forEach(([w,a],i)=>{const el=$('#s'+i),ok=norm(el.value)===a;n+=ok;el.className=ok?'right':'wrong';if(!ok)el.title='Answer: '+a});
+  $('#supS').textContent=`${n} / ${SUP.length}`+(n===SUP.length?' Perfect!':' Red ones: try again.')};
+$('#supR').onclick=()=>{SUP.forEach((_,i)=>{const el=$('#s'+i);el.value='';el.className='';el.title=''});$('#supS').textContent=''};
+const opSent=()=>`I think the ${$('#opA').value} is ${supOf($('#opJ').value)}.`;
+const opShow=()=>$('#opOut').textContent=opSent();
+$('#opA').onchange=$('#opJ').onchange=opShow;$('#opSay').onclick=()=>say(opSent());opShow();
+
+/* 2 read & correct */
+const TF=[['Maya went to the zoo with her mum.',0,'Maya went to the zoo with her grandad.'],['The giraffes are the tallest animals in the zoo.',1],['The biggest elephant sprayed water at the visitors.',1],['The loudest animals were the lions.',0,'The loudest animals were the monkeys.'],['The smallest animal Maya saw was a mouse.',0,'The smallest animal Maya saw was a frog.'],['Maya thinks the penguins are the funniest animals.',1]];
+$('#p-read').innerHTML=`<h3>Read and correct</h3><p class="how">Read Maya's zoo diary. Is each sentence true or false?</p>
+<div class="story"><b>Maya's zoo diary</b><br>Last Saturday I went to the city zoo with my grandad. First we saw the giraffes. They're the tallest animals in the zoo. Then we watched the elephants. The biggest one sprayed water at the visitors! The loudest animals were the monkeys. They screamed all morning. The smallest animal I saw was a tiny green frog. I think the penguins are the funniest animals because they walk like little waiters.</div>
+<div id="tfL">${TF.map((t,i)=>`<div class="tf" data-i="${i}"><span>${i+1}. ${t[0]}</span><span class="b"><button data-v="1">True</button><button data-v="0">False</button></span><span class="corr" hidden></span></div>`).join('')}</div>
+<div class="actions"><button class="btn" id="tfC">Check</button><button class="ghost" id="tfR">Clear</button><span class="score" id="tfS" aria-live="polite"></span></div>`;
+$('#tfL').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;for(const x of b.parentNode.children)x.classList.toggle('sel',x===b)});
+$('#tfC').onclick=()=>{let n=0;document.querySelectorAll('#tfL .tf').forEach(r=>{const t=TF[r.dataset.i],s=r.querySelector('.sel'),c=r.querySelector('.corr');
+  const ok=s&&+s.dataset.v===t[1];n+=!!ok;r.querySelectorAll('.b button').forEach(x=>{x.style.background='';if(+x.dataset.v===t[1])x.style.background=ok?'var(--ok)':'';});
+  if(s&&!ok)s.style.background='var(--bad)';c.hidden=t[1]===1;if(!t[1])c.textContent='→ '+t[2]});
+  $('#tfS').textContent=`${n} / ${TF.length}`};
+$('#tfR').onclick=()=>{document.querySelectorAll('#tfL button').forEach(x=>{x.classList.remove('sel');x.style.background=''});document.querySelectorAll('#tfL .corr').forEach(c=>c.hidden=true);$('#tfS').textContent=''};
+
+/* 3 verb pairs */
+const VERBS=[['draw','drew'],['come','came'],['drive','drove'],['see','saw'],['swim','swam'],['sleep','slept'],['go','went'],['fly','flew'],['buy','bought'],['sit','sat'],['catch','caught'],['eat','ate'],['run','ran'],['feed','fed']];
+$('#p-pairs').innerHTML=`<h3>Verb pairs</h3><p class="how">Tap a verb, then tap its past simple partner. Example: <b>go</b> + <b>went</b>.</p>
+<div class="tiles" id="tiles"></div><div class="actions"><button class="btn" id="pN">New set</button><span class="score" id="pS" aria-live="polite"></span></div>`;
+let pSel=null,pDone=0,pTries=0;
+function pairsNew(){const set=shuffle(VERBS).slice(0,6);pSel=null;pDone=0;pTries=0;
+  $('#tiles').innerHTML=shuffle(set.flatMap((p,i)=>[[p[0],i],[p[1],i]])).map(([w,i])=>`<button class="tile" data-k="${i}">${w}</button>`).join('');$('#pS').textContent='0 / 6 pairs'}
+$('#tiles').addEventListener('click',e=>{const b=e.target.closest('.tile');if(!b||b.classList.contains('done'))return;say(b.textContent);
+  if(!pSel){pSel=b;b.classList.add('sel');return}
+  if(pSel===b){b.classList.remove('sel');pSel=null;return}
+  pTries++;
+  if(pSel.dataset.k===b.dataset.k){pSel.className=b.className='tile done';pDone++}
+  else{for(const x of [pSel,b]){x.classList.remove('sel');x.classList.add('shake');setTimeout(()=>x.classList.remove('shake'),400)}}
+  pSel=null;$('#pS').textContent=pDone===6?`All 6 pairs in ${pTries} tries!`:`${pDone} / 6 pairs`});
+$('#pN').onclick=pairsNew;pairsNew();
+
+/* 4 prepositions */
+const arrow='stroke="#ff6b4a" stroke-width="4" fill="none" stroke-linecap="round" marker-end="url(#ah)"';
+const AH=`<defs><marker id="ah" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5 0 10z" fill="#ff6b4a"/></marker></defs>`;
+const tub='<path d="M30 80h140l-10 34H40z" fill="#c78a4a"/><rect x="34" y="74" width="132" height="12" rx="4" fill="#3a8cc4"/>';
+const PREP=[
+ ['out of','The dolphin jumped ___ the water.',`${tub}<path d="M90 76q-10-30 10-46" ${arrow}/><use href="#dol" x="96" y="6" width="56" height="56"/>`],
+ ['into','The dolphin dived ___ the pool.',`${tub}<path d="M60 20q30-6 40 48" ${arrow}/><g transform="rotate(60 60 26)"><use href="#dol" x="30" y="0" width="56" height="56"/></g>`],
+ ['around','The dolphin swam ___ the pool.',`<circle cx="100" cy="64" r="50" fill="#3a8cc4"/><path d="M100 26a38 38 0 1 1-32 18" stroke="#fff" stroke-width="4" fill="none" stroke-dasharray="7 6" marker-end="url(#ah)"/><use href="#dol" x="76" y="40" width="48" height="48"/>`],
+ ['along','The dolphin swam ___ the river.',`<rect x="0" y="48" width="200" height="40" fill="#3a8cc4"/><path d="M20 98h150" ${arrow}/><use href="#dol" x="60" y="34" width="60" height="60"/>`]];
+const PO=['out of','into','around','along'];
+$('#p-prep').innerHTML=`<h3>Where did the dolphin go?</h3><p class="how">Look at the arrow. Choose <b>out of</b>, <b>into</b>, <b>around</b> or <b>along</b>.</p>
+<div class="pics">${shuffle(PREP.map((p,i)=>[p,i])).map(([p,i])=>`<div class="pic"><svg viewBox="0 0 200 128" aria-hidden="true">${AH}${p[2]}</svg><label for="pp${i}">${p[1].replace('___','<b>___</b>')}</label><select id="pp${i}"><option value="">Choose...</option>${PO.map(o=>`<option>${o}</option>`).join('')}</select></div>`).join('')}</div>
+<div class="actions"><button class="btn" id="ppC">Check</button><span class="score" id="ppS" aria-live="polite"></span></div>`;
+$('#ppC').onclick=()=>{let n=0;PREP.forEach((p,i)=>{const s=$('#pp'+i),ok=s.value===p[0];n+=ok;s.className=ok?'right':'wrong'});$('#ppS').textContent=`${n} / 4`+(n===4?' Brilliant!':'')};
+
+/* 5 sentence builder */
+const SENT=['What did he buy?','He bought a toy parrot.','He didn’t buy an ice cream.','Where did the children go?','The lizard caught a fly.','Did you see the dolphins?','We didn’t feed the lions.','The parrot flew into the tree.','Which animal did she like the best?'];
+let bi=0,bOrder=[];
+$('#p-build').innerHTML=`<h3>Build the sentence</h3><p class="how">Tap the words in the right order. Tap a word in your sentence to send it back.</p>
+<p class="tag" id="bN"></p><div class="line" id="bLine" aria-label="Your sentence"></div><div class="chips" id="bChips"></div>
+<div class="actions"><button class="btn" id="bC">Check</button><button class="ghost" id="bHear">Hear it</button><button class="ghost" id="bNext">Next sentence</button><span class="score" id="bS" aria-live="polite"></span></div>`;
+function bLoad(){const w=SENT[bi].split(' ');let s;do{s=shuffle(w)}while(w.length>1&&s.join(' ')===SENT[bi]);
+  $('#bChips').innerHTML=s.map(x=>`<button class="chip">${x}</button>`).join('');$('#bLine').innerHTML='';$('#bS').textContent='';$('#bN').textContent=`Sentence ${bi+1} of ${SENT.length}`}
+const move=(from,to)=>e=>{const b=e.target.closest('.chip');if(b){b.classList.remove('right','wrong');$(to).append(b)}};
+$('#bChips').addEventListener('click',move('#bChips','#bLine'));$('#bLine').addEventListener('click',move('#bLine','#bChips'));
+$('#bC').onclick=()=>{const t=[...$('#bLine').children].map(c=>c.textContent).join(' ');
+  if($('#bChips').children.length){$('#bS').innerHTML='<span class="no">Use all the words.</span>';return}
+  const ok=t===SENT[bi];[...$('#bLine').children].forEach(c=>c.classList.add(ok?'right':'wrong'));
+  $('#bS').innerHTML=ok?'<span class="ok">Correct!</span>':'<span class="no">Try again. Tap words to move them.</span>';if(ok)say(SENT[bi])};
+$('#bHear').onclick=()=>say(SENT[bi]);$('#bNext').onclick=()=>{bi=(bi+1)%SENT.length;bLoad()};bLoad();
+
+/* 6 sound sort */
+const SW=[['zoo',0],['baboon',0],['flew',0],['blue',0],['new',0],['food',0],['moon',0],['threw',0],['good',1],['stood',1],['foot',1],['wood',1],['book',1],['look',1]];
+$('#p-sound').innerHTML=`<h3>Sound sort</h3><p class="how">Tap a word to hear it, then tap the box it belongs in. Long <b>oo</b> like <i>zoo</i>, or short <b>oo</b> like <i>good</i>?</p>
+<div class="chips" id="swPool"></div>
+<div class="buckets"><button class="bucket" id="bk0" data-b="0"><h4>oo as in zoo</h4><span class="in"></span></button><button class="bucket" id="bk1" data-b="1"><h4>oo as in good</h4><span class="in"></span></button></div>
+<div class="actions"><button class="btn" id="swC">Check</button><button class="ghost" id="swR">Start again</button><span class="score" id="swS" aria-live="polite"></span></div>`;
+let swSel=null;
+function swNew(){$('#swPool').innerHTML=shuffle(SW).map(([w,b])=>`<span class="chip" role="button" tabindex="0" data-b="${b}" style="display:inline-flex;align-items:center;min-height:44px;padding:6px 14px;border-radius:14px;font-weight:800;cursor:pointer">${w}</span>`).join('');
+  document.querySelectorAll('.bucket .in').forEach(x=>x.innerHTML='');swSel=null;$('#swS').textContent=''}
+const pick=c=>{if(swSel)swSel.classList.remove('sel');swSel=c===swSel?null:c;if(swSel){c.classList.add('sel');c.classList.remove('right','wrong')}say(c.textContent)};
+document.addEventListener('click',e=>{const c=e.target.closest('#p-sound .chip');if(c){e.stopPropagation();pick(c);return}
+  const bk=e.target.closest('.bucket');if(bk&&swSel){swSel.classList.remove('sel');bk.querySelector('.in').append(swSel);swSel=null}});
+$('#swPool').parentNode.addEventListener('keydown',e=>{const c=e.target.closest('.chip');if(c&&(e.key==='Enter'||e.key===' ')){e.preventDefault();pick(c)}});
+$('#swC').onclick=()=>{let n=0,placed=0;[0,1].forEach(b=>$('#bk'+b).querySelectorAll('.chip').forEach(c=>{placed++;const ok=+c.dataset.b===b;n+=ok;c.classList.toggle('right',ok);c.classList.toggle('wrong',!ok)}));
+  $('#swS').textContent=`${n} / ${SW.length} right`+(placed<SW.length?` (${SW.length-placed} words left)`:'')+(n===SW.length?' Super ears!':'')};
+$('#swR').onclick=swNew;swNew();
+}
+</script>
+</body>
+</html>

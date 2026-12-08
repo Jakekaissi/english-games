@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 10 Practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: friendly, clear homework checker for 11–13 year olds
+   IDEA: a town walk: each part is a stop, the score is a bus ticket filling up
+   PICTURE: the live score ticket at the top and the exercises themselves
+   COLOUR and TYPE: city blue ground, cream cards, bus yellow accent; Fredoka + Nunito
+   LAYOUT: one calm column, sticky score bar, part cards with Check buttons */
+:root{color-scheme:light dark;--bg:light-dark(#2456a6,#0f1d3a);--card:light-dark(#fff8ea,#1b2232);--ink:light-dark(#1b1f2a,#eef1f7);--soft:light-dark(#5d6474,#aab3c5);
+--line:light-dark(#e6d9bf,#353f55);--paper:light-dark(#fff,#121826);--sun:#ffc93c;--ok:#16a34a;--no:#e5484d;--blue:light-dark(#2456a6,#7fa8ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:12px max(4vw,14px);display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.top h1{font-size:clamp(22px,4vw,32px)}
+.ticket{margin-left:auto;display:flex;align-items:center;gap:10px;background:var(--sun);color:#1b1f2a;border-radius:14px;padding:6px 14px;font-weight:800}
+.ticket b{font:700 24px Fredoka}
+.meter{width:120px;height:10px;background:rgba(0,0,0,.15);border-radius:9px;overflow:hidden}.meter i{display:block;height:100%;background:#1b1f2a;width:0;transition:width .4s}
+main{max-width:860px;margin:0 auto;padding:18px max(4vw,14px) 60px;display:grid;gap:18px}
+.card{background:var(--card);border-radius:22px;padding:clamp(16px,3vw,28px);box-shadow:0 6px 0 rgba(0,0,0,.18)}
+.card h2{font-size:clamp(22px,3vw,28px);color:var(--blue)}
+.card h3{font-size:19px;margin:18px 0 6px}
+.lead{color:var(--soft);margin:6px 0 0}
+.name{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+input,select,textarea{font:16px Nunito,sans-serif;color:var(--ink);background:var(--paper);border:2px solid var(--line);border-radius:10px;padding:8px 10px;min-height:44px}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.it{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.it:last-child{border-bottom:0}
+.it .n{font:700 16px Fredoka;color:var(--soft);width:1.6em;flex:none}
+.it input{flex:1 1 160px;max-width:340px}
+.it input.short{flex:0 1 150px}
+.it.wide input{max-width:none;flex:1 1 100%}
+.it .fb{font-weight:800;font-size:15px;flex-basis:100%;padding-left:2.2em}
+.ok input,.ok select{border-color:var(--ok);background:light-dark(#eafbef,#10291b)}
+.no input,.no select{border-color:var(--no);background:light-dark(#fdecec,#2e1416)}
+.ok .fb{color:var(--ok)}.no .fb{color:var(--no)}
+.opts{display:inline-flex;gap:6px;flex-wrap:wrap}
+.opts button{border:2px solid var(--line);background:var(--paper);color:var(--ink);border-radius:10px;padding:6px 12px;min-height:40px;font:inherit;font-weight:800;cursor:pointer}
+.opts button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.ok .opts button[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.no .opts button[aria-pressed=true]{background:var(--no);border-color:var(--no)}
+.box{background:var(--paper);border:2px dashed var(--line);border-radius:14px;padding:10px 14px;font-weight:800;margin:8px 0}
+table{border-collapse:collapse;width:100%;margin:8px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 8px;text-align:left}th{background:var(--paper)}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;align-items:center}
+.btn{font:800 17px Nunito;border:0;border-radius:14px;min-height:46px;padding:8px 18px;cursor:pointer;background:var(--sun);color:#1b1f2a;box-shadow:0 4px 0 #c9931a}
+.btn.alt{background:var(--line);color:var(--ink);box-shadow:none}
+.score{font:700 20px Fredoka;color:var(--blue)}
+textarea{width:100%;min-height:150px}
+.checks label{display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:800}
+.checks input{min-height:0;width:20px;height:20px;accent-color:var(--ok)}
+.done{text-align:center}
+.done .big{font:700 clamp(40px,8vw,64px) Fredoka;color:var(--blue)}
+@media(max-width:560px){.ticket{margin-left:0}.it .fb{padding-left:0}}
+@media(prefers-reduced-motion:reduce){.meter i{transition:none}}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>Unit 10 · Around Town practice</h1>
+  <div class="ticket" aria-live="polite">🎫 <b id="tot">0 / 0</b><div class="meter"><i id="meter"></i></div></div>
+</div>
+<main id="main">
+  <section class="card">
+    <h2>Before you start</h2>
+    <p class="lead">Do each part, then press <b>Check</b>. Wrong answers turn red: try again! Use <b>Show answers</b> only at the end.</p>
+    <div class="name"><label for="nm"><b>Your name:</b></label><input id="nm" placeholder="Name and class"></div>
+  </section>
+</main>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>' '+String(s).toLowerCase().replace(/[’‘`]/g,"'").replace(/[.!?,]/g,' ')
+  .replace(/\bcan't\b/g,'cannot').replace(/\bwon't\b/g,'will not').replace(/n't\b/g,' not').replace(/'m\b/g,' am').replace(/'re\b/g,' are')
+  .replace(/\b(he|she|it|that|what|where|who|there)'s\b/g,'$1 is').replace(/'d love/g,' would love').replace(/\s+/g,' ').trim()+' ';
+const PLACES=['concert hall','car park','shopping mall','bus station','police station','post office','football stadium','sports centre'];
+/* item types: t:'in' (text, a: accepted answers) | 'sel' (dropdown, o: options, a) | 'ch' (choice buttons, o, a) | 'has' (text, must contain one of each group) */
+const PARTS=[
+ {h:'Part 1 – Places in a town',sub:[
+  {h:'A. Choose the place.',items:[
+   {t:'sel',q:'You go here to send a letter or buy stamps.',o:PLACES,a:'post office'},
+   {t:'sel',q:'Fans sing and shout here at the weekend.',o:PLACES,a:'football stadium'},
+   {t:'sel',q:'You can play tennis, swim or do gym here.',o:PLACES,a:'sports centre'},
+   {t:'sel',q:'You wait here for the number 12 bus.',o:PLACES,a:'bus station'},
+   {t:'sel',q:'Drivers leave their cars here when they go shopping.',o:PLACES,a:'car park'},
+   {t:'sel',q:'My favourite band is playing here on Saturday night.',o:PLACES,a:'concert hall'},
+   {t:'sel',q:'There are more than 100 shops and a cinema here.',o:PLACES,a:'shopping mall'},
+   {t:'sel',q:"Someone stole my bike, so I'm going here to tell an officer.",o:PLACES,a:'police station'}]},
+  {h:'B. Things in town: finish the compound noun.',box:'stop · crossing · lights · bin · lamp · lane · machine · meter',items:[
+   {t:'in',q:'traffic',a:['lights'],s:1},{t:'in',q:'bus',a:['stop'],s:1},{t:'in',q:'zebra',a:['crossing'],s:1},{t:'in',q:'street',a:['lamp'],s:1},
+   {t:'in',q:'rubbish',a:['bin'],s:1},{t:'in',q:'cash',a:['machine'],s:1},{t:'in',q:'parking',a:['meter'],s:1},{t:'in',q:'cycle',a:['lane'],s:1}]},
+  {h:'C. Complete with a compound noun from B.',items:[
+   {t:'in',q:'Stop! The ___ are red.',a:['traffic lights']},
+   {t:'in',q:'Please put your empty can in the ___.',a:['rubbish bin']},
+   {t:'in',q:'I need some money. Is there a ___ near here?',a:['cash machine']},
+   {t:'in',q:'Ride your bike in the ___, not on the road.',a:['cycle lane']},
+   {t:'in',q:"Cross the road at the ___. It's safer.",a:['zebra crossing']},
+   {t:'in',q:"We waited at the ___ for twenty minutes, but the bus didn't come.",a:['bus stop']}]}]},
+ {h:'Part 2 – be going to',sub:[
+  {h:'A. Write the correct form of be going to + verb.',items:[
+   {t:'in',q:'I ___ (start) a blog about football.',a:["'m going to start","am going to start"]},
+   {t:'in',q:'My sister ___ (learn) to play the guitar.',a:["'s going to learn","is going to learn"]},
+   {t:'in',q:'We ___ (not / watch) so much TV this year.',a:["aren't going to watch","are not going to watch","'re not going to watch"]},
+   {t:'in',q:'Tom and Annie ___ (visit) their grandparents on Sunday.',a:['are going to visit',"'re going to visit"]},
+   {t:'in',q:'He ___ (not / eat) junk food anymore.',a:["isn't going to eat","is not going to eat","'s not going to eat"]},
+   {t:'in',q:'___ you going to tidy your room tonight?',a:['are'],s:1}]},
+  {h:'B. Write the question.',items:[
+   {t:'in',w:1,q:'you / play sport / this week?',a:['are you going to play sport this week?']},
+   {t:'in',w:1,q:'Sara / have a holiday / this year?',a:['is sara going to have a holiday this year?']},
+   {t:'in',w:1,q:'your parents / buy a new car?',a:['are your parents going to buy a new car?']}]},
+  {h:'C. Short answers.',items:[
+   {t:'in',q:'Are you going to play? (✓) Yes, …',a:['yes, i am','i am']},
+   {t:'in',q:"Is Ben going to do his homework? (✗) No, …",a:["no, he isn't","he isn't","no, he's not"]},
+   {t:'in',q:'Are your parents going to come? (✓) Yes, …',a:['yes, they are','they are']}]}]},
+ {h:'Part 3 – Present continuous for arrangements',sub:[
+  {h:"A. Look at Mia's diary. Finish the sentences.",table:'<table><tr><th>Day</th><th>Morning</th><th>Afternoon / evening</th></tr><tr><td>Friday</td><td>–</td><td>have dinner with Dad</td></tr><tr><td>Saturday</td><td>play tennis at the sports centre</td><td>go to Dan\'s party</td></tr><tr><td>Sunday</td><td>visit Grandma</td><td>meet Lily at the shopping mall</td></tr></table>',items:[
+   {t:'has',w:1,q:'On Friday evening, Mia …',g:[['is having dinner']],m:'is having dinner with her dad'},
+   {t:'has',w:1,q:'On Saturday morning, she …',g:[['is playing tennis']],m:'is playing tennis at the sports centre'},
+   {t:'has',w:1,q:'On Saturday afternoon, she …',g:[["is going to dan's party"]],m:"is going to Dan's party"},
+   {t:'has',w:1,q:'On Sunday morning, she …',g:[['is visiting']],m:'is visiting Grandma'},
+   {t:'has',w:1,q:'On Sunday afternoon, she …',g:[['is meeting lily']],m:'is meeting Lily at the shopping mall'}]},
+  {h:'B. Complete the conversation.',items:[
+   {t:'in',q:'Kenny: What ___ you doing on Saturday?',a:['are'],s:1},
+   {t:'in',q:"Olivia: I ___ (not do) anything in the morning.",a:["'m not doing","am not doing"]},
+   {t:'in',q:'In the afternoon I ___ (go) to the concert hall.',a:["'m going","am going"]},
+   {t:'in',q:'Kenny: Paul and I ___ (play) football in the morning.',a:['are playing',"'re playing"]},
+   {t:'in',q:'Olivia: Where ___ you meeting?',a:['are'],s:1},
+   {t:'in',q:'Kenny: We ___ (meet) at the bus station at ten.',a:["'re meeting",'are meeting']}]},
+  {h:'C. be going to or present continuous? Choose the best option.',items:[
+   {t:'ch',q:"I've decided. I ___ Spanish next year.",o:["'m going to learn","'m learning"],a:"'m going to learn"},
+   {t:'ch',q:"We ___ to Da Nang at 7:30 on Friday. We've got the tickets!",o:["'re going to fly","'re flying"],a:"'re flying"},
+   {t:'ch',q:'My brother ___ a doctor one day.',o:['is going to be','is being'],a:'is going to be'},
+   {t:'ch',q:'___ to my party on Saturday? It starts at 6.',o:['Are you coming','Are you going to come'],a:'Are you coming'}]}]},
+ {h:'Part 4 – Adverbs',sub:[
+  {h:'A. Write the adverb.',items:[
+   {t:'in',q:'slow →',a:['slowly'],s:1},{t:'in',q:'careful →',a:['carefully'],s:1},{t:'in',q:'loud →',a:['loudly'],s:1},{t:'in',q:'easy →',a:['easily'],s:1},
+   {t:'in',q:'good →',a:['well'],s:1},{t:'in',q:'quiet →',a:['quietly'],s:1},{t:'in',q:'fast →',a:['fast'],s:1},{t:'in',q:'bad →',a:['badly'],s:1}]},
+  {h:'B. Adjective or adverb?',items:[
+   {t:'ch',q:'The bus driver drives very ___.',o:['careful','carefully'],a:'carefully'},
+   {t:'ch',q:'The concert was really ___.',o:['loud','loudly'],a:'loud'},
+   {t:'ch',q:'Please speak ___ in the post office.',o:['quiet','quietly'],a:'quietly'},
+   {t:'ch',q:'Our team played ___ on Saturday.',o:['good','well'],a:'well'},
+   {t:'ch',q:'The shopping mall is very ___ at the weekend.',o:['busy','busily'],a:'busy'},
+   {t:'ch',q:'Run ___! The bus is leaving!',o:['fast','fastly'],a:'fast'}]}]},
+ {h:'Part 5 – Inviting and making arrangements',sub:[
+  {h:'A. Put the conversation in order (1–6).',items:[
+   {t:'sel',q:'Ben: Oh, OK. What about Sunday afternoon?',o:['1','2','3','4','5','6'],a:'3'},
+   {t:'sel',q:"Lucy: I'm sorry, I can't. I'm visiting my grandparents on Saturday.",o:['1','2','3','4','5','6'],a:'2'},
+   {t:'sel',q:'Ben: Would you like to go to the sports centre with me on Saturday?',o:['1','2','3','4','5','6'],a:'1'},
+   {t:'sel',q:'Lucy: Great! See you on Sunday.',o:['1','2','3','4','5','6'],a:'6'},
+   {t:'sel',q:"Lucy: Sunday afternoon? I'd love to. What time?",o:['1','2','3','4','5','6'],a:'4'},
+   {t:'sel',q:"Ben: Let's meet at the bus station at two.",o:['1','2','3','4','5','6'],a:'5'}]},
+  {h:'B. Reply. Accept (✓) or refuse with an arrangement (✗).',items:[
+   {t:'has',w:1,q:'Would you like to go to the cinema tonight? (✓)',g:[['would love to','that would be great','yes']],m:"I'd love to. That would be great!"},
+   {t:'has',w:1,q:"Do you want to play football on Saturday? (✗ – go to Dan's party)",g:[['sorry','cannot','busy'],["am going to dan's party"]],m:"I'm sorry, I can't. I'm going to Dan's party."},
+   {t:'has',w:1,q:'Would you like to come to my house after school? (✗ – do homework with Sara)',g:[['sorry','cannot','busy'],['am doing']],m:"I'm sorry, I can't. I'm doing my homework with Sara."},
+   {t:'has',w:1,q:'Do you want to go to a burger bar on Sunday? (✓)',g:[['would love to','that would be great','yes']],m:"I'd love to. That would be great!"}]},
+  {h:'C. Write an invitation.',items:[
+   {t:'has',w:1,q:'Invite a friend to go to the football stadium on Saturday.',g:[['would you like to','do you want to'],['stadium']],m:'Would you like to go to the football stadium with me on Saturday?'}]}]},
+];
+let total=0;PARTS.forEach(p=>p.sub.forEach(s=>total+=s.items.length));
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const ansText=it=>it.t==='has'?it.m:Array.isArray(it.a)?(/^'/.test(it.a[0])?it.a[0]:cap(it.a[0])):it.a;
+function itemHTML(it,id){
+  const q=esc(it.q);let f='';
+  if(it.t==='sel')f=`<select id="${id}" aria-label="Answer"><option value="">choose…</option>${it.o.map(o=>`<option>${esc(o)}</option>`).join('')}</select>`;
+  else if(it.t==='ch')f=`<span class="opts" id="${id}">${it.o.map(o=>`<button type="button" aria-pressed="false">${esc(o)}</button>`).join('')}</span>`;
+  else f=`<input id="${id}" class="${it.s?'short':''}" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Answer">`;
+  return `<div class="it${it.w?' wide':''}" data-id="${id}"><span class="n"></span><span>${q}</span>${f}<span class="fb"></span></div>`;
+}
+const main=$('#main');let html='';
+PARTS.forEach((p,pi)=>{html+=`<section class="card" data-p="${pi}"><h2>${esc(p.h)}</h2>`;
+  p.sub.forEach((s,si)=>{html+=`<h3>${esc(s.h)}</h3>${s.box?`<div class="box">${esc(s.box)}</div>`:''}${s.table||''}`+s.items.map((it,ii)=>itemHTML(it,`q${pi}_${si}_${ii}`)).join('')});
+  html+=`<div class="acts"><button class="btn" data-check="${pi}">✓ Check</button><button class="btn alt" data-show="${pi}">Show answers</button><span class="score" id="sc${pi}"></span></div></section>`});
+html+=`<section class="card"><h2>Part 6 – Writing: my weekend</h2><p class="lead">Write a message (50–70 words) to a friend. Tick each box when you've done it.</p>
+<textarea id="wr" aria-label="Your message"></textarea><p class="lead" id="wc">0 words</p>
+<div class="checks"><label><input type="checkbox"> One arrangement this weekend (present continuous)</label><label><input type="checkbox"> One thing I'm going to do this year (be going to)</label><label><input type="checkbox"> An invitation with a place in town</label><label><input type="checkbox"> At least one adverb</label></div>
+<div class="acts"><button class="btn" id="cp">Copy my work for my teacher</button><span class="score" id="cpm"></span></div></section>
+<section class="card done" id="fin" hidden><div class="big" id="finb"></div><p class="lead" id="finl"></p></section>`;
+main.insertAdjacentHTML('beforeend',html);
+$$('.card[data-p]').forEach(c=>{let n=0;c.querySelectorAll('h3').forEach(h=>{n=0;let el=h.nextElementSibling;while(el&&el.tagName!=='H3'&&!el.classList.contains('acts')){if(el.classList.contains('it'))el.querySelector('.n').textContent=(++n)+'.';el=el.nextElementSibling}})});
+main.addEventListener('click',e=>{const b=e.target.closest('.opts button');if(b){b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));b.closest('.it').classList.remove('ok','no')}});
+main.addEventListener('input',e=>{const it=e.target.closest('.it');if(it)it.classList.remove('ok','no')});
+const getItem=id=>{const[,pi,si,ii]=id.match(/q(\d+)_(\d+)_(\d+)/).map(Number);return PARTS[pi].sub[si].items[ii]};
+function val(id,it){if(it.t==='ch'){const b=$(`#${id} [aria-pressed=true]`);return b?b.textContent:''}return $('#'+id).value}
+function right(it,v){if(!String(v).trim())return false;const n=norm(v);
+  if(it.t==='sel'||it.t==='ch')return v===it.a;
+  if(it.t==='in')return it.a.some(a=>{const an=norm(a);return an===n||(an.trim().split(' ').length>1&&n.endsWith(an))});
+  return it.g.every(gr=>gr.some(k=>n.includes(norm(k).trim())))}
+const scores={};
+function check(pi){let ok=0,n=0;$$(`.card[data-p="${pi}"] .it`).forEach(el=>{const id=el.dataset.id,it=getItem(id),v=val(id,it),r=right(it,v);n++;if(r)ok++;
+  el.classList.toggle('ok',r);el.classList.toggle('no',!r);el.querySelector('.fb').textContent=r?'✓ Great!':(String(v).trim()?'✗ Try again':'✗ Answer this one')});
+  scores[pi]=ok;$('#sc'+pi).textContent=`${ok} / ${n}${ok===n?' 🎉':''}`;upd()}
+function show(pi){$$(`.card[data-p="${pi}"] .it`).forEach(el=>{const it=getItem(el.dataset.id);if(!el.classList.contains('ok'))el.querySelector('.fb').textContent='Answer: '+ansText(it)})}
+function upd(){const s=Object.values(scores).reduce((a,b)=>a+b,0);$('#tot').textContent=`${s} / ${total}`;$('#meter').style.width=(100*s/total)+'%';
+  if(Object.keys(scores).length===PARTS.length){$('#fin').hidden=false;const pc=Math.round(100*s/total);$('#finb').textContent=(pc>=90?'🏆 ':pc>=70?'⭐ ':'💪 ')+pc+'%';
+    $('#finl').textContent=($('#nm').value?$('#nm').value+': ':'')+`${s} out of ${total}. `+(pc>=90?'Brilliant work!':pc>=70?'Good job! Fix the red ones and check again.':'Keep going! Fix the red answers and check again.')}}
+main.addEventListener('click',e=>{const c=e.target.closest('[data-check]'),s=e.target.closest('[data-show]');if(c)check(+c.dataset.check);if(s)show(+s.dataset.show)});
+$('#wr').addEventListener('input',e=>{const w=e.target.value.trim().split(/\s+/).filter(Boolean).length;$('#wc').textContent=w+' words'+(w>=50&&w<=70?' ✓':'')});
+$('#cp').onclick=async()=>{const s=Object.values(scores).reduce((a,b)=>a+b,0);const t=`${$('#nm').value||'Student'} – Unit 10 practice: ${s}/${total}\n\nMy weekend:\n${$('#wr').value}`;
+  try{await navigator.clipboard.writeText(t);$('#cpm').textContent='Copied! Paste it in a message to your teacher.'}catch(e){$('#cpm').textContent='Copy did not work. Select your text and copy it.'}};
+upd();window.__P=PARTS;
+}
+</script>
+</body>
+</html>

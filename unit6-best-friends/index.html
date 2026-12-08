@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 6 Best Friends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: warm, playful classroom, clear for 10–13 year olds
+   IDEA: a friendship-bracelet sticker book; each game is a page you earn a bead on
+   PICTURE: the live game board itself, under a bead bracelet that fills as you score
+   COLOUR and TYPE: sunflower yellow ground, deep teal ink, coral accent; Baloo 2 + Nunito
+   LAYOUT: tab row of pages, one game board per page, big tappable tiles, stacks on phone */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffd84d,#0f3a40);--card:light-dark(#fffaf0,#14484f);--ink:light-dark(#0f3a40,#fff3cf);
+--soft:light-dark(#4d6f73,#b9d6d2);--coral:#ff6b57;--teal:light-dark(#127a7a,#5fd4c9);--line:light-dark(#0f3a4022,#fff3cf22);
+--good:light-dark(#1d8a4e,#6ee7a0);--bad:light-dark(#c4361f,#ff9a8a);--tile:light-dark(#fff,#1b5a62)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800;margin-bottom:6px}
+h3{font-size:22px;font-weight:800}
+.wrap{max-width:1100px;margin:0 auto;padding:clamp(20px,4vw,44px) max(4vw,16px)}
+header{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+.sub{color:var(--soft);font-weight:700;margin:6px 0 0}
+.score{background:var(--card);border-radius:18px;padding:10px 16px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.score b{display:block;font:800 32px/1 "Baloo 2",sans-serif;color:var(--coral)}
+.bracelet{margin:18px 0 6px;height:46px}
+.bracelet svg{width:100%;height:100%}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+nav a{flex:none;text-decoration:none;color:var(--ink);background:var(--card);padding:10px 16px;border-radius:999px;font-weight:800;min-height:44px;display:flex;align-items:center;box-shadow:0 3px 0 var(--line)}
+nav a[aria-current=page]{background:var(--ink);color:var(--bg)}
+nav a:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--coral);outline-offset:2px}
+.page{display:none;background:var(--card);border-radius:26px;padding:clamp(18px,3.5vw,36px);box-shadow:0 6px 0 var(--line)}
+.page.on{display:block}
+.lead{color:var(--soft);margin:0 0 18px;max-width:62ch}
+.grid3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin-bottom:24px}
+.rule{background:var(--tile);border-radius:18px;padding:18px;border:2px solid var(--line)}
+.rule p{margin:8px 0}.rule ul{margin:8px 0;padding-left:20px}
+.ex{color:var(--teal);font-weight:700}
+mark{background:var(--coral);color:#fff;border-radius:6px;padding:0 5px}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{font-family:"Baloo 2",sans-serif;font-size:18px}
+.scroll{overflow-x:auto;max-height:380px;overflow-y:auto;border-radius:14px;border:2px solid var(--line)}
+input[type=text]{font:inherit;font-size:17px;padding:10px 14px;border-radius:12px;border:2px solid var(--line);background:var(--tile);color:var(--ink);width:100%;max-width:340px;min-height:44px}
+button{font:800 17px Nunito,sans-serif;border:0;border-radius:14px;min-height:44px;padding:10px 18px;cursor:pointer;background:var(--ink);color:var(--bg)}
+button.alt{background:var(--tile);color:var(--ink);border:2px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:12px 0}
+.memory{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;max-width:640px}
+.mc{aspect-ratio:4/3;border-radius:16px;background:var(--teal);color:#fff;font:800 clamp(16px,3vw,22px) "Baloo 2",sans-serif;display:flex;align-items:center;justify-content:center;padding:4px;text-align:center;transition:transform .25s}
+.mc.up{background:var(--tile);color:var(--ink);border:2px solid var(--teal)}
+.mc.done{background:var(--good);color:#fff;border:0}
+.mc:not(.up):not(.done)::after{content:"?";font-size:30px;opacity:.6}
+.q{font:700 clamp(20px,3vw,26px)/1.35 Nunito,sans-serif;margin:8px 0 16px}
+.blank{display:inline-block;min-width:90px;border-bottom:3px solid var(--coral);text-align:center;color:var(--coral)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;max-width:640px}
+.opts button{background:var(--tile);color:var(--ink);border:2px solid var(--line);font-size:19px}
+.opts button.ok{background:var(--good);color:#fff;border-color:transparent}
+.opts button.no{background:var(--bad);color:#fff;border-color:transparent}
+.fb{min-height:28px;font-weight:800;margin:12px 0}
+.fb.ok{color:var(--good)}.fb.no{color:var(--bad)}
+.tray,.built{display:flex;flex-wrap:wrap;gap:8px;min-height:60px;padding:10px;border-radius:16px}
+.built{border:3px dashed var(--teal);margin-bottom:10px}
+.tray{background:var(--bg)}
+.tray button,.built button{background:var(--tile);color:var(--ink);border:2px solid var(--line);font-size:18px}
+.big{font:800 clamp(40px,8vw,64px)/1 "Baloo 2",sans-serif;color:var(--coral)}
+.race{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px;align-items:center;max-width:640px}
+.meter{height:14px;background:var(--line);border-radius:99px;overflow:hidden;margin:10px 0}
+.meter i{display:block;height:100%;background:var(--coral);width:100%;transition:width 1s linear}
+.end{background:var(--bg);border-radius:18px;padding:18px;margin-top:14px}
+.note{font-size:14px;color:var(--soft);margin-top:18px}
+@media(max-width:600px){header{grid-template-columns:1fr}.memory{grid-template-columns:repeat(3,minmax(0,1fr))}.race{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Unit 6 · Best Friends</h1>
+  <p class="sub">Review and games: past simple irregular verbs, possessive pronouns, double genitive</p></div>
+  <div class="score">Beads earned<b id="beads">0</b></div>
+</header>
+<div class="bracelet" aria-hidden="true"><svg id="brace" viewBox="0 0 1000 46" preserveAspectRatio="none"></svg></div>
+
+<nav id="nav">
+  <a href="#review">Review</a>
+  <a href="#verbs">Verb memory</a>
+  <a href="#pronouns">Pronoun pick</a>
+  <a href="#genitive">Sentence builder</a>
+  <a href="#race">Verb race</a>
+</nav>
+
+<section class="page" id="p-review">
+  <h2>Grammar review</h2>
+  <p class="lead">Read the three rules, then try the games. Every correct answer adds a bead to your friendship bracelet.</p>
+  <div class="grid3">
+    <div class="rule"><h3>1 · Past simple: irregular verbs</h3>
+      <p>Use it for finished actions in the past: <i>yesterday, last week, two days ago</i>.</p>
+      <p>Irregular verbs don't add <b>-ed</b>. Learn them by heart.</p>
+      <p class="ex">go → <mark>went</mark>: I went to Mai's house yesterday.</p>
+      <p>Negatives and questions use <b>did</b> + base verb:</p>
+      <p class="ex">She <mark>didn't come</mark>. <mark>Did</mark> you <mark>see</mark> him?</p></div>
+    <div class="rule"><h3>2 · Possessive pronouns</h3>
+      <p>They replace <b>adjective + noun</b>, so no noun comes after them.</p>
+      <table><tr><th>Adjective</th><th>Pronoun</th></tr>
+      <tr><td>my</td><td>mine</td></tr><tr><td>your</td><td>yours</td></tr><tr><td>his</td><td>his</td></tr><tr><td>her</td><td>hers</td></tr><tr><td>our</td><td>ours</td></tr><tr><td>their</td><td>theirs</td></tr></table>
+      <p class="ex">This is <mark>my</mark> book. → This book is <mark>mine</mark>.</p></div>
+    <div class="rule"><h3>3 · Double genitive</h3>
+      <p><b>a / an / one / two… + noun + of + possessive pronoun</b></p>
+      <p class="ex">Lan is <mark>a friend of mine</mark>. (= one of my friends)</p>
+      <p class="ex">I met <mark>a cousin of hers</mark>.</p>
+      <p>With a person's name or noun, add <b>'s</b>:</p>
+      <p class="ex">He's <mark>a classmate of my brother's</mark>.</p>
+      <p>Never: <s>a friend of me</s>, <s>a friend of my</s>.</p></div>
+  </div>
+  <h3>Irregular verb list</h3>
+  <div class="bar"><input type="text" id="vsearch" placeholder="Search a verb…" aria-label="Search verbs"><span id="vcount" class="sub"></span></div>
+  <div class="scroll"><table><thead><tr><th>Base form</th><th>Past simple</th><th>Example</th></tr></thead><tbody id="vtable"></tbody></table></div>
+</section>
+
+<section class="page" id="p-verbs">
+  <h2>Verb memory</h2>
+  <p class="lead">Flip two cards. Match each base verb with its past simple form.</p>
+  <div class="bar"><button id="mnew">New game</button><span class="sub" id="mstat"></span></div>
+  <div class="memory" id="mboard"></div>
+  <div class="fb" id="mfb"></div>
+</section>
+
+<section class="page" id="p-pronouns">
+  <h2>Pronoun pick</h2>
+  <p class="lead">Choose the right word. Careful: some gaps need an adjective (my, her…) and some need a pronoun (mine, hers…).</p>
+  <div class="sub" id="pprog"></div>
+  <div class="q" id="pq"></div>
+  <div class="opts" id="popts"></div>
+  <div class="fb" id="pfb"></div>
+  <div class="bar"><button id="pnext" hidden>Next</button></div>
+</section>
+
+<section class="page" id="p-genitive">
+  <h2>Sentence builder</h2>
+  <p class="lead">Tap the words in the right order to build a double genitive sentence. Tap a word in the box to send it back.</p>
+  <div class="sub" id="gprog"></div>
+  <p class="q" id="ghint" style="font-size:18px"></p>
+  <div class="built" id="gbuilt" aria-label="Your sentence"></div>
+  <div class="tray" id="gtray"></div>
+  <div class="bar"><button id="gcheck">Check</button><button class="alt" id="gskip">Skip</button></div>
+  <div class="fb" id="gfb"></div>
+</section>
+
+<section class="page" id="p-race">
+  <h2>Verb race</h2>
+  <p class="lead">You have 60 seconds. Type the past simple of each verb and press Enter. How many can you get?</p>
+  <div class="race">
+    <div>
+      <div class="big" id="rverb">ready?</div>
+      <div class="meter"><i id="rtime"></i></div>
+      <div class="bar"><input type="text" id="rin" placeholder="past simple…" aria-label="Past simple" autocomplete="off" autocapitalize="off" disabled><button id="rgo">Start</button></div>
+      <div class="fb" id="rfb"></div>
+    </div>
+    <div class="score">Correct<b id="rscore">0</b></div>
+  </div>
+  <div class="end" id="rend" hidden></div>
+</section>
+<p class="note">Made for Unit 6 review. Scores stay on this page only.</p>
+</div>
+
+<script>
+{
+const V=[["be","was / were","I was happy."],["become","became","They became friends."],["begin","began","The lesson began at 8."],["break","broke","He broke his pencil."],["bring","brought","She brought a cake."],["buy","bought","We bought a gift."],["catch","caught","I caught the ball."],["choose","chose","He chose the red one."],["come","came","My friend came over."],["do","did","We did our homework."],["draw","drew","She drew a picture."],["drink","drank","I drank some milk."],["drive","drove","Dad drove us to school."],["eat","ate","We ate pizza."],["fall","fell","He fell off his bike."],["feel","felt","I felt tired."],["find","found","She found her keys."],["fly","flew","The bird flew away."],["forget","forgot","I forgot my bag."],["get","got","He got a present."],["give","gave","She gave me a card."],["go","went","We went to the park."],["have","had","I had a great day."],["hear","heard","Did you hear that?"],["keep","kept","He kept a secret."],["know","knew","I knew the answer."],["leave","left","They left early."],["lose","lost","She lost her phone."],["make","made","We made a kite."],["meet","met","I met Nam last year."],["pay","paid","Mum paid for lunch."],["put","put","I put it on the desk."],["read","read","He read a comic."],["ride","rode","We rode our bikes."],["run","ran","She ran very fast."],["say","said","He said hello."],["see","saw","I saw a film."],["sell","sold","They sold lemonade."],["send","sent","She sent a message."],["sing","sang","We sang a song."],["sit","sat","I sat next to Linh."],["sleep","slept","He slept well."],["speak","spoke","She spoke English."],["spend","spent","I spent all my money."],["swim","swam","We swam in the sea."],["take","took","He took a photo."],["teach","taught","Ms Ha taught us."],["tell","told","She told a joke."],["think","thought","I thought about you."],["throw","threw","He threw the ball."],["understand","understood","I understood the story."],["wear","wore","She wore a hat."],["win","won","Our team won!"],["write","wrote","I wrote a letter."]];
+const PQ=[["This pencil is ___. I bought it yesterday.","mine",["my","mine","me"]],["That bike belongs to Tom. It's ___.","his",["he","him","his"]],["These books are Anna's. They're ___.","hers",["her","hers","she"]],["Is this ___ bag, or is it Ben's?","your",["your","yours","you"]],["The big house on the corner is ___.","ours",["our","ours","us"]],["Those toys belong to the twins. They're ___.","theirs",["their","theirs","them"]],["My hair is short, but Lisa's is long. ___ is long.","Hers",["Her","Hers","She's"]],["We have our tickets. Do you have ___?","yours",["your","yours","you"]],["Their garden is big, but ___ is small.","ours",["our","ours","we"]],["Ben lost ___ ball, so I lent him mine.","his",["him","his","he"]],["\"Whose jacket is this?\" \"It's ___. I wore it yesterday.\"","mine",["my","mine","I"]],["They forgot ___ umbrellas at school.","their",["their","theirs","them"]],["Sara is a friend of ___.","mine",["me","my","mine"]],["Is Minh a classmate of ___?","yours",["you","your","yours"]],["I met an old neighbour of ___ yesterday. (= one of their neighbours)","theirs",["them","their","theirs"]]];
+const GS=[["Sam is a friend of mine .","one of my friends"],["I met a cousin of hers yesterday .","one of her cousins"],["Is Mia a classmate of yours ?","one of your classmates"],["That is a favourite song of ours .","one of our favourite songs"],["Two friends of his came to the party .","two of his friends"],["She is an old neighbour of theirs .","one of their old neighbours"],["He is a teammate of my brother's .","one of my brother's teammates"],["A friend of mine lost her bag .","one of my friends"]];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let beads=0;const BC=["#ff6b57","#127a7a","#ffffff","#7c5cff","#2bb673","#ff9f1c"];
+function addBead(n=1){beads+=n;$("beads").textContent=beads;drawBrace()}
+function drawBrace(){const show=Math.min(beads,40);let s='<path d="M0 23 Q500 33 1000 23" stroke="currentColor" stroke-width="3" fill="none" opacity=".35"/>';for(let i=0;i<show;i++){const x=15+i*24.5,y=23+10*Math.sin(Math.PI*x/1000)*0.95;s+=`<circle cx="${x}" cy="${y}" r="10" fill="${BC[i%6]}" stroke="#0f3a40" stroke-width="2"/><circle cx="${x-3}" cy="${y-3}" r="3" fill="#fff" opacity=".6"/>`}if(beads>40)s+=`<text x="990" y="30" text-anchor="end" font-size="18" font-weight="800" fill="currentColor">+${beads-40}</text>`;$("brace").innerHTML=s}
+$("brace").style.color="var(--ink)";drawBrace();
+/* routing */
+const pages=["review","verbs","pronouns","genitive","race"];
+function route(){const h=location.hash.slice(1);const p=pages.includes(h)?h:"review";pages.forEach(n=>$("p-"+n).classList.toggle("on",n===p));document.querySelectorAll("nav a").forEach(a=>{if(a.getAttribute("href")==="#"+p)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")})}
+addEventListener("hashchange",route);route();
+/* verb table */
+function vt(){const q=$("vsearch").value.trim().toLowerCase();const r=V.filter(v=>!q||v[0].includes(q)||v[1].includes(q));$("vtable").innerHTML=r.map(v=>`<tr><td><b>${esc(v[0])}</b></td><td class="ex">${esc(v[1])}</td><td>${esc(v[2])}</td></tr>`).join("");$("vcount").textContent=r.length+" verbs"}
+$("vsearch").addEventListener("input",vt);vt();
+/* memory */
+let mOpen=[],mDone=0,mTries=0,mCards=[];
+function mNew(){const pick=shuf(V.filter(v=>v[0]!=="be"&&v[0]!==v[1])).slice(0,6);mCards=shuf(pick.flatMap((v,i)=>[{t:v[0],k:i},{t:v[1],k:i}]));mOpen=[];mDone=0;mTries=0;$("mfb").textContent="";$("mfb").className="fb";$("mboard").innerHTML=mCards.map((c,i)=>`<button class="mc" data-i="${i}" aria-label="Hidden card"></button>`).join("");mStat()}
+function mStat(){$("mstat").textContent=`Pairs: ${mDone}/6 · Tries: ${mTries}`}
+$("mboard").addEventListener("click",e=>{const b=e.target.closest(".mc");if(!b||b.classList.contains("up")||b.classList.contains("done")||mOpen.length===2)return;const c=mCards[+b.dataset.i];b.classList.add("up");b.textContent=c.t;b.setAttribute("aria-label",c.t);mOpen.push(b);if(mOpen.length===2){mTries++;const[a,d]=mOpen;if(mCards[+a.dataset.i].k===mCards[+d.dataset.i].k){a.classList.add("done");d.classList.add("done");mOpen=[];mDone++;addBead();$("mfb").className="fb ok";$("mfb").textContent=`Match! ${a.textContent} / ${d.textContent}`;if(mDone===6){$("mfb").textContent=`All pairs found in ${mTries} tries. Press New game to play again.`}}else{$("mfb").className="fb no";$("mfb").textContent="Not a pair, try again.";setTimeout(()=>{mOpen.forEach(x=>{x.classList.remove("up");x.textContent="";x.setAttribute("aria-label","Hidden card")});mOpen=[]},900)}mStat()}});
+$("mnew").addEventListener("click",mNew);mNew();
+/* pronouns */
+let pList=shuf(PQ),pi=0,pScore=0,pLocked=false;
+function pShow(){if(pi>=pList.length){$("pq").textContent=`Finished! You got ${pScore} out of ${pList.length}.`;$("popts").innerHTML="";$("pfb").textContent="";$("pnext").hidden=false;$("pnext").textContent="Play again";$("pprog").textContent="";return}const[q,a,o]=pList[pi];pLocked=false;$("pprog").textContent=`Question ${pi+1} of ${pList.length} · Score ${pScore}`;$("pq").innerHTML=esc(q).replace("___",'<span class="blank">?</span>');$("popts").innerHTML=shuf(o).map(x=>`<button data-v="${esc(x)}">${esc(x)}</button>`).join("");$("pfb").textContent="";$("pnext").hidden=true;$("pnext").textContent="Next"}
+$("popts").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||pLocked)return;pLocked=true;const a=pList[pi][1];const ok=b.dataset.v===a;b.classList.add(ok?"ok":"no");if(!ok)[...$("popts").children].forEach(x=>{if(x.dataset.v===a)x.classList.add("ok")});$("pq").querySelector(".blank").textContent=a;$("pfb").className="fb "+(ok?"ok":"no");$("pfb").textContent=ok?"Correct!":`The answer is "${a}".`;if(ok){pScore++;addBead()}$("pnext").hidden=false});
+$("pnext").addEventListener("click",()=>{if(pi>=pList.length){pList=shuf(PQ);pi=0;pScore=0}else pi++;pShow()});pShow();
+/* builder */
+let gList=shuf(GS),gi=0,gBuilt=[],gTray=[];
+function gShow(){if(gi>=gList.length){gList=shuf(GS);gi=0}const w=gList[gi][0].split(" ");gBuilt=[];gTray=shuf(w.map((t,i)=>({t,i})));$("gprog").textContent=`Sentence ${gi+1} of ${gList.length}`;$("ghint").textContent=`Meaning: "${gList[gi][1]}"`;$("gfb").textContent="";gDraw()}
+function gDraw(){$("gbuilt").innerHTML=gBuilt.map((w,i)=>`<button data-b="${i}">${esc(w.t)}</button>`).join("");$("gtray").innerHTML=gTray.map((w,i)=>`<button data-t="${i}">${esc(w.t)}</button>`).join("")}
+$("gtray").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;gBuilt.push(gTray.splice(+b.dataset.t,1)[0]);gDraw()});
+$("gbuilt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;gTray.push(gBuilt.splice(+b.dataset.b,1)[0]);gDraw()});
+$("gcheck").addEventListener("click",()=>{const target=gList[gi][0];const got=gBuilt.map(w=>w.t).join(" ");if(gTray.length){$("gfb").className="fb no";$("gfb").textContent="Use all the words first.";return}if(got===target){$("gfb").className="fb ok";$("gfb").textContent="Perfect sentence!";addBead(2);setTimeout(()=>{gi++;gShow()},1200)}else{$("gfb").className="fb no";$("gfb").textContent="Not quite. Tap words to move them and try again."}});
+$("gskip").addEventListener("click",()=>{$("gfb").className="fb";$("gfb").textContent="Answer: "+gList[gi][0].replace(/ ([.?])$/,"$1");setTimeout(()=>{gi++;gShow()},2200)});gShow();
+/* race */
+let rT=null,rLeft=60,rScore=0,rCur=null,rMiss=[],rDeck=[];
+function rNext(){if(!rDeck.length)rDeck=shuf(V);rCur=rDeck.pop();$("rverb").textContent=rCur[0];$("rin").value=""}
+function rStart(){rLeft=60;rScore=0;rMiss=[];rDeck=shuf(V);$("rscore").textContent=0;$("rend").hidden=true;$("rfb").textContent="";$("rin").disabled=false;$("rin").focus();$("rgo").textContent="Restart";$("rtime").style.width="100%";rNext();clearInterval(rT);rT=setInterval(()=>{rLeft--;$("rtime").style.width=(rLeft/60*100)+"%";if(rLeft<=0)rStop()},1000)}
+function rStop(){clearInterval(rT);$("rin").disabled=true;$("rverb").textContent="time!";$("rgo").textContent="Play again";const e=$("rend");e.hidden=false;e.innerHTML=`<h3>You got ${rScore} correct!</h3>`+(rMiss.length?`<p>Practise these: ${rMiss.map(v=>`<b>${esc(v[0])}</b> → ${esc(v[1])}`).join(", ")}</p>`:"<p>No mistakes. Brilliant!</p>")}
+$("rgo").addEventListener("click",rStart);
+$("rin").addEventListener("keydown",e=>{if(e.key!=="Enter"||!rCur)return;const a=$("rin").value.trim().toLowerCase();if(!a)return;const ok=rCur[1].split("/").map(s=>s.trim()).includes(a)||a===rCur[1];if(ok){rScore++;$("rscore").textContent=rScore;addBead();$("rfb").className="fb ok";$("rfb").textContent=`${rCur[0]} → ${rCur[1]} ✓`}else{rMiss.push(rCur);$("rfb").className="fb no";$("rfb").textContent=`${rCur[0]} → ${rCur[1]}`}rNext()});
+}
+</script>
+</body>
+</html>

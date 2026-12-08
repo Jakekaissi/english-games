@@ -1,0 +1,983 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<meta charset="utf-8">
+<title>Units 5 &amp; 6 Game Show</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&family=Nunito+Sans:wght@400;700;800;900&display=swap">
+<style>
+/* Layout: the coursebook itself. A unit-opener spread for the contents page (yellow block + OBJECTIVES panel),
+   rainbow page tabs down the right edge as navigation, and each game as a textbook page with a coloured band.
+   Committed light look, like a printed page. */
+:root {
+  --paper: #FFFFFF;
+  --desk: #F2F4F7;
+  --ink: #1D2433;
+  --muted: #5E697C;
+  --line: #DCE1E9;
+  --yellow: #F5C400;
+  --orange: #F28C1E;
+  --teal: #1A9FB0;
+  --tA: #D6247A;
+  --tB: #1E7FC8;
+  --good: #1B9550;
+  --good-bg: #E2F5E9;
+  --bad: #D7262E;
+  --bad-bg: #FDE7E7;
+  --c: #1A9FB0;
+  --ci: #FFFFFF;
+  --head: 72px;
+  --display: "Josefin Sans", "Century Gothic", "Futura", system-ui, sans-serif;
+  --body: "Nunito Sans", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { background: var(--desk); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--paper); }
+button { font: inherit; color: inherit; cursor: pointer; }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.1; text-wrap: balance; }
+p { margin: 0; }
+
+/* ---------- Running head / scoreboard ---------- */
+.top {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 6;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+  padding-block: 10px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.top-inner { max-width: 1240px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; }
+.runhead { display: flex; align-items: center; gap: 10px; margin-right: auto; font-family: var(--display); text-transform: uppercase; color: var(--ink); background: none; border: 0; padding: 0; }
+.runhead .n { font-weight: 300; font-size: 1.7rem; line-height: 1; }
+.runhead .pipe { width: 1px; height: 26px; background: var(--ink); opacity: .5; }
+.runhead .t { font-weight: 400; font-size: 1.15rem; letter-spacing: .08em; padding-top: 3px; }
+.teams { display: flex; gap: 10px; flex-wrap: wrap; }
+.team { display: flex; align-items: center; gap: 4px; border: 2px solid var(--tc); border-radius: 999px; padding: 3px 5px 3px 14px; background: var(--paper); }
+.team[data-t="0"] { --tc: var(--tA); }
+.team[data-t="1"] { --tc: var(--tB); }
+.team input { width: 7em; border: 0; background: transparent; font-family: var(--body); font-weight: 900; font-size: 1rem; color: var(--tc); padding: 2px 2px; border-radius: 6px; min-width: 0; }
+.score { font-family: var(--display); font-weight: 700; font-size: 2rem; min-width: 1.5em; text-align: center; font-variant-numeric: tabular-nums; line-height: 1; padding-top: 4px; color: var(--ink); }
+.score.bump { animation: bump .5s ease; }
+@keyframes bump { 35% { transform: scale(1.5); color: var(--tc); } }
+.mini { width: 30px; height: 30px; border-radius: 50%; border: 0; background: var(--desk); font-weight: 900; line-height: 1; color: var(--muted); }
+.mini:hover { background: var(--tc); color: #fff; }
+.tools { display: flex; gap: 6px; }
+.tool { border: 1px solid var(--line); background: var(--paper); border-radius: 999px; padding: 5px 12px; font-size: .85rem; font-weight: 800; color: var(--muted); }
+.tool:hover { border-color: var(--ink); color: var(--ink); }
+.tool.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.tool.warn { background: var(--bad); border-color: var(--bad); color: #fff; }
+
+/* ---------- Rainbow page tabs ---------- */
+.rail { display: none; position: fixed; right: env(safe-area-inset-right, 0px); top: calc(env(safe-area-inset-top, 0px) + var(--head) + 10px); bottom: calc(env(safe-area-inset-bottom, 0px) + 10px); z-index: 4; flex-direction: column; align-items: flex-end; gap: 3px; }
+.rail button {
+  flex: 1; width: 34px; border: 0; border-radius: 10px 0 0 10px; background: var(--c); color: var(--ci);
+  writing-mode: vertical-rl; font-weight: 800; font-size: .8rem; letter-spacing: .04em; padding: 6px 0; white-space: nowrap; overflow: hidden;
+  transition: width .15s ease;
+}
+.rail button:hover { width: 40px; }
+.rail button.active { width: 46px; box-shadow: -3px 0 0 var(--ink) inset; }
+
+/* ---------- Page ---------- */
+main {
+  max-width: 1240px; margin: 0 auto;
+  padding-block: 22px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+@media (min-width: 1100px) {
+  .rail { display: flex; }
+  main { padding-right: calc(64px + env(safe-area-inset-right, 0px)); padding-left: max(32px, env(safe-area-inset-left, 0px)); }
+}
+
+/* Unit opener */
+.opener { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); background: var(--paper); border-radius: 4px; overflow: hidden; box-shadow: 0 1px 0 var(--line); }
+.opener-art { background: var(--yellow); color: #fff; padding: clamp(18px, 3vw, 34px); display: flex; align-items: center; gap: clamp(12px, 2.5vw, 32px); min-height: 240px; position: relative; }
+.opener-num { font-family: var(--display); font-weight: 300; font-size: clamp(6rem, 15vw, 12.5rem); line-height: .78; letter-spacing: -.04em; padding-top: .12em; }
+.opener-num span { font-size: .5em; vertical-align: .55em; margin: 0 .04em; }
+.opener-title { font-family: var(--display); font-weight: 300; text-transform: uppercase; font-size: clamp(2.2rem, 5.4vw, 4.4rem); line-height: .98; letter-spacing: .01em; border-left: 2px solid rgba(255,255,255,.75); padding-left: clamp(12px, 2vw, 24px); padding-top: .1em; }
+.opener-sub { position: absolute; left: clamp(18px, 3vw, 34px); bottom: 12px; font-weight: 800; font-size: .85rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); opacity: .75; }
+.objectives { padding: clamp(18px, 3vw, 30px); padding-right: calc(clamp(18px, 3vw, 30px) + 16px); box-shadow: inset -16px 0 0 var(--yellow); display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+.objectives h3 { font-family: var(--display); font-weight: 400; font-size: 1.4rem; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 1px dotted var(--muted); padding-bottom: 8px; }
+.objectives p { color: var(--muted); font-size: .98rem; line-height: 1.45; }
+.objectives b { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink); font-weight: 900; }
+
+.howto { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 18px 0 6px; }
+.howto div { display: flex; align-items: center; gap: 10px; background: var(--paper); border-radius: 12px; padding: 10px 14px; font-weight: 700; min-width: 0; }
+.howto b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: #fff; font-family: var(--display); font-weight: 700; padding-top: 3px; }
+
+.sec { display: flex; align-items: center; gap: 12px; font-family: var(--display); font-weight: 600; font-size: 1.55rem; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); margin: 30px 0 12px; }
+.sec .tag { font-family: var(--body); font-size: .72rem; letter-spacing: .08em; font-weight: 900; color: #fff; background: var(--tA); padding: 2px 8px; border-radius: 3px; }
+
+.exgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 14px; }
+.ex {
+  display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 14px; row-gap: 4px; align-content: start;
+  text-align: left; background: var(--paper); border: 2px solid transparent; border-radius: 14px; padding: 16px 18px 16px 14px;
+  transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+}
+.ex:hover { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 10px 22px -14px var(--c); }
+.ex-num { grid-row: 1 / span 3; font-family: var(--display); font-weight: 700; font-size: 3.4rem; line-height: .9; color: var(--c); padding-top: 4px; min-width: .8em; text-align: center; }
+.ex[data-open="passive"] .ex-num, .ex[data-open="havedone"] .ex-num { color: color-mix(in srgb, var(--c) 80%, #000); }
+.ex-title { font-weight: 900; font-size: 1.22rem; line-height: 1.2; }
+.ex-what { color: var(--muted); font-size: .94rem; line-height: 1.4; }
+.ex-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 8px; }
+.chip { font-size: .72rem; font-weight: 900; letter-spacing: .06em; text-transform: uppercase; border-radius: 4px; padding: 2px 7px; background: var(--desk); color: var(--muted); }
+.play { margin-left: auto; font-weight: 900; font-size: .9rem; background: var(--c); color: var(--ci); border-radius: 999px; padding: 4px 14px; }
+
+.final-head { display: flex; align-items: center; gap: 10px; margin: 34px 0 12px; font-family: var(--display); font-weight: 700; font-size: 1.7rem; letter-spacing: .02em; text-transform: uppercase; color: var(--orange); }
+.final-head .sq { width: 18px; height: 22px; background: var(--yellow); flex: none; }
+.final-head .rb { flex: 1; height: 16px; background: var(--yellow); }
+.final { width: 100%; text-align: left; border: 0; background: var(--c); color: var(--ci); border-radius: 18px; padding: clamp(18px, 3vw, 30px); display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px clamp(14px, 3vw, 28px); align-items: center; transition: transform .15s ease; }
+.final:hover { transform: translateY(-3px); }
+.final-num { grid-row: span 2; font-family: var(--display); font-weight: 300; font-size: clamp(5rem, 11vw, 8rem); line-height: .8; padding-top: .1em; }
+.final-title { display: block; font-family: var(--display); font-weight: 300; text-transform: uppercase; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1; }
+.final-what { display: block; font-weight: 700; margin-top: 6px; max-width: 60ch; opacity: .95; }
+.final-cats { display: flex; flex-wrap: wrap; gap: 6px; }
+.final-cats span { font-size: .78rem; font-weight: 900; letter-spacing: .05em; text-transform: uppercase; padding: 3px 9px; border-radius: 4px; }
+
+/* ---------- Game page ---------- */
+.band { background: var(--c); color: var(--ci); border-radius: 18px 18px 0 0; padding: 14px clamp(16px, 3vw, 28px); display: flex; flex-wrap: wrap; align-items: center; gap: 10px clamp(12px, 2.5vw, 24px); }
+.back { border: 1.5px solid currentColor; background: transparent; color: inherit; border-radius: 999px; padding: 5px 14px; font-weight: 800; font-size: .9rem; }
+.back:hover { background: var(--ci); color: var(--c); border-color: var(--ci); }
+.band-num { font-family: var(--display); font-weight: 300; font-size: clamp(3.4rem, 7vw, 5rem); line-height: .8; padding-top: .12em; }
+.band-text { margin-right: auto; min-width: 0; }
+.kicker { display: block; font-size: .76rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; opacity: .85; }
+.band h2 { font-family: var(--display); font-weight: 300; text-transform: uppercase; font-size: clamp(1.7rem, 4vw, 2.9rem); padding-top: .1em; }
+.count { font-family: var(--display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; padding-top: .1em; }
+.count small { font-size: .55em; font-weight: 400; opacity: .85; }
+.segs { display: flex; gap: 3px; background: var(--paper); padding: 8px clamp(16px, 3vw, 28px) 0; }
+.segs i { flex: 1; height: 7px; border-radius: 4px; background: var(--line); }
+.segs i.g { background: var(--good); }
+.segs i.b { background: var(--bad); }
+.segs i.now { background: var(--ink); }
+.sheet { background: var(--paper); border-radius: 0 0 18px 18px; padding: clamp(18px, 3.5vw, 40px); display: flex; flex-direction: column; gap: 20px; }
+.band + .sheet { margin-top: 0; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.turn { display: inline-flex; align-items: center; gap: 8px; font-weight: 900; font-size: 1.15rem; color: #fff; border-radius: 999px; padding: 5px 16px 5px 10px; }
+.turn i { width: 12px; height: 12px; border-radius: 50%; background: #fff; }
+.turn.t0 { background: var(--tA); }
+.turn.t1 { background: var(--tB); }
+.turn.steal { animation: wiggle .6s ease; }
+@keyframes wiggle { 20% { transform: rotate(-4deg) scale(1.08); } 60% { transform: rotate(4deg) scale(1.08); } }
+.secs { font-family: var(--display); font-weight: 700; font-size: 1.6rem; font-variant-numeric: tabular-nums; color: var(--muted); }
+.secs.low { color: var(--bad); }
+.instr { font-size: 1.1rem; color: var(--muted); font-weight: 700; display: flex; gap: 10px; align-items: baseline; }
+.instr b { color: var(--c); font-weight: 900; font-size: 1.2rem; }
+.game[data-g="passive"] .instr b, .game[data-g="havedone"] .instr b { color: color-mix(in srgb, var(--c) 75%, #000); }
+.question { font-weight: 800; font-size: clamp(1.55rem, 3.7vw, 2.75rem); line-height: 1.28; min-width: 0; overflow-wrap: anywhere; margin-top: -6px; }
+.blank { display: inline-block; min-width: 3.4em; border-bottom: 4px solid var(--c); text-align: center; padding: 0 .15em; line-height: 1.1; }
+.blank.filled { color: var(--good); border-color: var(--good); animation: pop .35s ease; }
+@keyframes pop { 50% { transform: scale(1.15); } }
+.timer { height: 8px; border-radius: 99px; background: var(--desk); overflow: hidden; }
+.timer > div { height: 100%; width: 100%; background: var(--c); transition: width .1s linear; }
+.timer.low > div { background: var(--bad); }
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
+.options.long { grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); }
+.options.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.opt {
+  position: relative; display: flex; align-items: center; gap: 12px; text-align: left;
+  border: 2px solid var(--line); background: var(--paper); border-radius: 14px; padding: 14px 16px;
+  font-weight: 800; font-size: clamp(1.05rem, 2.1vw, 1.35rem); min-width: 0; overflow-wrap: anywhere;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease;
+}
+.opt .key { flex: none; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: var(--desk); color: var(--ink); font-family: var(--display); font-weight: 700; font-size: 1.05rem; padding-top: 3px; }
+.opt:hover:not(:disabled) { border-color: var(--c); background: color-mix(in srgb, var(--c) 9%, var(--paper)); transform: translateY(-2px); }
+.opt:hover:not(:disabled) .key { background: var(--c); color: var(--ci); }
+.options.two .opt { justify-content: center; font-family: var(--display); font-weight: 600; text-transform: uppercase; font-size: clamp(1.8rem, 5vw, 3.2rem); padding: 26px 16px 20px; letter-spacing: .03em; }
+.options.two .opt .key { position: absolute; top: 10px; left: 10px; width: 28px; height: 28px; font-size: .9rem; }
+.opt:disabled { cursor: default; opacity: .45; }
+.opt.good { background: var(--good-bg); border-color: var(--good); color: var(--good); opacity: 1; animation: pop .35s ease; }
+.opt.good .key { background: var(--good); color: #fff; }
+.opt.bad { background: var(--bad-bg); border-color: var(--bad); color: var(--bad); opacity: 1; animation: shake .35s ease; }
+.opt.bad .key { background: var(--bad); color: #fff; }
+.opt.bad > span:last-child { text-decoration: line-through; }
+@keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+.feedback { border-radius: 14px; padding: 14px 18px; font-size: 1.08rem; display: flex; flex-direction: column; gap: 4px; }
+.feedback.good { background: var(--good-bg); }
+.feedback.bad { background: var(--bad-bg); }
+.feedback strong { font-weight: 900; font-size: 1.3rem; }
+.feedback.good strong { color: var(--good); }
+.feedback.bad strong { color: var(--bad); }
+.feedback .fixed { font-weight: 800; font-size: 1.25rem; }
+.sheet-foot { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 18px; }
+.remember { position: relative; border: 2px solid var(--yellow); border-radius: 12px; padding: 20px 16px 12px; max-width: 64ch; flex: 1 1 320px; min-width: 0; }
+.remember-tab { position: absolute; top: -13px; left: 14px; background: var(--yellow); color: var(--ink); font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; padding: 4px 10px 1px; border-radius: 5px; }
+.remember p { font-size: 1rem; color: var(--ink); }
+.next { margin-left: auto; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font-weight: 900; font-size: 1.2rem; padding: 12px 26px; }
+.next:hover { background: var(--c); color: var(--ci); }
+.keys { font-size: .82rem; color: var(--muted); text-align: right; }
+
+/* Result */
+.result { align-items: center; text-align: center; padding-block: clamp(30px, 6vw, 60px); }
+.result-kicker { font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-size: .85rem; }
+.result-title { font-family: var(--display); font-weight: 300; text-transform: uppercase; font-size: clamp(2.4rem, 6.5vw, 4.6rem); line-height: 1; }
+.result-row { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.result-box { display: flex; flex-direction: column; align-items: center; min-width: 170px; border-radius: 18px; padding: 12px 26px 10px; color: #fff; font-weight: 900; }
+.result-box b { font-family: var(--display); font-weight: 700; font-size: 3rem; line-height: 1; padding-top: .1em; }
+.result-box.t0 { background: var(--tA); }
+.result-box.t1 { background: var(--tB); }
+.result-total { color: var(--muted); font-weight: 700; }
+.result-btns { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn { border: 2px solid var(--ink); background: var(--paper); border-radius: 999px; padding: 10px 22px; font-weight: 900; font-size: 1.05rem; }
+.btn:hover { background: var(--desk); }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.primary:hover { background: var(--c); border-color: var(--c); color: var(--ci); }
+.conf { position: fixed; top: 0; width: 10px; height: 15px; z-index: 30; pointer-events: none; border-radius: 2px; transform: translateY(-40px); }
+
+/* Memory */
+.mem-legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: .95rem; font-weight: 700; color: var(--muted); }
+.sw { display: inline-block; width: 16px; height: 16px; border-radius: 4px; vertical-align: -3px; margin-right: 6px; border: 2px solid var(--line); }
+.sw-x { background: var(--yellow); border-color: var(--yellow); }
+.mem-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.mem {
+  aspect-ratio: 3 / 2; max-width: 100%; min-width: 0; border-radius: 14px; border: 2px solid transparent; padding: 6px;
+  background: var(--c); color: var(--ci); display: grid; place-items: center; overflow-wrap: anywhere;
+  background-image: repeating-linear-gradient(135deg, rgba(255,255,255,.08) 0 10px, transparent 10px 20px);
+  font-family: var(--display); font-weight: 300; font-size: clamp(2rem, 5vw, 3.4rem); line-height: 1;
+  transition: transform .12s ease;
+}
+.mem:hover:not(.face):not(:disabled) { transform: translateY(-3px) rotate(-1deg); }
+.mem.face { background: var(--paper); background-image: none; border-color: var(--line); color: var(--ink); font-family: var(--body); font-weight: 900; font-size: clamp(1rem, 2.6vw, 1.75rem); animation: flip .28s ease; }
+.mem.face.ext { background: var(--yellow); border-color: var(--yellow); }
+.mem.done { background: var(--good-bg); border-color: var(--good); color: var(--good); cursor: default; }
+@keyframes flip { 0% { transform: scaleX(.05); } 100% { transform: scaleX(1); } }
+
+/* Big board */
+.board-wrap { overflow-x: auto; padding-bottom: 4px; }
+.board { display: grid; grid-template-columns: repeat(6, minmax(128px, 1fr)); gap: 10px; min-width: 800px; }
+.cat { background: var(--c); color: var(--ci); border-radius: 10px; padding: 12px 8px 9px; font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: .05em; text-align: center; font-size: 1rem; line-height: 1.15; display: grid; place-items: center; min-height: 66px; }
+.tile { border: 3px solid var(--c); border-radius: 12px; background: var(--paper); color: var(--c); font-family: var(--display); font-weight: 300; font-size: 2.8rem; line-height: 1; padding-top: .14em; min-height: 74px; transition: background .15s ease, color .15s ease, transform .12s ease; }
+.tile:hover:not(:disabled) { background: var(--c); color: var(--ci); transform: scale(1.03); }
+.tile:disabled { background: var(--desk); border-color: var(--desk); color: var(--line); cursor: default; }
+.modal { position: fixed; inset: 0; z-index: 20; background: rgba(29, 36, 51, .62); display: grid; place-items: center; padding: max(16px, env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) max(16px, env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
+.modal-card { background: var(--paper); border-radius: 20px; width: min(880px, 100%); max-height: 100%; overflow: auto; animation: rise .25s ease; }
+@keyframes rise { from { transform: translateY(16px) scale(.97); opacity: 0; } }
+.modal-band { background: var(--c); color: var(--ci); padding: 14px 24px 10px; display: flex; justify-content: space-between; gap: 12px; font-family: var(--display); text-transform: uppercase; }
+.modal-band span:first-child { font-weight: 600; letter-spacing: .08em; font-size: 1.2rem; }
+.modal-pts { font-weight: 300; font-size: 1.5rem; }
+.modal-body { padding: clamp(18px, 4vw, 34px); display: flex; flex-direction: column; gap: 20px; }
+.answer { font-weight: 900; font-size: clamp(1.3rem, 3vw, 2rem); color: var(--good); background: var(--good-bg); border-radius: 14px; padding: 12px 18px; animation: pop .35s ease; }
+.award { display: flex; gap: 10px; flex-wrap: wrap; }
+.award .btn.t0 { border-color: var(--tA); background: var(--tA); color: #fff; }
+.award .btn.t1 { border-color: var(--tB); background: var(--tB); color: #fff; }
+
+@media (max-width: 760px) {
+  .opener { grid-template-columns: 1fr; }
+  .opener-art { min-height: 0; padding-bottom: 44px; }
+  .howto { grid-template-columns: 1fr; }
+  .runhead .t { display: none; }
+  .final { grid-template-columns: 1fr; }
+  .final-num { grid-row: auto; }
+}
+@media (max-width: 520px) {
+  .mem-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .options.two .opt { font-size: 1.6rem; }
+  .score { font-size: 1.5rem; }
+  .team input { width: 5.5em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<header class="top">
+  <div class="top-inner">
+    <button class="runhead" id="homeLink" aria-label="Back to contents"><span class="n">5</span><span class="pipe"></span><span class="n">6</span><span class="t">Review game show</span></button>
+    <div class="teams">
+      <div class="team" data-t="0">
+        <input id="name0" aria-label="Team A name" value="Team A">
+        <button class="mini" data-adj="0,-1" aria-label="Take a point from team A">−</button>
+        <span class="score" id="score0">0</span>
+        <button class="mini" data-adj="0,1" aria-label="Give a point to team A">+</button>
+      </div>
+      <div class="team" data-t="1">
+        <input id="name1" aria-label="Team B name" value="Team B">
+        <button class="mini" data-adj="1,-1" aria-label="Take a point from team B">−</button>
+        <span class="score" id="score1">0</span>
+        <button class="mini" data-adj="1,1" aria-label="Give a point to team B">+</button>
+      </div>
+    </div>
+    <div class="tools">
+      <button class="tool" id="timerBtn">Timer: off</button>
+      <button class="tool" id="soundBtn">Sound: on</button>
+      <button class="tool" id="resetBtn">Reset scores</button>
+    </div>
+  </div>
+</header>
+
+<nav class="rail" id="rail" aria-label="Games"></nav>
+
+<main id="app"></main>
+
+<div class="modal" id="modal" hidden>
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script>
+/* =================== CONTENT =================== */
+const GAMES = [
+  {
+    id: "pronoun", unit: 5, title: "Pronoun Detective",
+    what: "Pick the right relative pronoun: who, which, where, whose or when.",
+    label: "Fill the gap",
+    options: ["who", "which", "where", "whose", "when"],
+    items: [
+      { q: "The girl ___ won the storytelling competition is in my class.", a: "who", why: "who = people" },
+      { q: "This is the cave ___ the Neanderthals sat around the fire.", a: "where", why: "where = places" },
+      { q: "Dynamo is the magician ___ tricks amazed London.", a: "whose", why: "whose = belongs to (his tricks)" },
+      { q: "I love books ___ have a surprise ending.", a: "which", why: "which = things" },
+      { q: "Do you remember the day ___ we saw the magic show?", a: "when", why: "when = times" },
+      { q: "That's the boy ___ dog can do card tricks.", a: "whose", why: "whose = belongs to (his dog)" },
+      { q: "The fairy tale ___ my grandmother told me was about a pumpkin.", a: "which", why: "which = things" },
+      { q: "New Orleans is the city ___ Stephen first saw street magicians.", a: "where", why: "where = places" },
+      { q: "A villain is a character ___ does bad things.", a: "who", why: "who = people" },
+      { q: "Winter is the time ___ we read the most stories.", a: "when", why: "when = times" },
+      { q: "My best friend, ___ is brilliant at jokes, makes everyone laugh.", a: "who", why: "who = people" },
+      { q: "The Hunger Games, ___ I read last month, was amazing.", a: "which", why: "which = things" },
+      { q: "Is this the library ___ you found that thriller?", a: "where", why: "where = places" },
+      { q: "The writer ___ book I'm reading lives in London.", a: "whose", why: "whose = belongs to (her book)" }
+    ]
+  },
+  {
+    id: "commas", unit: 5, title: "Comma Court",
+    what: "Defining or non-defining? Decide if the sentence needs commas.",
+    label: "Does this sentence need commas?",
+    options: ["Yes, commas", "No commas"],
+    rule: "Extra information → commas (non-defining). Information we need → no commas (defining). We can't use “that” with commas.",
+    items: [
+      { q: "The boy who told the joke is my cousin.", a: "No commas", fixed: "The boy who told the joke is my cousin.", why: "We need to know WHICH boy." },
+      { q: "My mum who loves thrillers reads every night.", a: "Yes, commas", fixed: "My mum, who loves thrillers, reads every night.", why: "I only have one mum. The clause is extra information." },
+      { q: "Dynamo who is from Bradford is a famous magician.", a: "Yes, commas", fixed: "Dynamo, who is from Bradford, is a famous magician.", why: "We already know who Dynamo is." },
+      { q: "The book which I borrowed from you is really exciting.", a: "No commas", fixed: "The book which I borrowed from you is really exciting.", why: "We need to know WHICH book." },
+      { q: "London which is the capital of England has red buses.", a: "Yes, commas", fixed: "London, which is the capital of England, has red buses.", why: "There's only one London. Extra information." },
+      { q: "People who tell good stories are important in many cultures.", a: "No commas", fixed: "People who tell good stories are important in many cultures.", why: "We need to know WHICH people." },
+      { q: "Paris where my uncle lives is beautiful.", a: "Yes, commas", fixed: "Paris, where my uncle lives, is beautiful.", why: "There's only one Paris. Extra information." },
+      { q: "The film that we watched last night was terrifying.", a: "No commas", fixed: "The film that we watched last night was terrifying.", why: "We need to know WHICH film. (“that” = no commas)" },
+      { q: "Stephen Frayne whose stage name is Dynamo started with card tricks.", a: "Yes, commas", fixed: "Stephen Frayne, whose stage name is Dynamo, started with card tricks.", why: "We know who Stephen Frayne is. Extra information." },
+      { q: "The man walked on the River Thames which amazed everybody.", a: "Yes, commas", fixed: "The man walked on the River Thames, which amazed everybody.", why: "“which” is about the whole idea (walking on the river), so we use a comma." },
+      { q: "That's the shop where I had my hair cut.", a: "No commas", fixed: "That's the shop where I had my hair cut.", why: "We need to know WHICH shop." },
+      { q: "We missed the bus which meant we were late for school.", a: "Yes, commas", fixed: "We missed the bus, which meant we were late for school.", why: "“which” is about the whole idea (missing the bus), so we use a comma." }
+    ]
+  },
+  {
+    id: "story", unit: 5, title: "Story Lab",
+    what: "Types of story and elements of a story. Read the clue, name the word.",
+    label: "What is it?",
+    pool: true,
+    items: [
+      { q: "A story with magic, princesses and “happily ever after”.", a: "fairy tale" },
+      { q: "An exciting story full of danger that makes your heart beat fast.", a: "thriller" },
+      { q: "A short, funny or interesting story about something that really happened.", a: "anecdote" },
+      { q: "A short funny story that ends with a punchline.", a: "joke" },
+      { q: "A story about the future, space, robots or aliens.", a: "science fiction" },
+      { q: "A story with ghosts or monsters that makes you scared.", a: "horror story" },
+      { q: "A story where someone solves a crime.", a: "detective story" },
+      { q: "A story about two people falling in love.", a: "love story" },
+      { q: "A very old story about gods and heroes.", a: "myth" },
+      { q: "Where and when the story happens.", a: "setting" },
+      { q: "The things that happen in a story, in order.", a: "plot" },
+      { q: "The good character who saves the day.", a: "hero" },
+      { q: "The bad character in the story.", a: "villain" },
+      { q: "The people (or animals!) in a story.", a: "characters" },
+      { q: "A surprise in the story that nobody expected.", a: "twist" },
+      { q: "The way the story finishes.", a: "ending" },
+      { q: "The person who tells the story.", a: "narrator" }
+    ]
+  },
+  {
+    id: "passive", unit: 6, title: "Passive Machine",
+    what: "Present, past, future and present perfect passive. Pick the correct passive sentence.",
+    label: "Make it passive",
+    long: true,
+    rule: "Passive = be + past participle. is/are made • was/were made • will be made • has/have been made",
+    items: [
+      { q: "They make these chocolates in Belgium.", a: "These chocolates are made in Belgium.", opts: ["These chocolates are made in Belgium.", "These chocolates were made in Belgium.", "These chocolates are make in Belgium.", "These chocolates have made in Belgium."], why: "Present simple → are + made" },
+      { q: "Millions of people watch Dynamo's TV show.", a: "Dynamo's TV show is watched by millions of people.", opts: ["Dynamo's TV show is watched by millions of people.", "Dynamo's TV show was watched by millions of people.", "Dynamo's TV show watches millions of people.", "Dynamo's TV show is watching by millions of people."], why: "Present simple → is + watched" },
+      { q: "Onlookers took hundreds of photos.", a: "Hundreds of photos were taken by onlookers.", opts: ["Hundreds of photos were taken by onlookers.", "Hundreds of photos are taken by onlookers.", "Hundreds of photos were took by onlookers.", "Hundreds of photos was taken by onlookers."], why: "Past simple → were + taken (photos = plural)" },
+      { q: "The police pulled the man into the boat.", a: "The man was pulled into the boat by the police.", opts: ["The man was pulled into the boat by the police.", "The man is pulled into the boat by the police.", "The man pulled into the boat by the police.", "The man has pulled into the boat by the police."], why: "Past simple → was + pulled" },
+      { q: "They will build a new cinema next year.", a: "A new cinema will be built next year.", opts: ["A new cinema will be built next year.", "A new cinema will built next year.", "A new cinema will be build next year.", "A new cinema is built next year."], why: "Future → will be + built" },
+      { q: "Someone has stolen my bike!", a: "My bike has been stolen!", opts: ["My bike has been stolen!", "My bike has stolen!", "My bike was been stolen!", "My bike have been stolen!"], why: "Present perfect → has been + stolen" },
+      { q: "Suzanne Collins wrote The Hunger Games.", a: "The Hunger Games was written by Suzanne Collins.", opts: ["The Hunger Games was written by Suzanne Collins.", "The Hunger Games was wrote by Suzanne Collins.", "The Hunger Games is written by Suzanne Collins.", "The Hunger Games has written by Suzanne Collins."], why: "Past simple → was + written" },
+      { q: "They have translated the book into 50 languages.", a: "The book has been translated into 50 languages.", opts: ["The book has been translated into 50 languages.", "The book have been translated into 50 languages.", "The book was been translated into 50 languages.", "The book has translated into 50 languages."], why: "Present perfect → has been + translated" },
+      { q: "People speak English all over the world.", a: "English is spoken all over the world.", opts: ["English is spoken all over the world.", "English is speaking all over the world.", "English was spoken all over the world.", "English is spoke all over the world."], why: "Present simple → is + spoken" },
+      { q: "The teacher will check the tests tomorrow.", a: "The tests will be checked tomorrow.", opts: ["The tests will be checked tomorrow.", "The tests will checked tomorrow.", "The tests are checked tomorrow.", "The tests will be check tomorrow."], why: "Future → will be + checked" },
+      { q: "Storytellers passed down stories from generation to generation.", a: "Stories were passed down from generation to generation.", opts: ["Stories were passed down from generation to generation.", "Stories was passed down from generation to generation.", "Stories are passed down from generation to generation.", "Stories were pass down from generation to generation."], why: "Past simple → were + passed" },
+      { q: "They have just announced the winner.", a: "The winner has just been announced.", opts: ["The winner has just been announced.", "The winner has just announced.", "The winner was just been announced.", "The winner have just been announced."], why: "Present perfect → has just been + announced" }
+    ]
+  },
+  {
+    id: "havedone", unit: 6, title: "Have It Done!",
+    what: "Someone else does the job for you. Choose the correct “have something done” sentence.",
+    label: "What happens?",
+    long: true,
+    rule: "have + object + past participle → I had my hair cut. (The hairdresser did it, not me!)",
+    items: [
+      { q: "My hair is too long. Tomorrow a hairdresser is going to cut it.", a: "I'm going to have my hair cut.", opts: ["I'm going to have my hair cut.", "I'm going to have cut my hair.", "I'm going to cut my hair.", "I'm going to have my hair cutting."] },
+      { q: "Mum's car broke down. A mechanic repaired it yesterday.", a: "Mum had her car repaired yesterday.", opts: ["Mum had her car repaired yesterday.", "Mum repaired her car yesterday.", "Mum had repaired her car yesterday.", "Mum has her car repair yesterday."] },
+      { q: "Every year a photographer takes our class photo.", a: "We have our photo taken every year.", opts: ["We have our photo taken every year.", "We take our photo every year.", "We have taken our photo every year.", "We have our photo take every year."] },
+      { q: "Last week the dentist checked my teeth.", a: "I had my teeth checked last week.", opts: ["I had my teeth checked last week.", "I checked my teeth last week.", "I had checked my teeth last week.", "I have my teeth checking last week."] },
+      { q: "Right now, painters are painting our house.", a: "We're having our house painted.", opts: ["We're having our house painted.", "We're painting our house.", "We're having painted our house.", "We have our house painting."] },
+      { q: "Tomorrow an optician will test Dad's eyes.", a: "Dad will have his eyes tested tomorrow.", opts: ["Dad will have his eyes tested tomorrow.", "Dad will test his eyes tomorrow.", "Dad will have tested his eyes tomorrow.", "Dad will have his eyes test tomorrow."] },
+      { q: "My phone screen broke. A shop has repaired it.", a: "I've had my phone screen repaired.", opts: ["I've had my phone screen repaired.", "I've repaired my phone screen.", "I've had repaired my phone screen.", "I've had my phone screen repair."] },
+      { q: "Grandma never cooks on Fridays. A restaurant delivers pizza.", a: "Grandma has pizza delivered on Fridays.", opts: ["Grandma has pizza delivered on Fridays.", "Grandma delivers pizza on Fridays.", "Grandma has delivered pizza on Fridays.", "Grandma has pizza deliver on Fridays."] },
+      { q: "In the fairy tale, the king didn't build the castle himself. Workers built it.", a: "The king had a castle built.", opts: ["The king had a castle built.", "The king built a castle.", "The king had built a castle.", "The king had a castle build."] },
+      { q: "Next Saturday someone is going to clean our windows.", a: "We're going to have our windows cleaned.", opts: ["We're going to have our windows cleaned.", "We're going to clean our windows.", "We're going to have cleaned our windows.", "We're going to have our windows cleaning."] }
+    ]
+  },
+  {
+    id: "makedo", unit: 6, title: "Make or Do?",
+    what: "Fast round! Shout it out, then click: MAKE or DO?",
+    label: "Make or do?",
+    options: ["make", "do"],
+    rule: "MAKE = create something (a cake, a noise, a mistake). DO = activities and jobs (homework, the shopping, your best).",
+    items: [
+      { q: "___ a mistake", a: "make" }, { q: "___ your homework", a: "do" }, { q: "___ a decision", a: "make" },
+      { q: "___ the shopping", a: "do" }, { q: "___ a noise", a: "make" }, { q: "___ exercise", a: "do" },
+      { q: "___ friends", a: "make" }, { q: "___ your best", a: "do" }, { q: "___ money", a: "make" },
+      { q: "___ the washing-up", a: "do" }, { q: "___ a cake", a: "make" }, { q: "___ someone a favour", a: "do" },
+      { q: "___ a mess", a: "make" }, { q: "___ a test", a: "do" }, { q: "___ an effort", a: "make" },
+      { q: "___ the housework", a: "do" }, { q: "___ a promise", a: "make" }, { q: "___ a magic trick", a: "do" },
+      { q: "___ a phone call", a: "make" }, { q: "___ the dishes", a: "do" }, { q: "___ sure", a: "make" },
+      { q: "___ business", a: "do" }, { q: "___ a name for yourself", a: "make" }, { q: "___ the cooking", a: "do" }
+    ]
+  },
+  {
+    id: "modifiers", unit: 6, title: "Very or Absolutely?",
+    what: "Modifiers with normal and extreme adjectives.",
+    label: "Choose the modifier",
+    options: ["very", "absolutely"],
+    rule: "very + normal adjective (very cold). absolutely + extreme adjective (absolutely freezing). really works with both!",
+    items: [
+      { q: "The ghost story was ___ terrifying.", a: "absolutely", why: "terrifying = extreme (very scared)" },
+      { q: "After the match I was ___ tired.", a: "very", why: "tired = normal" },
+      { q: "The tiger in the story was ___ enormous.", a: "absolutely", why: "enormous = extreme (very big)" },
+      { q: "It's ___ cold today. Take a jacket.", a: "very", why: "cold = normal" },
+      { q: "His joke was ___ hilarious!", a: "absolutely", why: "hilarious = extreme (very funny)" },
+      { q: "The castle was ___ big.", a: "very", why: "big = normal" },
+      { q: "I haven't eaten all day. I'm ___ starving!", a: "absolutely", why: "starving = extreme (very hungry)" },
+      { q: "The book was ___ interesting.", a: "very", why: "interesting = normal" },
+      { q: "After the marathon we were ___ exhausted.", a: "absolutely", why: "exhausted = extreme (very tired)" },
+      { q: "Dynamo's trick was ___ amazing.", a: "absolutely", why: "amazing = extreme (very good / surprising)" },
+      { q: "The River Thames was ___ freezing.", a: "absolutely", why: "freezing = extreme (very cold)" },
+      { q: "My little brother's room is ___ dirty.", a: "very", why: "dirty = normal" },
+      { q: "The ending was ___ surprising.", a: "very", why: "surprising = normal" },
+      { q: "When I broke her phone, my sister was ___ furious.", a: "absolutely", why: "furious = extreme (very angry)" }
+    ]
+  }
+];
+
+const EXTREME_PAIRS = [
+  ["big", "enormous"], ["small", "tiny"], ["tired", "exhausted"], ["hungry", "starving"],
+  ["cold", "freezing"], ["hot", "boiling"], ["scared", "terrified"], ["funny", "hilarious"],
+  ["good", "fantastic"], ["bad", "awful"], ["interesting", "fascinating"], ["dirty", "filthy"],
+  ["angry", "furious"], ["surprised", "astonished"]
+];
+
+// Six clues per category, easiest first. Rows are worth 1, 1, 2, 2, 3, 3 points.
+const BOARD_POINTS = [1, 1, 2, 2, 3, 3];
+const BOARD = [
+  { name: "Relative clauses", clues: [
+    ["Complete: “This is the town ___ I was born.”", "where"],
+    ["Complete: “A thriller is a book ___ keeps you on the edge of your seat.”", "which (or that)"],
+    ["Join with a relative pronoun: “I have a friend. She tells great jokes.”", "I have a friend who tells great jokes."],
+    ["Complete: “That's the girl ___ brother is a magician.”", "whose"],
+    ["Find and fix the mistake: “My sister that lives in Spain loves thrillers.”", "My sister, who lives in Spain, loves thrillers. (no “that” with commas)"],
+    ["Join with “which”: “Dynamo walked on the river. This amazed everyone.”", "Dynamo walked on the river, which amazed everyone."] ] },
+  { name: "Passive power", clues: [
+    ["Make it passive: “They clean the classroom every day.”", "The classroom is cleaned every day."],
+    ["Active or passive? “The photos were taken by onlookers.”", "passive"],
+    ["Make it passive: “Someone stole the magician's hat.”", "The magician's hat was stolen."],
+    ["Make it passive: “They will open the new library next month.”", "The new library will be opened next month."],
+    ["Make it passive: “They have sold all the tickets for the show.”", "All the tickets for the show have been sold."],
+    ["Make it passive: “Millions of people have watched the video.”", "The video has been watched by millions of people."] ] },
+  { name: "Have it done", clues: [
+    ["Change it: “A hairdresser cut my hair yesterday.”", "I had my hair cut yesterday."],
+    ["“I had my bike repaired.” Who repaired the bike: me or someone else?", "someone else"],
+    ["Find and fix the mistake: “I had clean my car yesterday.”", "I had my car cleaned yesterday."],
+    ["Change it: “A photographer is going to take our photo tomorrow.”", "We're going to have our photo taken tomorrow."],
+    ["Make a question: you / ever / have / your photo / take / for a newspaper?", "Have you ever had your photo taken for a newspaper?"],
+    ["What do you have done at the hairdresser's AND at the dentist's?", "I have my hair cut at the hairdresser's. I have my teeth checked at the dentist's."] ] },
+  { name: "Make or do", clues: [
+    ["___ your homework", "do"],
+    ["___ a mistake", "make"],
+    ["Name THREE things you can MAKE.", "e.g. a mistake, a cake, a noise, friends, money, a decision, a promise"],
+    ["Complete: “Can you ___ me a favour?”", "do"],
+    ["Name THREE things you can DO.", "e.g. homework, the shopping, exercise, your best, a test, the dishes"],
+    ["Complete: “Dynamo was soon ___ a name for himself.”", "making"] ] },
+  { name: "Extreme words", clues: [
+    ["What's the extreme adjective for “small”?", "tiny"],
+    ["What's the extreme adjective for “cold”?", "freezing"],
+    ["Very or absolutely? “The story was ___ fascinating.”", "absolutely"],
+    ["Find and fix the mistake: “The film was very terrifying.”", "The film was absolutely (or really) terrifying."],
+    ["Give the extreme adjectives for angry, hungry AND dirty.", "furious, starving, filthy"],
+    ["Say a sentence about your weekend with “absolutely” + an extreme adjective.", "Any correct sentence, e.g. “My weekend was absolutely fantastic!”"] ] },
+  { name: "Story words", clues: [
+    ["A story with princesses, magic and “happily ever after”.", "a fairy tale"],
+    ["The bad character in a story.", "the villain"],
+    ["Where and when a story happens.", "the setting"],
+    ["A short, funny story about something that really happened to you.", "an anecdote"],
+    ["Name THREE elements of a story.", "e.g. plot, setting, characters, hero, villain, twist, ending"],
+    ["Name THREE types of story.", "e.g. thriller, fairy tale, science fiction, ghost story, love story, myth"] ] }
+];
+
+/* =================== LOOK =================== */
+// Rainbow page-tab order, as on the book's side tabs.
+const META = {
+  pronoun:   { n: 1, c: "#E2242B", ink: "#FFFFFF", sec: "grammar" },
+  commas:    { n: 2, c: "#F28C1E", ink: "#FFFFFF", sec: "grammar" },
+  passive:   { n: 3, c: "#F5C400", ink: "#1D2433", sec: "grammar" },
+  havedone:  { n: 4, c: "#8CC63F", ink: "#1D2433", sec: "grammar" },
+  story:     { n: 5, c: "#23A455", ink: "#FFFFFF", sec: "vocab" },
+  makedo:    { n: 6, c: "#17A2B8", ink: "#FFFFFF", sec: "vocab" },
+  modifiers: { n: 7, c: "#2E7BC4", ink: "#FFFFFF", sec: "vocab" },
+  memory:    { n: 8, c: "#7A3FA0", ink: "#FFFFFF", sec: "vocab" },
+  board:     { n: 9, c: "#D6247A", ink: "#FFFFFF", sec: "final" }
+};
+const RAIL_LABEL = { pronoun: "pronouns", commas: "commas", passive: "passive", havedone: "have done", story: "stories", makedo: "make/do", modifiers: "modifiers", memory: "extremes", board: "big board" };
+const BOARD_COLORS = [["#E2242B", "#FFFFFF"], ["#F28C1E", "#FFFFFF"], ["#F5C400", "#1D2433"], ["#23A455", "#FFFFFF"], ["#2E7BC4", "#FFFFFF"], ["#7A3FA0", "#FFFFFF"]];
+const CONFETTI = ["#E2242B", "#F28C1E", "#F5C400", "#8CC63F", "#23A455", "#17A2B8", "#2E7BC4", "#7A3FA0", "#D6247A"];
+const ALL = [
+  ...GAMES.map(g => ({ id: g.id, title: g.title, unit: g.unit, what: g.what, count: g.items.length + " questions" })),
+  { id: "memory", title: "Extreme Match", unit: 6, what: "Memory game. Match each normal adjective with its extreme partner: cold + freezing, big + enormous…", count: "8 pairs" },
+  { id: "board", title: "The Big Board", unit: "5 + 6", what: "", count: "36 tiles" }
+].sort((a, b) => META[a.id].n - META[b.id].n);
+function cvars(id) { const m = META[id]; return `--c:${m.c};--ci:${m.ink}`; }
+
+/* =================== STATE =================== */
+const STORE = "u56-gameshow";
+const state = { scores: [0, 0], names: ["Team A", "Team B"], timer: 0, muted: false, boardUsed: [] };
+try { Object.assign(state, JSON.parse(localStorage.getItem(STORE) || "{}")); } catch (e) {}
+function save() { try { localStorage.setItem(STORE, JSON.stringify(state)); } catch (e) {} }
+
+const app = document.getElementById("app");
+let current = "home";
+let nextTeam = 0;
+let run = null;
+let timerId = null;
+
+function shuffle(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function esc(s) { return String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+function teamName(t) { return esc(state.names[t] || (t ? "Team B" : "Team A")); }
+function tn(t) { return `<span class="tn${t}">${teamName(t)}</span>`; }
+
+/* =================== SOUND =================== */
+let actx = null;
+function tone(notes, type = "sine", len = 0.14) {
+  if (state.muted) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    notes.forEach((f, i) => {
+      const o = actx.createOscillator(), g = actx.createGain();
+      const t = actx.currentTime + i * len;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + len * 1.6);
+      o.connect(g).connect(actx.destination); o.start(t); o.stop(t + len * 1.7);
+    });
+  } catch (e) {}
+}
+const sfx = { good: () => tone([660, 880, 1175]), bad: () => tone([180, 140], "sawtooth", 0.2), flip: () => tone([520], "triangle", 0.06), win: () => tone([523, 659, 784, 1047], "triangle", 0.12) };
+
+/* =================== SCOREBOARD & TOOLS =================== */
+function renderScores(bumpTeam) {
+  [0, 1].forEach(t => {
+    const el = document.getElementById("score" + t);
+    el.textContent = state.scores[t];
+    if (t === bumpTeam) { el.classList.remove("bump"); void el.offsetWidth; el.classList.add("bump"); }
+    const inp = document.getElementById("name" + t);
+    if (document.activeElement !== inp) inp.value = state.names[t];
+  });
+}
+function award(t, pts) { state.scores[t] = Math.max(0, state.scores[t] + pts); save(); renderScores(pts > 0 ? t : null); }
+document.querySelectorAll("[data-adj]").forEach(b => b.addEventListener("click", () => {
+  const [t, p] = b.dataset.adj.split(",").map(Number); award(t, p);
+}));
+[0, 1].forEach(t => document.getElementById("name" + t).addEventListener("input", e => {
+  state.names[t] = e.target.value.slice(0, 20) || (t ? "Team B" : "Team A"); save();
+  document.querySelectorAll(".tn" + t).forEach(n => n.textContent = state.names[t]);
+}));
+const resetBtn = document.getElementById("resetBtn");
+let resetArmed = null;
+resetBtn.addEventListener("click", () => {
+  if (resetArmed) {
+    clearTimeout(resetArmed); resetArmed = null;
+    state.scores = [0, 0]; state.boardUsed = []; save(); renderScores();
+    resetBtn.textContent = "Reset scores"; resetBtn.classList.remove("warn");
+    if (current === "board") showBoard();
+    return;
+  }
+  resetBtn.textContent = "Tap again to reset"; resetBtn.classList.add("warn");
+  resetArmed = setTimeout(() => { resetArmed = null; resetBtn.textContent = "Reset scores"; resetBtn.classList.remove("warn"); }, 3000);
+});
+const timerBtn = document.getElementById("timerBtn");
+const soundBtn = document.getElementById("soundBtn");
+function renderTools() {
+  timerBtn.textContent = "Timer: " + (state.timer ? state.timer + "s" : "off");
+  timerBtn.classList.toggle("on", !!state.timer);
+  soundBtn.textContent = "Sound: " + (state.muted ? "off" : "on");
+}
+timerBtn.addEventListener("click", () => { state.timer = state.timer === 0 ? 20 : state.timer === 20 ? 40 : 0; save(); renderTools(); });
+soundBtn.addEventListener("click", () => { state.muted = !state.muted; save(); renderTools(); });
+document.getElementById("homeLink").addEventListener("click", () => showHome());
+
+const topBar = document.querySelector(".top");
+function syncHead() { document.documentElement.style.setProperty("--head", topBar.offsetHeight + "px"); }
+try { new ResizeObserver(syncHead).observe(topBar); } catch (e) { window.addEventListener("resize", syncHead); }
+syncHead();
+
+/* =================== PAGE TABS =================== */
+const rail = document.getElementById("rail");
+rail.innerHTML = ALL.map(g => `<button style="${cvars(g.id)}" data-open="${g.id}" title="${esc(g.title)}">${RAIL_LABEL[g.id]}</button>`).join("");
+rail.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openGame(b.dataset.open)));
+function setActive(id) { rail.querySelectorAll("button").forEach(b => b.classList.toggle("active", b.dataset.open === id)); }
+function openGame(id) {
+  closeModal();
+  if (id === "memory") startMemory();
+  else if (id === "board") showBoard();
+  else startMcq(GAMES.find(g => g.id === id));
+}
+function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+
+function band(id, right) {
+  const g = ALL.find(x => x.id === id), m = META[id];
+  const sec = m.sec === "grammar" ? "Grammar" : m.sec === "vocab" ? "Vocabulary" : "Final round";
+  return `<div class="band">
+    <button class="back" id="back">← Contents</button>
+    <span class="band-num">${m.n}</span>
+    <div class="band-text"><span class="kicker">${sec} · Unit ${g.unit}</span><h2>${esc(g.title)}</h2></div>
+    <div class="band-right">${right || ""}</div>
+  </div>`;
+}
+function wireBack() { document.getElementById("back").onclick = showHome; }
+
+/* =================== CONTENTS PAGE =================== */
+function exCard(g) {
+  return `<button class="ex" style="${cvars(g.id)}" data-open="${g.id}">
+    <span class="ex-num">${META[g.id].n}</span>
+    <span class="ex-title">${esc(g.title)}</span>
+    <span class="ex-what">${esc(g.what)}</span>
+    <span class="ex-foot"><span class="chip">Unit ${g.unit}</span><span class="chip">${g.count}</span><span class="play">Play</span></span>
+  </button>`;
+}
+function showHome() {
+  current = "home"; stopTimer(); run = null; setActive(null);
+  app.innerHTML = `
+    <section class="opener">
+      <div class="opener-art">
+        <span class="opener-num">5<span>&amp;</span>6</span>
+        <h2 class="opener-title">Review<br>game<br>show!</h2>
+        <span class="opener-sub">What a Story! · How Do They Do It?</span>
+      </div>
+      <aside class="objectives">
+        <h3>Objectives</h3>
+        <p><b>Grammar:</b> relative pronouns; defining and non-defining relative clauses; relative clauses with <i>which</i>; present, past, future and present perfect passive; <i>have something done</i></p>
+        <p><b>Vocabulary:</b> types of story; elements of a story; extreme adjectives and modifiers; <i>make</i> and <i>do</i></p>
+      </aside>
+    </section>
+    <div class="howto">
+      <div><b>1</b>Two teams take turns.</div>
+      <div><b>2</b>Right answer = 1 point.</div>
+      <div><b>3</b>Wrong? The other team can steal it!</div>
+    </div>
+    <h3 class="sec">Grammar</h3>
+    <div class="exgrid">${ALL.filter(g => META[g.id].sec === "grammar").map(exCard).join("")}</div>
+    <h3 class="sec">Vocabulary</h3>
+    <div class="exgrid">${ALL.filter(g => META[g.id].sec === "vocab").map(exCard).join("")}</div>
+    <div class="final-head"><i class="sq"></i><span>Final round</span><i class="rb"></i></div>
+    <button class="final" style="${cvars("board")}" data-open="board">
+      <span class="final-num">9</span>
+      <span><span class="final-title">The Big Board</span><span class="final-what">Six categories from both units. Pick a tile worth 1, 2 or 3 points. Harder question, bigger points.</span></span>
+      <span class="final-cats">${BOARD.map((c, i) => `<span style="background:${BOARD_COLORS[i][0]};color:${BOARD_COLORS[i][1]}">${esc(c.name)}</span>`).join("")}</span>
+    </button>`;
+  app.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openGame(b.dataset.open)));
+  window.scrollTo(0, 0);
+}
+
+/* =================== QUIZ ENGINE =================== */
+function startMcq(game) {
+  current = "mcq"; setActive(game.id);
+  run = { game, items: shuffle(game.items), i: 0, pts: [0, 0], results: [] };
+  askQuestion();
+}
+function optionsFor(game, item) {
+  if (item.opts) return shuffle(item.opts);
+  if (game.options) return game.options;
+  const pool = [...new Set(game.items.map(x => x.a))].filter(x => x !== item.a);
+  return shuffle([item.a, ...shuffle(pool).slice(0, 3)]);
+}
+function askQuestion() {
+  stopTimer();
+  const { game, items, i } = run;
+  const item = items[i];
+  run.item = item;
+  run.team = nextTeam; nextTeam = 1 - nextTeam;
+  run.tries = 0; run.done = false;
+  run.opts = optionsFor(game, item);
+  const cls = game.long ? "long" : run.opts.length === 2 ? "two" : "";
+  const qHtml = esc(item.q).replace("___", '<span class="blank" id="blank">&nbsp;</span>');
+  const segs = items.map((_, k) => `<i class="${run.results[k] || ""}${k === i ? " now" : ""}"></i>`).join("");
+  const last = "ABCDE"[run.opts.length - 1];
+  app.innerHTML = `<div class="game" data-g="${game.id}" style="${cvars(game.id)}">
+    ${band(game.id, `<span class="count">${i + 1}<small> / ${items.length}</small></span>`)}
+    <div class="segs" aria-hidden="true">${segs}</div>
+    <section class="sheet">
+      <div class="sheet-top">
+        <span class="turn t${run.team}" id="turn"><i></i>${tn(run.team)}'s turn</span>
+        ${state.timer ? `<span class="secs" id="secs">${state.timer}</span>` : ""}
+      </div>
+      <p class="instr"><b>${i + 1}</b>${esc(game.label)}</p>
+      <div class="question">${qHtml}</div>
+      <div class="timer" id="timer" ${state.timer ? "" : "hidden"}><div id="timerFill"></div></div>
+      <div class="options ${cls}" id="opts">
+        ${run.opts.map((o, k) => `<button class="opt" data-v="${esc(o)}"><span class="key">${"ABCDE"[k]}</span><span>${esc(o)}</span></button>`).join("")}
+      </div>
+      <div class="feedback" id="fb" hidden></div>
+      <div class="sheet-foot">
+        ${game.rule ? `<div class="remember"><span class="remember-tab">Remember</span><p>${esc(game.rule)}</p></div>` : ""}
+        <button class="next" id="next" hidden>${i + 1 < items.length ? "Next question →" : "See results →"}</button>
+      </div>
+      <p class="keys">Keyboard: A–${last} to answer · Enter for the next question</p>
+    </section>
+  </div>`;
+  wireBack();
+  document.getElementById("next").onclick = () => { run.i++; run.i < run.items.length ? askQuestion() : showResult(game.id, run.pts, () => startMcq(game)); };
+  app.querySelectorAll(".opt").forEach(b => b.addEventListener("click", () => pick(b)));
+  startTimer();
+}
+function startTimer() {
+  stopTimer();
+  if (!state.timer) return;
+  const total = state.timer * 1000, start = Date.now();
+  const bar = document.getElementById("timer"), fill = document.getElementById("timerFill"), secs = document.getElementById("secs");
+  bar.classList.remove("low"); fill.style.width = "100%";
+  timerId = setInterval(() => {
+    const left = Math.max(0, total - (Date.now() - start));
+    fill.style.width = (left / total * 100) + "%";
+    bar.classList.toggle("low", left < 5000);
+    if (secs) { secs.textContent = Math.ceil(left / 1000); secs.classList.toggle("low", left < 5000); }
+    if (left <= 0) { stopTimer(); wrong(); }
+  }, 100);
+}
+function pick(btn) {
+  if (run.done || btn.disabled) return;
+  if (btn.dataset.v === run.item.a) {
+    stopTimer(); sfx.good();
+    btn.classList.add("good");
+    run.pts[run.team]++; award(run.team, 1);
+    reveal(true);
+  } else {
+    btn.classList.add("bad"); btn.disabled = true;
+    wrong();
+  }
+}
+function wrong() {
+  sfx.bad();
+  const canSteal = run.opts.length > 2 && run.tries === 0;
+  if (canSteal) {
+    run.tries = 1; run.team = 1 - run.team;
+    const turn = document.getElementById("turn");
+    turn.className = "turn steal t" + run.team;
+    turn.innerHTML = `<i></i>${tn(run.team)} can steal!`;
+    startTimer();
+  } else {
+    stopTimer(); reveal(false);
+  }
+}
+function reveal(ok) {
+  run.done = true;
+  const item = run.item;
+  run.results[run.i] = ok ? "g" : "b";
+  const seg = app.querySelectorAll(".segs i")[run.i];
+  if (seg) seg.className = run.results[run.i];
+  app.querySelectorAll(".opt").forEach(b => { b.disabled = true; if (b.dataset.v === item.a) b.classList.add("good"); });
+  const blank = document.getElementById("blank");
+  if (blank) { blank.textContent = item.a; blank.classList.add("filled"); }
+  const fb = document.getElementById("fb");
+  fb.className = "feedback " + (ok ? "good" : "bad");
+  fb.innerHTML = `<strong>${ok ? `Correct! +1 for ${tn(run.team)}` : "No points this time"}</strong>`
+    + (item.fixed ? `<span class="fixed">${esc(item.fixed)}</span>` : "")
+    + (item.why ? `<span>${esc(item.why)}</span>` : "");
+  fb.hidden = false;
+  const next = document.getElementById("next");
+  next.hidden = false; next.focus({ preventScroll: true });
+}
+
+/* =================== RESULT =================== */
+function confetti() {
+  if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  for (let k = 0; k < 110; k++) {
+    const s = document.createElement("i");
+    s.className = "conf";
+    s.style.background = CONFETTI[k % CONFETTI.length];
+    s.style.left = (Math.random() * 100) + "vw";
+    document.body.appendChild(s);
+    const dx = (Math.random() - 0.5) * 240, rot = (Math.random() - 0.5) * 1080;
+    const a = s.animate([
+      { transform: "translate(0, -40px) rotate(0deg)" },
+      { transform: `translate(${dx}px, 105vh) rotate(${rot}deg)` }
+    ], { duration: 1900 + Math.random() * 1600, delay: Math.random() * 400, easing: "cubic-bezier(.25,.6,.45,1)", fill: "backwards" });
+    a.onfinish = () => s.remove();
+  }
+}
+function showResult(id, pts, again) {
+  current = "result"; stopTimer();
+  const [a, b] = pts;
+  const winner = a === b ? null : a > b ? 0 : 1;
+  app.innerHTML = `<div class="game" data-g="${id}" style="${cvars(id)}">
+    ${band(id, "")}
+    <section class="sheet result">
+      <p class="result-kicker">Round over</p>
+      <h3 class="result-title">${winner === null ? "It's a draw!" : `${tn(winner)} wins!`}</h3>
+      <div class="result-row">
+        <div class="result-box t0">${tn(0)}<b>+${a}</b></div>
+        <div class="result-box t1">${tn(1)}<b>+${b}</b></div>
+      </div>
+      <p class="result-total">Total so far: ${tn(0)} ${state.scores[0]} · ${tn(1)} ${state.scores[1]}</p>
+      <div class="result-btns">
+        <button class="btn" id="again">Play again</button>
+        <button class="btn primary" id="home">Back to contents</button>
+      </div>
+    </section>
+  </div>`;
+  wireBack();
+  document.getElementById("home").onclick = showHome;
+  document.getElementById("again").onclick = again;
+  if (winner !== null) { sfx.win(); confetti(); }
+  window.scrollTo(0, 0);
+}
+
+/* =================== MEMORY =================== */
+let mem = null;
+function startMemory() {
+  current = "memory"; stopTimer(); setActive("memory");
+  const pairs = shuffle(EXTREME_PAIRS).slice(0, 8);
+  const cards = shuffle(pairs.flatMap((p, k) => [{ w: p[0], k, ext: false }, { w: p[1], k, ext: true }]));
+  mem = { cards, open: [], found: 0, team: nextTeam, lock: false, pts: [0, 0], total: pairs.length };
+  nextTeam = 1 - nextTeam;
+  app.innerHTML = `<div class="game" data-g="memory" style="${cvars("memory")}">
+    ${band("memory", `<span class="count" id="memProg">0<small> / ${pairs.length}</small></span>`)}
+    <section class="sheet">
+      <div class="sheet-top"><span class="turn t${mem.team}" id="turn"></span></div>
+      <p class="instr">Turn over two cards. Find a normal adjective and its extreme partner. A pair = 1 point and go again!</p>
+      <div class="mem-legend"><span><i class="sw"></i>normal adjective</span><span><i class="sw sw-x"></i>extreme adjective</span></div>
+      <div class="mem-grid">${cards.map((c, i) => `<button class="mem" data-i="${i}" aria-label="Card ${i + 1}">?</button>`).join("")}</div>
+      <div class="feedback" id="fb" hidden></div>
+    </section>
+  </div>`;
+  wireBack();
+  app.querySelectorAll(".mem").forEach(b => b.addEventListener("click", () => flip(b)));
+  memTurn();
+}
+function memTurn() {
+  const t = document.getElementById("turn");
+  t.className = "turn t" + mem.team;
+  t.innerHTML = `<i></i>${tn(mem.team)}'s turn`;
+}
+function flip(btn) {
+  const i = +btn.dataset.i, c = mem.cards[i];
+  if (mem.lock || c.done || mem.open.includes(i)) return;
+  sfx.flip();
+  btn.textContent = c.w; btn.classList.add("face"); if (c.ext) btn.classList.add("ext");
+  mem.open.push(i);
+  if (mem.open.length < 2) return;
+  const [x, y] = mem.open, a = mem.cards[x], b = mem.cards[y];
+  const els = [x, y].map(j => app.querySelector(`.mem[data-i="${j}"]`));
+  const fb = document.getElementById("fb");
+  if (a.k === b.k) {
+    a.done = b.done = true; mem.open = []; mem.found++;
+    els.forEach(e => { e.classList.add("done"); e.classList.remove("ext"); e.disabled = true; });
+    mem.pts[mem.team]++; award(mem.team, 1); sfx.good();
+    const base = a.ext ? b.w : a.w, ext = a.ext ? a.w : b.w;
+    fb.className = "feedback good"; fb.hidden = false;
+    fb.innerHTML = `<strong>Pair! very ${esc(base)} = absolutely ${esc(ext)}</strong><span>+1 for ${tn(mem.team)}. Go again!</span>`;
+    document.getElementById("memProg").innerHTML = `${mem.found}<small> / ${mem.total}</small>`;
+    if (mem.found === mem.total) setTimeout(() => showResult("memory", mem.pts, startMemory), 900);
+  } else {
+    mem.lock = true; sfx.bad();
+    setTimeout(() => {
+      els.forEach(e => { e.textContent = "?"; e.classList.remove("face", "ext"); });
+      mem.open = []; mem.lock = false; mem.team = 1 - mem.team; memTurn();
+      fb.hidden = true;
+    }, 1300);
+  }
+}
+
+/* =================== BIG BOARD =================== */
+function showBoard() {
+  current = "board"; stopTimer(); setActive("board");
+  const used = new Set(state.boardUsed);
+  const cv = ci => `--c:${BOARD_COLORS[ci][0]};--ci:${BOARD_COLORS[ci][1]}`;
+  let cells = BOARD.map((c, ci) => `<div class="cat" style="${cv(ci)}">${esc(c.name)}</div>`).join("");
+  for (let r = 0; r < BOARD_POINTS.length; r++) {
+    cells += BOARD.map((c, ci) => {
+      const key = ci + ":" + r;
+      return `<button class="tile" style="${cv(ci)}" data-c="${ci}" data-r="${r}" ${used.has(key) ? "disabled" : ""} aria-label="${esc(c.name)}, ${BOARD_POINTS[r]} point${BOARD_POINTS[r] > 1 ? "s" : ""}">${BOARD_POINTS[r]}</button>`;
+    }).join("");
+  }
+  const left = BOARD.length * BOARD_POINTS.length - [...used].filter(k => k.includes(":")).length;
+  app.innerHTML = `<div class="game" data-g="board" style="${cvars("board")}">
+    ${band("board", `<button class="back" id="clearBoard">Reset board</button>`)}
+    <section class="sheet">
+      <p class="instr">Teams take turns choosing a tile. The team answers out loud, then you show the answer and give the points. ${left} tile${left === 1 ? "" : "s"} left.</p>
+      <div class="board-wrap"><div class="board">${cells}</div></div>
+    </section>
+  </div>`;
+  wireBack();
+  document.getElementById("clearBoard").onclick = () => { state.boardUsed = []; save(); showBoard(); };
+  app.querySelectorAll(".tile").forEach(t => t.addEventListener("click", () => openClue(+t.dataset.c, +t.dataset.r)));
+}
+const modal = document.getElementById("modal"), modalCard = document.getElementById("modalCard");
+function closeModal() { modal.hidden = true; }
+function openClue(ci, r) {
+  const cat = BOARD[ci], [q, a] = cat.clues[r], pts = BOARD_POINTS[r], key = ci + ":" + r;
+  modalCard.style.cssText = `--c:${BOARD_COLORS[ci][0]};--ci:${BOARD_COLORS[ci][1]}`;
+  modalCard.innerHTML = `
+    <div class="modal-band"><span>${esc(cat.name)}</span><span class="modal-pts">${pts} point${pts > 1 ? "s" : ""}</span></div>
+    <div class="modal-body">
+      <div class="question">${esc(q)}</div>
+      <div class="answer" id="ans" hidden>${esc(a)}</div>
+      <div class="award" id="awardRow">
+        <button class="btn primary" id="showAns">Show answer</button>
+        <button class="btn" id="closeClue">Close</button>
+      </div>
+    </div>`;
+  modal.hidden = false;
+  document.getElementById("closeClue").onclick = closeModal;
+  document.getElementById("showAns").onclick = () => {
+    document.getElementById("ans").hidden = false;
+    const row = document.getElementById("awardRow");
+    row.innerHTML = `
+      <button class="btn t0" data-w="0">+${pts} ${tn(0)}</button>
+      <button class="btn t1" data-w="1">+${pts} ${tn(1)}</button>
+      <button class="btn" data-w="-1">No one</button>`;
+    row.querySelectorAll("[data-w]").forEach(b => b.addEventListener("click", () => {
+      const w = +b.dataset.w;
+      if (w >= 0) { award(w, pts); sfx.good(); }
+      if (!state.boardUsed.includes(key)) state.boardUsed.push(key);
+      save(); closeModal(); showBoard();
+    }));
+  };
+  document.getElementById("showAns").focus();
+}
+modal.addEventListener("click", e => { if (e.target === modal) closeModal(); });
+
+/* =================== KEYBOARD =================== */
+document.addEventListener("keydown", e => {
+  if (e.target.matches && e.target.matches("input")) return;
+  if (e.key === "Escape" && !modal.hidden) { closeModal(); return; }
+  if (current !== "mcq" || !run || !modal.hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (!run.done) {
+    let n = "ABCDE".indexOf(e.key.toUpperCase());
+    if (n < 0) n = "12345".indexOf(e.key);
+    const b = n >= 0 ? app.querySelectorAll(".opt")[n] : null;
+    if (b && !b.disabled) { e.preventDefault(); pick(b); }
+  } else if ((e.key === "Enter" || e.key === " ") && e.target.id !== "next") {
+    e.preventDefault(); document.getElementById("next").click();
+  }
+});
+
+/* =================== BOOT =================== */
+renderScores(); renderTools(); showHome();
+</script>
+
+</body></html>
